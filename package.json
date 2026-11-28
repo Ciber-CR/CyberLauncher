@@ -139,8 +139,8 @@
     "vite": "^6.4.6"
   },
   "devDependencies": {
-    "@types/node": "^22.20.5",
-    "autoprefixer": "^10.6.2",
+    "@types/node": "^22.20.7",
+    "autoprefixer": "^10.7.0",
     "electron": "42.11.18",
     "electron-builder": "^26.18.0",
     "sharp": "^0.35.5",

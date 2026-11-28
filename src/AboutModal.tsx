@@ -275,10 +275,18 @@ export default function AboutModal({
 
             {status !== 'idle' && (
               <div className={`mb-3 text-center text-xs ${status === 'available' ? 'text-cyan-300' : status === 'latest' ? 'text-emerald-400' : 'text-slate-400'}`} role="status">
-                {t(status === 'checking' ? 'about_status_checking'
-                  : status === 'available' ? 'about_status_available'
-                  : status === 'latest' ? 'about_status_latest'
-                  : 'about_status_error')}
+                {status === 'latest' ? (
+                  <>
+                    <div className="text-[11px] font-semibold text-emerald-400">{t('about_up_to_date_headline')}</div>
+                    <div className="mt-1 text-[11px] text-slate-400">
+                      {t('about_up_to_date_detail', { version: appVersion || '…' })}
+                    </div>
+                  </>
+                ) : (
+                  t(status === 'checking' ? 'about_status_checking'
+                    : status === 'available' ? 'about_status_available'
+                    : 'about_status_error')
+                )}
               </div>
             )}
             <button

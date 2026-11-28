@@ -91,6 +91,10 @@ El menú Inicio nunca se pensó para encontrar cosas: busca en un subconjunto de
 
 *CyberBot flotante de escritorio (`Alt+Shift+B`) para buscar accesos, favoritos y lanzamientos recientes sin abrir la ventana principal.*
 
+![Menú en la bandeja del sistema de CyberLauncher con accesos rápidos, submenú Lanzamiento rápido, Configuración, Acerca de y Salir](docs/screenshots/tray-menu-es.png)
+
+*Menú de bandeja con tema personalizado, submenú de lanzamiento rápido, atajo visible y acceso directo a los ajustes.*
+
 ---
 
 ## 🚀 ¿Por qué CyberLauncher?

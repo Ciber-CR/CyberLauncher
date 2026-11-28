@@ -91,6 +91,10 @@ The Start menu was never built to find things: it searches a subset of your apps
 
 *Floating desktop CyberBot (`Alt+Shift+B`) for searching shortcuts, favorites, and recent launches right over your workspace.*
 
+![CyberLauncher system tray menu with open shortcuts, Quick Launch flyout, Settings, About, and Exit](docs/screenshots/tray-menu-en.png)
+
+*Custom themed system tray menu with quick launch flyout, hotkey visibility, and direct settings access.*
+
 ---
 
 ## 🚀 Why CyberLauncher?

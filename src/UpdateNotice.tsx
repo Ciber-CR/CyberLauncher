@@ -7,6 +7,7 @@ import type { PendingUpdate } from './updateState';
 
 interface UpdateNoticeProps {
   status: PendingUpdate;
+  installed?: string;
   noticeRef: (element: HTMLDivElement | null) => void;
   onDismiss: () => void;
   onSkip: (version: string) => void;
@@ -20,7 +21,7 @@ const SECONDARY = `${BUTTON} text-slate-300 hover:bg-white/10 hover:text-white`;
 const PRIMARY = `${BUTTON} update-notice-primary`;
 
 export default function UpdateNotice({
-  status, noticeRef, onDismiss, onSkip, onDownload, language: locale, t,
+  status, installed = '', noticeRef, onDismiss, onSkip, onDownload, language: locale, t,
 }: UpdateNoticeProps) {
   const { version, releaseUrl, releaseNotes, notesLoading, portableUrl } = status.release;
   const [actionError, setActionError] = useState<{ version: string; state: PendingUpdate['state']; message: string } | null>(null);
@@ -81,9 +82,26 @@ export default function UpdateNotice({
         </span>
         <div className="flex flex-1 flex-wrap items-baseline gap-x-2 gap-y-1">
           <h2 id="update-notice-heading" className="font-cyber text-sm font-bold text-slate-100">{title}</h2>
-          <span id="update-notice-version" className="update-notice-version rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[11px] font-bold [overflow-wrap:anywhere]">
-            v{version}
-          </span>
+          <div className="flex items-center gap-1.5">
+            {installed && (
+              <span
+                role="img"
+                aria-label={t('update_installed_version', { version: installed })}
+                className="rounded bg-slate-700/50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-300 [overflow-wrap:anywhere]"
+              >
+                v{installed}
+              </span>
+            )}
+            {installed && <span aria-hidden="true" className="text-slate-500">→</span>}
+            <span
+              id="update-notice-version"
+              role="img"
+              aria-label={t('update_available_version', { version })}
+              className="update-notice-version rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[11px] font-bold [overflow-wrap:anywhere]"
+            >
+              v{version}
+            </span>
+          </div>
         </div>
         <Tooltip label={closeLabel} placement="left">
           <button

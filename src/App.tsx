@@ -2255,6 +2255,15 @@ export default function App() {
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
   const { label: settingsTabLabel, description: settingsTabDescription, icon: SettingsTabIcon } = SETTINGS_TABS[settingsTab];
   const [settingsAppVersion, setSettingsAppVersion] = useState('');
+  // Installed version for the update-notice header (independent of the
+  // settings modal so the notice can show installed → available any time).
+  const [installedVersion, setInstalledVersion] = useState('');
+  useEffect(() => {
+    if (!isElectron) return;
+    window.electronAPI?.getAppVersions?.().then((v) => {
+      if (v?.app) setInstalledVersion(v.app);
+    }).catch(() => {});
+  }, []);
   // "Guardado" feedback: bumped on every successful settings write so the pill
   // and its separator pulse replay their animation on each save action.
   const [settingsSavePulse, setSettingsSavePulse] = useState(0);
@@ -10575,6 +10584,7 @@ export default function App() {
       {isWindowVisible && updateNotice.visible && updateNotice.pending && (
         <UpdateNotice
           status={updateNotice.pending}
+          installed={installedVersion}
           noticeRef={updateNotice.attach}
           onDismiss={updateNotice.dismiss}
           onSkip={updateNotice.skip}

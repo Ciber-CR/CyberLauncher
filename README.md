@@ -79,21 +79,7 @@ The Start menu was never built to find things: it searches a subset of your apps
 
 *Integrated Cyber Terminal (`Ctrl+J`) with persistent PowerShell/CMD sessions inside the launcher.*
 
-![CyberLauncher System Resources HUD overlay displaying RAM usage, processor model and core count, uptime, and shortcut info](docs/screenshots/system-en.png)
-
-*System Resources HUD showing live memory usage, processor topology, uptime, and quick-reference launcher details.*
-
-![CyberLauncher Storage HUD drawer displaying disk drives C through H with cyan and amber usage bars, free space and total capacity](docs/screenshots/storage-en.png)
-
-*Storage HUD showing every drive's usage percentage, high-usage alerts, free space, and total capacity in one side drawer.*
-
-![CyberLauncher floating desktop CyberBot companion bubble showing search bar, most used shortcuts, and recent launches](docs/screenshots/cyberbot-en.png)
-
-*Floating desktop CyberBot (`Alt+Shift+B`) for searching shortcuts, favorites, and recent launches right over your workspace.*
-
-![CyberLauncher system tray menu with open shortcuts, Quick Launch flyout, Settings, About, and Exit](docs/screenshots/tray-menu-en.png)
-
-*Custom themed system tray menu with quick launch flyout, hotkey visibility, and direct settings access.*
+See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cyberlauncher#screenshots).
 
 ---
 

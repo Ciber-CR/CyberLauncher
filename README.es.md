@@ -79,21 +79,7 @@ El menú Inicio nunca se pensó para encontrar cosas: busca en un subconjunto de
 
 *Cyber Terminal integrada (`Ctrl+J`) con sesiones persistentes de PowerShell o CMD dentro del lanzador.*
 
-![Panel HUD de Recursos del sistema en CyberLauncher mostrando uso de RAM, procesador y núcleos, tiempo activo e información rápida](docs/screenshots/system-es.png)
-
-*HUD de Recursos del sistema con uso de memoria en vivo, procesador, tiempo activo y datos clave del lanzador.*
-
-![Panel HUD de Almacenamiento en CyberLauncher mostrando las unidades C a H con barras de uso en cian y ámbar, espacio libre y capacidad total](docs/screenshots/storage-es.png)
-
-*HUD de Almacenamiento con porcentaje de uso por unidad, alertas de espacio alto, capacidad libre y total en un solo panel lateral.*
-
-![Compañero flotante CyberBot en el escritorio mostrando buscador de accesos, aplicaciones más usadas y lanzamientos recientes](docs/screenshots/cyberbot-es.png)
-
-*CyberBot flotante de escritorio (`Alt+Shift+B`) para buscar accesos, favoritos y lanzamientos recientes sin abrir la ventana principal.*
-
-![Menú en la bandeja del sistema de CyberLauncher con accesos rápidos, submenú Lanzamiento rápido, Configuración, Acerca de y Salir](docs/screenshots/tray-menu-es.png)
-
-*Menú de bandeja con tema personalizado, submenú de lanzamiento rápido, atajo visible y acceso directo a los ajustes.*
+Consulta la galería completa de capturas en [cybergems.org](https://cybergems.org/es/apps/cyberlauncher#capturas).
 
 ---
 

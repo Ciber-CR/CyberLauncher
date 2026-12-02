@@ -2008,7 +2008,7 @@ function ensureTrayPinTipWin(): BrowserWindow {
 
   trayPinTipWin = new BrowserWindow({
     width: 380,
-    height: 230,
+    height: 360,
     show: false,
     frame: false,
     transparent: true,
@@ -2041,7 +2041,7 @@ function ensureTrayPinTipWin(): BrowserWindow {
   return trayPinTipWin;
 }
 
-function trayPinTipGeometry(anchor: any, windowW = 380, windowH = 230) {
+function trayPinTipGeometry(anchor: any, windowW = 380, windowH = 360) {
   let b = (anchor && typeof anchor.x === 'number' && (anchor.width || anchor.height))
     ? { x: anchor.x, y: anchor.y, width: anchor.width || 0, height: anchor.height || 0 }
     : null;

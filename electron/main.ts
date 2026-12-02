@@ -1960,6 +1960,20 @@ function updateCustomTrayMenuState() {
 // FLOATING TRAY PIN TIP WINDOW (SUITE MODEL)
 // =====================================
 let trayPinTipWin: BrowserWindow | null = null;
+let trayPinTipTimer: NodeJS.Timeout | null = null;
+
+function hasCompletedOnboarding(): boolean {
+  try {
+    if (fs.existsSync(CONFIG_FILE)) {
+      const cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+      if (typeof cfg.onboardingCompleted === 'boolean') return cfg.onboardingCompleted;
+      if ((Array.isArray(cfg.apps) && cfg.apps.length > 0) || (Array.isArray(cfg.categories) && cfg.categories.length > 0)) {
+        return true;
+      }
+    }
+  } catch { /* ignore */ }
+  return false;
+}
 
 function hasSeenTrayPinTip(): boolean {
   try {
@@ -2128,6 +2142,20 @@ function hideTrayPinTip() {
   if (trayPinTipWin && !trayPinTipWin.isDestroyed()) {
     trayPinTipWin.destroy();
   }
+}
+
+function scheduleTrayPinTip(delayMs = 2000) {
+  if (trayPinTipTimer) {
+    clearTimeout(trayPinTipTimer);
+    trayPinTipTimer = null;
+  }
+  if (hasSeenTrayPinTip() || !hasCompletedOnboarding()) return;
+  trayPinTipTimer = setTimeout(() => {
+    trayPinTipTimer = null;
+    if (!hasSeenTrayPinTip() && hasCompletedOnboarding()) {
+      showTrayPinTip();
+    }
+  }, delayMs);
 }
 
 // =====================================
@@ -2351,11 +2379,7 @@ function createTray() {
   tray = new Tray(getTrayIcon());
   rebuildTrayMenu();
 
-  setTimeout(() => {
-    if (!hasSeenTrayPinTip()) {
-      showTrayPinTip();
-    }
-  }, 2000);
+  scheduleTrayPinTip(2000);
 
   if (process.platform === 'win32') {
     tray.on('mouse-enter', () => {
@@ -2595,7 +2619,7 @@ ipcMain.handle('tray:update-settings', (_event, settings) => {
 ipcMain.on('tray-pin-tip-ready', (_event, size) => {
   if (trayPinTipWin && !trayPinTipWin.isDestroyed() && size && size.height) {
     const cur = trayPinTipWin.getBounds();
-    const h = Math.min(Math.max(size.height, 180), 300);
+    const h = Math.min(Math.max(size.height, 180), 440);
     const w = Math.min(Math.max(size.width, 340), 450);
     if (Math.abs(cur.height - h) > 4 || Math.abs(cur.width - w) > 4) {
       const geo = trayPinTipGeometry(tray && !tray.isDestroyed() ? tray.getBounds() : null, w, h);
@@ -5584,6 +5608,7 @@ foreach ($f in $wanted) {
   ipcMain.handle('saveConfig', async (_event, config) => {
     isSavingConfig = true;
     try {
+      const wasOnboarded = hasCompletedOnboarding();
       // This preference belongs to the native tray popup, not the renderer's settings snapshot.
       if (typeof config?.hasSeenTrayPinTip !== 'boolean' && fs.existsSync(CONFIG_FILE)) {
         const persisted = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
@@ -5608,6 +5633,9 @@ foreach ($f in $wanted) {
         startAutoBackupWatcher();
       }
       rebuildTrayMenu();
+      if (!wasOnboarded && config?.onboardingCompleted === true && !hasSeenTrayPinTip()) {
+        scheduleTrayPinTip(1500);
+      }
       return true;
     } catch (e: any) {
       console.error('[CONFIG] Error saving:', e?.message || e);
@@ -5991,6 +6019,7 @@ app.on('before-quit', () => {
   displayDiagnostics.write('session-quit', displayWindowState());
   isQuitting = true;
   if (trayMenuPrewarmTimer) { clearTimeout(trayMenuPrewarmTimer); trayMenuPrewarmTimer = null; }
+  if (trayPinTipTimer) { clearTimeout(trayPinTipTimer); trayPinTipTimer = null; }
   desktopCyberBot?.destroy();
 });
 

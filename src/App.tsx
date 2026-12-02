@@ -628,7 +628,14 @@ const HeaderClock = React.memo(({ onClick, title, ariaLabel, activeTasksCount = 
         className="focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 rounded-md flex items-center gap-1.5 text-cyan-400 font-digits font-bold text-[13px] sm:text-[14px] xl:text-[16px] tracking-wider drop-shadow-[0_0_8px_rgba(34,211,238,0.4)] hover:drop-shadow-[0_0_12px_rgba(34,211,238,0.8)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer tabular-nums shrink-0 justify-start pl-0.5 pr-1 group"
       >
         <Clock aria-hidden="true" className="w-3.5 h-3.5 mb-0.5 shrink-0 transition-transform duration-300 group-hover:scale-115 group-hover:rotate-12" />
-        <span>{time.toLocaleTimeString('en-US', { hour12: false })}</span>
+        <span className="inline-flex shrink-0" aria-label={time.toLocaleTimeString('en-US', { hour12: false })}>
+          {/* Orbitron has proportional digits; reserve each slot independently of its glyph. */}
+          {time.toLocaleTimeString('en-US', { hour12: false }).split('').map((character, index) => (
+            <span key={index} aria-hidden="true" className={`inline-block text-center shrink-0 ${character === ':' ? 'w-[0.5em]' : 'w-[1em]'}`}>
+              {character}
+            </span>
+          ))}
+        </span>
         {activeTasksCount > 0 && (
           <span className="flex items-center gap-1 text-[10px] font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 px-1.5 py-0.5 rounded-full shadow-[0_0_8px_rgba(34,211,238,0.4)] animate-pulse ml-0.5">
             <Timer aria-hidden="true" className="w-3 h-3 text-cyan-400" />

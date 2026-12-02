@@ -41,6 +41,7 @@
 - [🧭 Cómo usar la app](#-cómo-usar-la-app)
 - [🛠️ Stack tecnológico y arquitectura](#️-stack-tecnológico-y-arquitectura)
 - [⌨️ Atajos de teclado](#️-atajos-de-teclado)
+- [⭐ Dale una estrella a CyberLauncher](#-dale-una-estrella-a-cyberlauncher)
 - [❤️ Donar](#️-donar)
 - [📄 Licencia](#-licencia)
 - [❓ Preguntas frecuentes](#-preguntas-frecuentes)
@@ -291,6 +292,18 @@ npm run lint
 | `←` `→` | Navegar por el menú de la barra lateral |
 | `Ctrl+←` / `Ctrl+→` | Cambiar el filtro de búsqueda (Mezclado / Programas / Carpetas / Archivos) |
 | `Tab` (en la búsqueda del sistema) | Volver a la búsqueda normal del lanzador |
+
+---
+
+## ⭐ Dale una estrella a CyberLauncher
+
+¿Te sirve **CyberLauncher**? Deja una ⭐ en GitHub para apoyar el desarrollo y ayudar a más personas a encontrarla.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberLauncher">
+    <img src="https://cybergems.org/media/star/cyberlauncher-star-es.gif" alt="Dale una estrella a CyberLauncher en GitHub" width="680" />
+  </a>
+</p>
 
 ---
 

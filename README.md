@@ -41,6 +41,7 @@
 - [🧭 Using the App](#-using-the-app)
 - [🛠️ Tech Stack & Architecture](#️-tech-stack--architecture)
 - [⌨️ Keyboard Shortcuts](#️-keyboard-shortcuts)
+- [⭐ Give CyberLauncher a Star](#-give-cyberlauncher-a-star)
 - [❤️ Donate](#️-donate)
 - [📄 License](#-license)
 - [❓ FAQ](#-faq)
@@ -291,6 +292,18 @@ npm run lint
 | `←` `→` | Navigate sidebar menu |
 | `Ctrl+←` / `Ctrl+→` | Cycle search filter (Mixed / Programs / Folders / Files) |
 | `Tab` (in system search) | Return to normal launcher search |
+
+---
+
+## ⭐ Give CyberLauncher a Star
+
+Enjoying **CyberLauncher**? Leave a ⭐ on GitHub to support development and help others find it.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberLauncher">
+    <img src="https://cybergems.org/media/star/cyberlauncher-star-en.gif" alt="Give CyberLauncher a Star on GitHub" width="680" />
+  </a>
+</p>
 
 ---
 

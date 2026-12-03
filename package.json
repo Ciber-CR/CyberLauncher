@@ -36,7 +36,9 @@
     "build:cyberbot-dpi": "node scripts/build-cyberbot-dpi.mjs",
     "test:store-launcher": "node --import tsx --test tests/store-app-launch.test.ts",
     "cyberbot:review": "node scripts/cyberbot-review.mjs",
-    "cyberbot:review:inspect": "node scripts/cyberbot-review.mjs --inspect"
+    "cyberbot:review:inspect": "node scripts/cyberbot-review.mjs --inspect",
+    "shots": "node scripts/capture-shots.mjs",
+    "demo": "node scripts/record-demo.mjs"
   },
   "build": {
     "appId": "com.cybergems.cyberlauncher",
@@ -139,6 +141,7 @@
     "vite": "^6.4.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^22.20.5",
     "autoprefixer": "^10.6.2",
     "electron": "42.11.18",

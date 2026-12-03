@@ -23,3 +23,7 @@ coverage/
 
 # Generated release artifacts
 *.zip
+
+# Playwright reports and captures
+test-results/
+playwright-report/

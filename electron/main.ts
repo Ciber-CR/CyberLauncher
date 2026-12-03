@@ -64,8 +64,17 @@ process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true';
 // Forzar mismo nombre en dev y produccion para compartir userData
 app.setName('CyberLauncher');
 
-// Modo portable: aislar datos de usuario en una subcarpeta 'data' junto al ejecutable portable
-if (process.env.PORTABLE_EXECUTABLE_DIR) {
+// Aislar perfil de datos para capturas/demos automatizadas con Playwright
+if (process.env.CYBERLAUNCHER_USER_DATA_DIR) {
+  const mediaUserDataPath = path.resolve(process.env.CYBERLAUNCHER_USER_DATA_DIR);
+  try {
+    fs.mkdirSync(mediaUserDataPath, { recursive: true });
+  } catch (err) {
+    console.error('[MEDIA] Failed to create media data directory:', err);
+  }
+  app.setPath('userData', mediaUserDataPath);
+  app.setName('CyberLauncher Media');
+} else if (process.env.PORTABLE_EXECUTABLE_DIR) {
   const portableUserDataPath = path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'data');
   try {
     fs.mkdirSync(portableUserDataPath, { recursive: true });
@@ -959,6 +968,7 @@ function createWindow() {
   // reseteaba la vista dos veces y forzaba loadConfig innecesario (lag).
   // La sync entre instancias sigue vía fs.watch → reload-config.
   mainWindow.on('blur', () => {
+    if (process.env.CYBERLAUNCHER_USER_DATA_DIR) return;
     if (!mainWindow || mainWindow.isDestroyed()) return;
     displayDiagnostics.write('window-blur', displayWindowState());
     

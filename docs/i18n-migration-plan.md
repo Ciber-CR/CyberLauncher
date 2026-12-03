@@ -1,0 +1,182 @@
+# CyberLauncher localization audit and migration plan
+
+Audit date: 2026-12-03. Source snapshot: commit `7c65bc4`, with no local changes at the start of the audit.
+
+This is a planning deliverable. No runtime code, catalogs, settings, installer configuration or workflows were changed. The target is English, Spanish, German, French, Italian and Portuguese (Brazil), with English as the reference and fallback.
+
+The migration is feasible without splitting the entire application component. Its size raises review and integration risk, but the concrete blockers are duplicated bilingual catalogs, two-language validation and storage assumptions, and missing localization checks. Keep unrelated component extraction outside this migration.
+
+## Evidence and measurement limits
+
+The audit read `../SUITE-I18N.md`, the local source, build configuration, workflows and existing tests. Reference implementations inspected were CyberPaste's language registry, runtime configuration and guard, and CyberViewer's guard and NSIS include. These sibling paths are implementation references, never runtime or CI dependencies.
+
+An in-memory TypeScript compiler scan inspected `.ts`, `.tsx`, `.js` and `.jsx` under `src/`, `shared/` and `electron/`. It counted calls whose callee is the identifier `t`, literal JSX text, and literal values for `title`, `aria-label`, `placeholder` and `alt`. Catalog comparisons loaded `src/locales.ts` through `tsx` and compared keys, empty strings and sets of `{word}` placeholders.
+
+| Measurement | Observed result | Meaning |
+| --- | --- | --- |
+| Physical lines in `src/App.tsx` | 14,827, including final empty split entry | Size is real; earlier nonblank-line counts understated it. |
+| Catalog keys | 996 English, 996 Spanish | Identical key sets, no empty values. |
+| Placeholder comparison | No differences | Simple `{word}` placeholder sets match; this does not prove grammatical correctness. |
+| Literal `t` calls | 1,061 calls, 762 distinct keys | Every statically named key exists in English and Spanish. |
+| Nonliteral `t` arguments | 30 call sites | Conditional arguments, variable keys and computed families need additional enumeration. |
+| Literal JSX text candidates | 25 | Includes brands, shortcuts, units and entities; this is not a count of defects. |
+| Literal accessibility/help attribute candidates | 7 | Includes brand names and key names; requires contextual review. |
+
+These figures are a scoped baseline, not a complete string inventory. The scan does not follow arbitrary variables, member-call translators, returned backend errors, generated HTML, external release bodies or all template strings. The 234 catalog keys outside the static-key set must not be deleted as unused: phrase decks, direct indexing and computed keys consume additional entries.
+
+## Surface inventory and risks
+
+Line anchors refer to the audited snapshot and will move as implementation proceeds. Search by symbol as well as line number.
+
+| Surface | Evidence | Required migration work | Risk |
+| --- | --- | --- | --- |
+| Main translation facade | `src/locales.ts`; `src/App.tsx:2250` | Preserve the `t(key, params)` call shape and existing keys; replace Spanish fallback with English. | Medium |
+| Startup and reset | `src/App.tsx:126`, `:5432`; `electron/main.ts:1132` | Share normalization and system-language resolution; preserve valid saved choices. Current unsupported locales resolve to Spanish. | High |
+| Settings and onboarding | `src/App.tsx:11397`; `src/components/OnboardingModal.tsx:135` | Derive options from the registry, catalog the language-change notification, remove bilingual option lists. | Medium |
+| Restore and import | `src/App.tsx:4356`, `:5828`; `shared/backup.ts` | Replace two-code validation and prove old backups and new language settings round-trip. | High |
+| Categories and starter apps | `shared/categories.ts:1`, `:51`, `:170`; `shared/defaultApps.ts:23`, `:148` | Generalize stock-name recognition across catalogs, retain old aliases, preserve custom names and app/category relationships. | High |
+| Main UI literals | `src/App.tsx:5337`, `:6025`, `:11893`, `:13340` | Catalog icon/backup errors, appearance labels, indexing states and other bilingual branches. Never display raw enum states as prose. | Medium |
+| Accessibility | `src/App.tsx:11115`; `src/CommandPalette.tsx:177`; `src/KeyBadge.tsx:25`, `:43` | Review `Preview`, `Clear query`, `Enter`, `Escape`; catalog meaningful accessible names. Explicitly document any brand/symbol exemptions. | Medium |
+| Tray and recommendations | `electron/main.ts:1097`, `:1362`, `:1493`, `:1582`, `:2136` | Replace `TRAY_I18N` and `SUITE_SHORT_DESCS`; cover both native and HTML tray rendering and catalog descriptions independently of downloaded metadata. | High |
+| Native dialogs and menus | `electron/main.ts:3998`, `:4207`, `:4229`, `:4247`, `:4273`, `:5020`, `:5147` | Catalog dialog titles, file filters and editable-menu labels; retain selection and shortcut behavior. | Medium |
+| Backend errors | `electron/main.ts:440`, `:3819`, `:4789`, `:5043`, `:5337` | Trace each displayed `res.error`; localize app-authored summaries, retain actionable OS details and stable error codes. Console-only diagnostics are separate. | High |
+| System alerts | `electron/system-alerts.ts:11`, `:54`, `:149`, `:239` | Replace two-language types and branches in disk/RAM notifications and their action labels. | High |
+| Floating CyberBot | `shared/desktopCyberBot.ts:35`; `electron/desktop-cyberbot-window.ts:263`; `src/cyberbot-desktop.tsx:46` | Share language types, translation/interpolation and live language propagation across window IPC. Cover avatar context menu. | High |
+| Toast surfaces | `src/cyberbot-toast.tsx`; `src/components/companion/desktop/toast-window.js`; toast payload producers in `electron/main.ts` | Trace payload labels, fallbacks and HTML language metadata, including scheduled launches and updates outside the main window. | High |
+| Phrase selection | `src/components/companion/cyberBotPhrases.ts:145`; `cyberBotName.ts`; `useCyberBot.ts:427` | Enumerate phrase and named variants; replace binary grammatical assumptions with locale-aware plural rules. Preserve special zero wording where deliberate. | High |
+| GitHub action labels | `src/useGitHubStar.ts:3`; `src/AboutModal.tsx:90`; `src/App.tsx:9867`; `electron/main.ts:1429` | Replace the Boolean Spanish API and separate bilingual label table with shared catalog keys. | Medium |
+| Locale-sensitive display | `src/App.tsx:631`, `:662`, `:6155`, `:6269`, `:6311`, `:6336`; `src/UpdateNotice.tsx:57` | Resolve number/date/collation locales from registry metadata. Preserve intentional fixed 24-hour display where required. | Medium |
+| Release notes | `src/releaseNotes.ts:7`; `src/UpdateNotice.tsx:15`; `.github/release-template.md` | Generalize UI types; preserve historical English/Spanish parsing and use English source notes when no translated release section exists. | Medium |
+| Installer | `package.json` NSIS block; `electron/installer.nsh` | Derive installer language configuration from the same registry and verify the language selector. Current include only adds a welcome page. | High |
+| Entry points and tooling | `vite.config.ts`; root HTML files; `src/cyberbot-review.tsx`; `.github/workflows/tests.yml`, `release.yml` | Bundle catalogs for all production entry points; explicitly inventory review-only UI; wire localization checks into PR and release builds. | Medium |
+
+## Target design and compatibility contract
+
+Use `shared/i18n/languages.json` as the proposed single language registry and `shared/i18n/locales/<code>.json` for catalogs. Keep `src/locales.ts` as a compatibility facade so the existing renderer imports and `TranslationKey` users continue working.
+
+Renderer, Electron and Node guards must use the same shared pure modules, without importing React or Electron into the catalog loader.
+
+Start the registry with the two shipped languages during preparation, then extend it atomically when four complete catalogs are ready. Use the suite reference's stored codes `en`, `es`, `de`, `fr`, `it`, `pt`; map Portuguese to `pt-BR` for formatting and HTML metadata.
+
+Record `nativeName`, `htmlLang`, `intlLocale` and the installer mapping in registry metadata. Do not introduce a new user-visible automatic-language setting merely because a sibling app has one.
+
+JSON imports can widen types to `string`. Do not duplicate a handwritten language union to hide that issue: use runtime validation at storage/IPC boundaries and an appropriately typed or generated registry adapter. Keep the key type derived from English and validate every catalog against it.
+
+- Preserve saved `en` and `es`, `cyber_lang`, configuration fields, stable category IDs and starter shortcut IDs.
+- Resolve a valid saved choice first, then the supported system locale, then English. Normalize regional and underscore forms consistently in renderer and main process; support Brazilian Portuguese aliases without losing its formatting locale.
+- At startup, reconcile configuration and local storage through the existing load/save lifecycle. Do not let an initial default overwrite a saved setting before configuration is loaded.
+- Preserve user-authored names, categories, paths, commands and terminal output. Translate application-owned labels and summaries; show raw OS diagnostics only as supporting detail.
+- Recognize historical stock names and aliases as well as names from every shipped catalog. Do not replace the category storage schema with IDs as a prerequisite; that is a separate data migration.
+- Retain the current palette and existing appearance controls. This task does not introduce a theme system, change shortcuts or replace shared text-field menus.
+- Separate translated update controls from externally authored release notes. English fallback for an absent external section is allowed and must be documented; English copies are not completion of a shipped UI catalog.
+
+For installer integration, move the effective build language list to an electron-builder configuration that reads the registry, or generate and strictly verify it from that registry. Do not retain a second hand-maintained code list in `package.json`. Keep artifact names, app identity, updater behavior and winget submission policy unchanged.
+
+A language-dialog title must stay the literal `CyberLauncher`; custom dialog body text, if introduced, must exist for every installer language.
+
+## Stage plan and acceptance gates
+
+Each stage is a bounded task with one verified commit and immediate push under the repository rules. Reread current files before editing; the evidence anchors are not permission to overwrite concurrent work. Only expose six options when all production surfaces and translations are ready.
+
+### Stage 1 Establish the shared localization foundation
+
+Files: new `shared/i18n/` modules and two catalogs, `src/locales.ts`, a focused guard under `scripts/`, `package.json`, `.github/workflows/tests.yml` and `.github/workflows/release.yml`.
+
+- Move the existing 996-key catalogs losslessly into JSON; keep the compatibility facade and interpolation behavior intact.
+- Introduce the two-language registry, shared metadata/normalization helpers and catalog-loading strategy suitable for Vite renderer and main bundles.
+- Add `npm run i18n:check` for registry/catalog validity, key parity, empty values, placeholder parity, nonempty source/key discovery and missing static references. Invoke it in PR tests and before release packaging.
+- Add focused guard regression tests that deliberately remove a key, blank a value, break a placeholder, empty a catalog and remove all source matches. Each mutation must fail without modifying real catalogs.
+
+Acceptance: lossless English/Spanish catalog comparison, existing callers compile, guard negative cases fail, lint/build/tests/smoke pass. This gate verifies the catalog contract; it does not yet certify that every UI string uses it.
+
+### Stage 2 Remove bilingual assumptions from the renderer
+
+Files: `src/App.tsx`, `src/AboutModal.tsx`, `src/CommandPalette.tsx`, `src/KeyBadge.tsx`, `src/useGitHubStar.ts`, `src/UpdateNotice.tsx`, `src/releaseNotes.ts`, affected components and both catalogs.
+
+- Replace language-selected prose with keys, including appearance, indexing, backups, onboarding and notifications; derive both language selectors from registry data.
+- Route formatting and collation through language metadata; update main-document language metadata on initial load and language changes.
+- Extend the AST guard to JSX text, meaningful literal attributes, conditional/template strings in UI properties and reviewed table-driven labels. Use narrow documented exemptions for brands, shortcuts, symbols and units.
+- Enumerate conditional keys and settings label maps. Follow phrase decks and category key families rather than deleting entries outside the simple static scan.
+
+Acceptance: no unexplained renderer language-code branches for selecting prose; accessible names are localized; existing editable-menu behavior remains intact. Any staged scope boundary must be explicit, not an ignored production directory.
+
+### Stage 3 Make stored data and language lifecycle safe
+
+Files: `shared/categories.ts`, `shared/defaultApps.ts`, relevant `src/App.tsx` configuration/reset/import handlers, onboarding, backup tests and registry tests.
+
+- Replace repeated two-code validators with shared resolution and boundary checks. Keep startup and factory-reset behavior consistent with main-process detection and English fallback.
+- Generalize stock-name recognition and localization using all registered catalog names plus retained historical aliases; preserve custom names and relationships.
+- Add fixtures for old Spanish/English configurations, custom renamed stock categories, unrelated custom categories, renamed starter apps, invalid settings and regional locale inputs.
+- Prepare fixtures using each planned language before those languages are exposed. Verify export, restore, restart and repeated localization are stable, including favorite/taskbar IDs and category membership.
+
+Acceptance: deterministic round-trip and idempotence tests pass; no user-authored name is translated or lost. Preserve existing backup format compatibility.
+
+### Stage 4 Cover Electron and every auxiliary window
+
+Files: `electron/main.ts`, `electron/system-alerts.ts`, `electron/desktop-cyberbot-window.ts`, `shared/desktopCyberBot.ts`, relevant preload/API declarations, desktop/toast renderers, phrase helpers and catalogs.
+
+- Replace tray and suite-description tables, native-dialog strings, avatar menus, disk/RAM alerts and displayed app-authored IPC errors with the shared catalog.
+- Use stable error codes and parameters for application messages where callers already distinguish errors. Extend the existing result contract only where needed; retain raw OS details without treating them as translatable UI copy.
+- Propagate language changes to open auxiliary windows and refresh tray/menu/alert configuration. No stale Spanish or English labels after a live switch.
+- Use `Intl.PluralRules` for grammatical categories and enumerate every reachable phrase/name/plural variant. Keep meaningful zero-specific messages separate from grammatical category selection.
+- Decide and document the treatment of `cyberbot-review` controls explicitly. Production guards must cover production surfaces even when their HTML is generated inside TypeScript strings.
+
+Acceptance: test payloads, dialog/menu templates and phrase families for all planned locales; keep existing tray lifecycle and alert thresholds unchanged. Extend `scripts/smoke.mjs` for changed startup/settings/tray flows with fast deterministic checks, without opening apps or firing destructive scheduled actions.
+
+### Stage 5 Complete translations and activate all six languages
+
+Files: registry and six catalogs, effective electron-builder configuration, installer include/guard if needed, locale-sensitive tests, existing README language sections.
+
+- Finish English source wording after extraction, then translate all keys into German, French, Italian and Brazilian Portuguese. Include newly extracted backend, tray, starter-data and accessibility keys, not just the original 996.
+- Extend the registry, loaders and installer configuration together. Derive NSIS settings from registry metadata; verify packaged catalog inclusion and language-selector behavior on Windows.
+- Require every UI catalog to be complete, nonempty and placeholder-compatible. Review identical-to-English entries with explicit exceptions for product names and technical terms; do not equate identical strings automatically with either correctness or failure.
+- Update README language coverage in English and Spanish, explicitly describing German/French/Italian/Portuguese wording as unverified by a native speaker until reviewed.
+
+Acceptance: six complete production catalogs, effective installer languages match the registry, no hidden two-language runtime tables, and all automated gates pass. Changing six-language exposure while knowingly leaving production surfaces bilingual fails this gate.
+
+### Stage 6 Verify the integrated migration and hand it off
+
+Files: targeted regression tests, final documentation, and the suite status entry only after completion.
+
+- Run the verification matrix below, record actual results and remaining limitations, and fix failures at their cause.
+- Review README and available English/Spanish wiki content against language selection, fallback, installer and backup behavior. Keep structure aligned where localized pages change.
+- Update `../SUITE-I18N.md` after the migration is genuinely complete, replacing the monolithic-file blocker with measured status and guard details. That sibling edit requires its own authorized workspace access and repository-scoped commit if applicable.
+- Keep App component extraction, theme work, unrelated shortcut corrections and optional new localization dependencies outside this task.
+
+Acceptance: implementation, verification and documentation agree; linguistic review limits are stated; each affected repository is committed and pushed separately. Do not mark the migration complete because a key-parity guard alone passes.
+
+## Verification matrix
+
+| Area | Required checks | Evidence to retain |
+| --- | --- | --- |
+| Catalog and guard | Registry/catalog parity, missing/empty/placeholder mutations, zero-input failure, static and computed key coverage, inline-UI checks | Per-locale counts, actual scanned source count, nonzero exits for negative fixtures |
+| Locale resolution | Six languages; regional/underscore inputs; absent, invalid and saved settings; Portuguese formatting | Shared resolver unit tests and startup/reset assertions |
+| Stored data | Legacy EN/ES configuration and backup; all six choices; renamed presets/apps; custom categories; repeat switches | Data fixture assertions, unchanged IDs/references/custom names |
+| Main interface | Onboarding, settings, search, import, edit drawers, confirmations, HUD, backups, terminal chrome, update controls | Per-language visual review and live-switch checks |
+| Secondary surfaces | Native/custom tray, recents, suite recommendations, floating CyberBot, toast alerts, scheduled launch notices, native dialogs | Payload/template assertions plus Windows review |
+| Editing/accessibility | Right-click menu on edited text surfaces; disabled actions; shortcuts; accessible names; document language | Existing shared-menu tests plus targeted UI checks |
+| Grammar and layout | Counts 0/1/2 and representative locale categories; interpolation; long German/French labels; narrow windows; appearance presets | No missing keys, exposed placeholders, clipped actions or inaccessible controls |
+| Distribution | Production build includes auxiliary entries and catalogs; installed/portable loading; six installer choices and selector | Windows packaging/installer review without changing updater or artifact naming |
+
+The standard automated suite for the completed migration is `npm run i18n:check`, `npm run lint`, `npm test`, `npm run build` and `node scripts/smoke.mjs`. Add focused migration tests to the normal test entry point. A production build is needed later to check bundling; it is not part of this documentation-only task.
+
+Future UI verification must follow the repository's single-instance, startup-cleanup and two-successful-launch rules. Run exactly `npm run dev` from the root, reuse the same review instance across languages, and leave the last verified instance visible on Carlos's normal profile.
+
+Do not introduce substitute profiles to bypass access errors. On an isolated desktop, use automated checks and report the local command instead of launching invisible windows.
+
+## Handoff rules for implementation agents
+
+This plan is not authorization to start implementation. Once Carlos assigns a stage, read the current repository instructions and status first. Do not declare CyberLauncher blocked solely by the line count of `App.tsx`; report a concrete failing contract, access restriction or unresolved compatibility decision instead.
+
+- Keep each edit within the assigned stage and preserve foreign changes. No repository-wide rewrite or bulk string replacement.
+- Name the exact files changed, checks run, computed-key families covered and limitations remaining in the handoff.
+- Do not add temporary English copies as completed translations, broad guard exclusions or skipped tests to obtain a passing result.
+- Do not add a second text-field context-menu implementation, blanket tooltip migration or duplicated language list.
+- Commit only verified, explicitly staged task files; never stage private control files or `artifacts/`. Fetch and compare upstream before the first commit/push, and stop on divergence rather than merging concurrent work automatically.
+- Do not initiate parallel agents from this plan alone. If parallel work is separately authorized, give `src/App.tsx`, `electron/main.ts` and the catalogs one writer each; integrate catalog extraction before assigning translation work.
+
+## Audit validation record
+
+Catalog and AST measurements above were executed against the initial snapshot. Baseline `npm run lint`, `npm test` and `node scripts/smoke.mjs` completed successfully. The existing opt-in installed Store-app activation test was skipped because no target app was selected; the rest of that test group passed. No checks were disabled or changed.
+
+The smoke result was `SMOKE PASS CyberLauncher (2 paths, 3 keywords)`, followed by the GitHub-star smoke success. These checks establish the starting baseline, not six-language readiness. No application launch, build, installer run or visual verification is claimed by this audit; documentation-only work requires no dev launch.

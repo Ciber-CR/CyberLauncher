@@ -32,8 +32,21 @@ jobs:
       - name: Typecheck
         run: npm run lint
 
+      - name: Check installer language configuration
+        run: npm run installer:check
+
       - name: Check localization catalogs
         run: npm run i18n:check
 
       - name: Tests
         run: npm test
+
+      - name: Build Windows review installer
+        if: runner.os == 'Windows'
+        run: npm run build && npx electron-builder --win nsis --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Check packaged localization
+        if: runner.os == 'Windows'
+        run: node scripts/check-packaged-i18n.mjs release/win-unpacked/resources/app.asar

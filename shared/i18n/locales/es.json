@@ -523,7 +523,7 @@
   "hud_history_path": "RUTA",
   "hud_history_time": "TIEMPO",
   "hud_history_type_app": "Aplicación",
-  "hud_history_type_uwp": "Win Store App",
+  "hud_history_type_uwp": "App de Microsoft Store",
   "hud_history_type_file": "Archivo",
   "hud_history_type_folder": "Carpeta",
   "hud_history_just_now": "Ahora",
@@ -1031,7 +1031,7 @@
   "review_launcher": "Reposo",
   "review_launcher_top": "Dos cubos",
   "review_default": "Ojos",
-  "review_marquee": "Marquee",
+  "review_marquee": "Texto desplazable",
   "review_terminal": "Terminal",
   "review_curious": "Curioso",
   "review_flight": "Vuelo",
@@ -1080,7 +1080,7 @@
   "native_tray_pinTrayIcon": "Fijar icono en la barra...",
   "native_tray_help": "Ayuda",
   "native_tray_faq": "Preguntas frecuentes",
-  "native_tray_changelog": "Changelog",
+  "native_tray_changelog": "Registro de cambios",
   "native_tray_homepage": "Sitio web",
   "native_tray_donate": "Donar",
   "native_tray_about": "Acerca de...",
@@ -1195,5 +1195,6 @@
   "native_store_helper_missing": "Falta el asistente de activación de Microsoft Store.",
   "native_store_pid_invalid": "Windows no devolvió un identificador de proceso activado válido.",
   "native_hardware_unavailable": "No disponible",
-  "native_error_open_path": "Error al abrir la ruta"
+  "native_error_open_path": "Error al abrir la ruta",
+  "cyberbot_chat_click_2_many": "En las últimas 24 horas, abriste accesos {count} veces desde CyberLauncher."
 }

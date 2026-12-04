@@ -1195,5 +1195,6 @@
   "native_store_helper_missing": "The Microsoft Store activation helper is missing.",
   "native_store_pid_invalid": "Windows did not return a valid activated process ID.",
   "native_hardware_unavailable": "Unavailable",
-  "native_error_open_path": "Error opening path"
+  "native_error_open_path": "Error opening path",
+  "cyberbot_chat_click_2_many": "In the last 24 hours, you launched shortcuts {count} times from CyberLauncher."
 }

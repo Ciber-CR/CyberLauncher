@@ -1,3 +1,4 @@
+import { auditIdenticalValues } from './lib/i18n-identical.mjs';
 import { nativeUiLiterals, htmlUiLiterals, generatedHtmlLiterals } from './lib/i18n-native.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -108,6 +109,9 @@ export function auditLocalization(root) {
       }
     }
   }
+
+  const identicalPolicy = readJson(path.join(root, 'shared/i18n/identical-values.json'));
+  for (const detail of auditIdenticalValues(registry?.defaultLanguage, catalogs, identicalPolicy)) report('Unreviewed identical value', detail);
 
   const sources = [];
   function walk(dir) {

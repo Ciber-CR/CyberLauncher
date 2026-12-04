@@ -31,6 +31,7 @@ function fixture(t: TestContext) {
   const writeCatalog = (code: string, value: unknown) => writeJson(`shared/i18n/locales/${code}.json`, value);
   writeJson('shared/i18n/languages.json', registry);
   for (const { code } of registry.languages) writeCatalog(code, { welcome: 'Welcome {name}', goodbye: 'Goodbye' });
+  writeJson('shared/i18n/identical-values.json', Object.fromEntries(registry.languages.filter(l => l.code !== referenceCode).map(({ code }) => [code, { welcome: { value: 'Welcome {name}', reason: 'Intentional fixture value' }, goodbye: { value: 'Goodbye', reason: 'Intentional fixture value' } }])));
   fs.writeFileSync(path.join(dir, 'src/screen.tsx'), "const screen = <p>{t('welcome', { name: 'Alex' })}</p>;");
   return { dir, writeJson, writeCatalog, audit: () => auditLocalization(dir) };
 }
@@ -160,7 +161,7 @@ test('CLI returns nonzero for broken fixtures and prints the suite failure summa
   f.writeCatalog(otherCode, { welcome: '', goodbye: 'Goodbye' });
   const invalid = spawnSync(process.execPath, [guard, '--root', f.dir], { encoding: 'utf8' });
   assert.equal(invalid.status, 1);
-  assert.match(invalid.stderr, /Localization: 2 problem\(s\) found:\n {2}Empty value +1\n {2}Placeholder mismatch +1\s*$/);
+  assert.match(invalid.stderr, /Localization: 3 problem\(s\) found:\n {2}Empty value +1\n {2}Placeholder mismatch +1\n {2}Unreviewed identical value +1\s*$/);
   const missingRoot = spawnSync(process.execPath, [guard, '--root', path.join(f.dir, 'absent')], { encoding: 'utf8' });
   assert.equal(missingRoot.status, 1);
   assert.match(missingRoot.stderr, /Empty source scan/);

@@ -147,7 +147,11 @@ export function cyberBotPhraseKeyForCount(key: CyberBotPhrase['key'], count?: st
   if (key !== 'cyberbot_chat_click_2') return key;
   if (count === '0') return 'cyberbot_chat_click_2_zero';
   const numericCount = Number(count);
-  if (Number.isFinite(numericCount) && new Intl.PluralRules(languageInfo(language).intlLocale).select(numericCount) === 'one') return 'cyberbot_chat_click_2_one';
+  if (!Number.isFinite(numericCount)) return key;
+  const category = new Intl.PluralRules(languageInfo(language).intlLocale).select(numericCount);
+  // The singular sentence describes exactly one launch, not fractional counts.
+  if (category === 'one' && numericCount === 1) return 'cyberbot_chat_click_2_one';
+  if (category === 'many') return 'cyberbot_chat_click_2_many';
   return key;
 }
 

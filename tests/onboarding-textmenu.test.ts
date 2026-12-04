@@ -1,3 +1,4 @@
+import { LANGUAGE_CODES, LANGUAGES } from '../shared/i18n/languages';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import React from 'react';
@@ -40,7 +41,7 @@ test('getDefaultWindowsApps and localizeStockAppNames switch untouched stock app
 });
 
 test('OnboardingModal renders localized welcome copy, 5 starter categories, and CyberBot name field', () => {
-  for (const lang of ['es', 'en'] as const) {
+  for (const lang of LANGUAGE_CODES) {
     const t = (key: TranslationKey, variables?: Record<string, string>) => {
       let text: string = translations[lang][key] || key;
       if (variables) {
@@ -64,6 +65,7 @@ test('OnboardingModal renders localized welcome copy, 5 starter categories, and 
       })
     );
 
+    for (const entry of LANGUAGES) assert.ok(html.includes(entry.nativeName), `Missing selector option ${entry.code}`);
     assert.ok(html.includes(translations[lang].onboarding_title));
     assert.ok(html.includes(translations[lang].onboarding_assistant_label));
     assert.ok(html.includes(translations[lang].onboarding_skip));
@@ -206,7 +208,7 @@ test('Onboarding and text-menu translations exist in both Spanish and English wi
   ];
 
   for (const key of keys) {
-    for (const lang of ['es', 'en'] as const) {
+    for (const lang of LANGUAGE_CODES) {
       const value = translations[lang][key];
       assert.equal(typeof value, 'string', `Missing ${lang}.${key}`);
       assert.ok(value.trim().length > 0, `Empty ${lang}.${key}`);

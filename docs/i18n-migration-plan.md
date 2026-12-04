@@ -301,3 +301,53 @@ Native screenshot capture again failed with `window capture timed out`; indexed 
 inspection and a manual live locale switch therefore remain unverified; deterministic window/controller and
 browser-script tests cover the locale propagation. No scheduled action, live backup restore or native health
 alert was triggered for QA.
+
+## Stage 5 implementation record
+
+The registry and static loader now ship English, Spanish, German, French, Italian and Portuguese (Brazil).
+Each catalog contains 1,198 nonempty entries with matching placeholders. The additional count phrase covers
+the `many` grammatical category reached by millions in Spanish, French, Italian and Brazilian Portuguese.
+The zero message remains separate, and the singular sentence is used only for exactly one launch.
+
+The four new catalogs include renderer/accessibility copy, native dialogs, tray and pin-tip menus, health
+alerts, IPC messages, starter names and all CyberBot phrase variants. Shared suite wording was reused where
+the English text matched; remaining entries were translated in CyberLauncher context. German, French,
+Italian and Portuguese wording remains unverified by native speakers, as stated in both README files.
+Three legacy Spanish labels previously using English terms were localized as part of the equality review.
+
+`identical-values.json` records exact per-locale keys, expected values and reasons for retained brand names,
+technical terms, cognates, punctuation and URL examples. The localization guard rejects unapproved English
+copies and stale exceptions. These decisions are a coverage review, not evidence of native-language review.
+
+Packaging metadata moved from `package.json` into the automatically discovered `electron-builder.cjs`.
+Electron-builder prefers a package `build` field over discovered configuration, so that field was removed
+instead of keeping a second competing configuration. All non-language packaging settings were compared
+against the previous commit and retained. Installer choices derive from the registry's locale metadata;
+the assisted NSIS selector is enabled and offered on reinstalls. No installer code list is hardcoded.
+
+`installer:check` loads electron-builder's effective configuration and actual NSIS language macro. It checks
+locale mappings, Brazilian Portuguese, the selector and the reinstall setting. Negative fixtures cover
+missing languages, a hidden selector, the wrong Portuguese region and uncataloged custom installer copy.
+The packaged-catalog guard inspects both Electron and renderer JavaScript inside `app.asar`, resolving
+literal and bundler-hoisted strings without executing application code. Partial or altered catalogs fail.
+
+Both normal CI and release packaging run the installer guard. The Windows test job now builds NSIS without
+publishing and checks the archived catalogs; release packaging performs the same archive check. Existing
+backup fixtures now expect the new languages, and starter setup, native payloads, text menus and open-window
+updates are exercised across the registry. The localization group has 95 passing tests.
+
+Local lint, the full test suite, localization validation, installer validation, production build and smoke
+passed. The existing installed Store-app activation test remained opt-in and was skipped. Smoke runs 37
+fast dev-server/workspace/native tests. Production bundling retains the known large-chunk warning.
+
+A local NSIS installer was generated under `release/i18n-stage5/` without publishing or changing the version.
+The actual archive contains all six complete catalogs in both native and renderer bundles. The Windows
+selector exposed Deutsch, English, Spanish, Français, Italiano and Português Brasileiro. Selecting Brazilian
+Portuguese opened a Portuguese welcome page with localized navigation. The wizard was closed before any
+installation step.
+
+The exact `npm run dev` command then opened the normal profile. The persisted 78 apps, 12 categories,
+custom names, paths and favorite/taskbar references matched the pre-launch projection. This single verified
+instance was left visible with `%APPDATA%/CyberLauncher`. Electron accessibility confirmed normal Spanish
+startup; automation did not activate the app's settings shortcut, so a manual six-language UI switch and
+visual layout review are not claimed. Automated rendering and state/payload tests cover the six locales.

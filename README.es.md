@@ -111,7 +111,7 @@ CyberLauncher agiliza el lanzamiento de apps desde cero: **escribe para buscar, 
 - **Cyber Terminal**: abre una sesión persistente e interactiva de PowerShell o CMD dentro del panel con `Ctrl+J`, el botón de terminal de la barra superior o `Más opciones (⋯) → Cyber Terminal`. Escribe en el prompt real del shell, usa el historial nativo y programas interactivos, y cambia de shell desde la barra.
 
 ### 📂 Organización
-- **Asistente inicial bilingüe**: configuración inicial rápida para elegir español o inglés con 5 categorías base, 5 favoritos iniciales, 5 accesos esenciales en la barra de tareas y activación opcional de CyberBot
+- **Asistente inicial multilingüe**: configuración inicial rápida para elegir inglés, español, alemán, francés, italiano o portugués (Brasil) con 5 categorías base, 5 favoritos iniciales, 5 accesos esenciales en la barra de tareas y activación opcional de CyberBot
 - **Categorías personalizadas**: organiza tus accesos en categorías con código de color bajo `Todo`, edición en línea y ocultamiento automático de `Sin Categoría` cuando está vacía
 - **Barra lateral colapsable**: contrae la barra de categorías a un riel compacto de 52px con `Alt+B` o al pasar el cursor
 - **Favoritos y reordenar con arrastrar**: fija tus accesos más usados bajo una cabecera plegable de Favoritos con arrastre fluido en tiempo real
@@ -144,7 +144,8 @@ CyberLauncher agiliza el lanzamiento de apps desde cero: **escribe para buscar, 
 ### 🎨 Personalización
 - **Temas**: imágenes de fondo predeterminadas o personalizadas, degradados, colores sólidos, intensidad del cristal y controles de opacidad
 - **Escala de la interfaz**: ajusta el tamaño de la interfaz a tu gusto
-- **Interfaz bilingüe y menú contextual**: interfaz completa en inglés y español con selector de idioma instantáneo y menú contextual estilizado propio en todos los campos de texto editables
+- **Interfaz en seis idiomas y menú contextual**: inglés, español, alemán, francés, italiano y portugués (Brasil), con selector de idioma instantáneo y menú contextual estilizado propio en todos los campos de texto editables
+- **Revisión de traducciones**: los textos en alemán, francés, italiano y portugués (Brasil) aún no han sido revisados por hablantes nativos. El instalador ofrece los mismos seis idiomas; el inglés es el idioma de respaldo.
 
 ### ⚡ Usuarios avanzados
 - **Modo portable**: ejecuta CyberLauncher sin instalación, almacenando la configuración junto al ejecutable
@@ -230,7 +231,7 @@ CyberLauncher/
 │   ├── App.tsx            Aplicación React principal (toda la lógica de UI)
 │   ├── main.tsx           Punto de entrada de React
 │   ├── index.css          Estilos globales, Tailwind, imports de fuentes
-│   ├── locales.ts         i18n (inglés / español)
+│   ├── locales.ts         fachada i18n compartida para seis idiomas
 │   ├── AboutModal.tsx     Diálogo Acerca de
 │   └── Tooltip.tsx        Componente de tooltip reutilizable
 ├── public/                Recursos estáticos e iconos

@@ -191,11 +191,11 @@ test('missing cache uses the supported system language and registry default', ()
   assert.equal(readWorkspaceCache(empty, 'ja-JP').language, DEFAULT_LANGUAGE);
 });
 
-// Future OS/backup inputs are fixtures, not a second shipped-language registry.
+// Regional OS/backup compatibility fixtures, not another runtime registry.
 for (const [locale, expected] of [
-  ['en-US', 'en'], ['es-CR', 'es'], ['de-DE', 'en'], ['fr-FR', 'en'], ['it-IT', 'en'], ['pt-BR', 'en'],
+  ['en-US', 'en'], ['es-CR', 'es'], ['de-DE', 'de'], ['fr-FR', 'fr'], ['it-IT', 'it'], ['pt-BR', 'pt'],
 ] as const) {
-  test(`planned locale fixture ${locale} preserves custom data before additional catalogs ship`, () => {
+  test(`planned locale fixture ${locale} preserves custom data in the shipped language`, () => {
     const result = normalizeWorkspaceConfig({ ...fixtures.flatSpanish, language: locale }, locale);
     assert.equal(result.language, expected);
     assert.deepEqual(memberships(result), memberships(fixtures.flatSpanish));

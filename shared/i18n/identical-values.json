@@ -1,0 +1,668 @@
+{
+  "es": {
+    "scope_launcher": {
+      "value": "LAUNCHER",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "more_menu_terminal": {
+      "value": "Cyber Terminal",
+      "reason": "Brand or Windows tool name"
+    },
+    "about_title": {
+      "value": "CyberLauncher",
+      "reason": "Brand or Windows tool name"
+    },
+    "about_portable_badge": {
+      "value": "PORTABLE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "about_footer": {
+      "value": "© CyberGems • 2026",
+      "reason": "Brand or Windows tool name"
+    },
+    "tab_general": {
+      "value": "GENERAL",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "edit_cat_color": {
+      "value": "COLOR",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "stat_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "stat_offline": {
+      "value": "OFFLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "cat_ai": {
+      "value": "AI",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "hud_system_total": {
+      "value": "Total: {total} GB",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "hud_system_launches_value": {
+      "value": "{count}",
+      "reason": "Punctuation or numeric placeholder"
+    },
+    "hud_storage_total": {
+      "value": "Total: {total} GB",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "terminal_title": {
+      "value": "CYBER TERMINAL",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_shell_powershell": {
+      "value": "PowerShell",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_shell_cmd": {
+      "value": "CMD",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_status_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "cyberbot_tag_name": {
+      "value": "CYBERBOT",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_desktop_tag": {
+      "value": "CyberBot",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_prompt_action_terminal": {
+      "value": "Cyber Terminal",
+      "reason": "Brand or Windows tool name"
+    },
+    "key_escape": {
+      "value": "Escape",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "app_brand": {
+      "value": "CyberLauncher",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_brand": {
+      "value": "CyberBot",
+      "reason": "Brand or Windows tool name"
+    },
+    "review_terminal": {
+      "value": "Terminal",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "monitor_preview": {
+      "value": "Monitor {number}",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "starter_app_1002": {
+      "value": "Paint",
+      "reason": "Brand or Windows tool name"
+    },
+    "starter_app_1008": {
+      "value": "PowerShell (Admin)",
+      "reason": "Brand or Windows tool name"
+    },
+    "native_pin_bodyPunct": {
+      "value": ".",
+      "reason": "Punctuation or numeric placeholder"
+    },
+    "native_suite_cyberwall": {
+      "value": "Firewall",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    },
+    "native_monitor": {
+      "value": "Monitor {number}",
+      "reason": "Accepted identical spelling for a technical term or cognate in Español"
+    }
+  },
+  "de": {
+    "scope_system": {
+      "value": "SYSTEM",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "scope_launcher": {
+      "value": "LAUNCHER",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "more_menu_terminal": {
+      "value": "Cyber Terminal",
+      "reason": "Brand or Windows tool name"
+    },
+    "more_menu_website": {
+      "value": "Website",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "app_field_name": {
+      "value": "NAME",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "about_title": {
+      "value": "CyberLauncher",
+      "reason": "Brand or Windows tool name"
+    },
+    "about_version": {
+      "value": "Version {version}",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "about_footer": {
+      "value": "© CyberGems • 2026",
+      "reason": "Brand or Windows tool name"
+    },
+    "tab_system": {
+      "value": "SYSTEM",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "app_bg_url_placeholder": {
+      "value": "https://example.com/background.jpg",
+      "reason": "Literal URL example"
+    },
+    "idx_status_online": {
+      "value": "SYSTEM ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "stat_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "stat_offline": {
+      "value": "OFFLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "cat_design": {
+      "value": "Design",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "hud_system_parameters": {
+      "value": "INFO",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "hud_system_launches_value": {
+      "value": "{count}",
+      "reason": "Punctuation or numeric placeholder"
+    },
+    "hud_clock_countdown": {
+      "value": "Countdown",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "toast_brand_system": {
+      "value": "SYSTEM",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "toast_brand_timer": {
+      "value": "TIMER",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "terminal_title": {
+      "value": "CYBER TERMINAL",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_shell_powershell": {
+      "value": "PowerShell",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_shell_cmd": {
+      "value": "CMD",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_status_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "cyberbot_tag_name": {
+      "value": "CYBERBOT",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_desktop_tag": {
+      "value": "CyberBot",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_prompt_action_terminal": {
+      "value": "Cyber Terminal",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_prompt_action_palette_short": {
+      "value": "Palette",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "onboarding_optional": {
+      "value": "Optional",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "idx_engine_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "idx_engine_offline": {
+      "value": "OFFLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "key_escape": {
+      "value": "Escape",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "app_brand": {
+      "value": "CyberLauncher",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_brand": {
+      "value": "CyberBot",
+      "reason": "Brand or Windows tool name"
+    },
+    "review_terminal": {
+      "value": "Terminal",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "monitor_preview": {
+      "value": "Monitor {number}",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "starter_app_1002": {
+      "value": "Paint",
+      "reason": "Brand or Windows tool name"
+    },
+    "starter_app_1008": {
+      "value": "PowerShell (Admin)",
+      "reason": "Brand or Windows tool name"
+    },
+    "native_tray_homepage": {
+      "value": "Website",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "native_pin_bodyPunct": {
+      "value": ".",
+      "reason": "Punctuation or numeric placeholder"
+    },
+    "native_suite_cyberwall": {
+      "value": "Firewall",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "native_monitor": {
+      "value": "Monitor {number}",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "native_toast_timer": {
+      "value": "TIMER",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    },
+    "native_toast_system": {
+      "value": "SYSTEM",
+      "reason": "Accepted identical spelling for a technical term or cognate in Deutsch"
+    }
+  },
+  "fr": {
+    "more_menu_terminal": {
+      "value": "Cyber Terminal",
+      "reason": "Brand or Windows tool name"
+    },
+    "about_title": {
+      "value": "CyberLauncher",
+      "reason": "Brand or Windows tool name"
+    },
+    "about_version": {
+      "value": "Version {version}",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "about_maintenance": {
+      "value": "Maintenance",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "about_portable_badge": {
+      "value": "PORTABLE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "about_footer": {
+      "value": "© CyberGems • 2026",
+      "reason": "Brand or Windows tool name"
+    },
+    "app_bg_image": {
+      "value": "Image",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "app_bg_url_placeholder": {
+      "value": "https://example.com/background.jpg",
+      "reason": "Literal URL example"
+    },
+    "cat_comm": {
+      "value": "Communication",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "cat_design": {
+      "value": "Design",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "hud_system_launches_value": {
+      "value": "{count}",
+      "reason": "Punctuation or numeric placeholder"
+    },
+    "hud_clock_minutes": {
+      "value": "Minutes",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "hud_clock_task_cmd_prefix": {
+      "value": "Console",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "hud_history_type_app": {
+      "value": "Application",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "backup_auto_keep_unit": {
+      "value": "{count} copies",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "terminal_title": {
+      "value": "CYBER TERMINAL",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_shell_powershell": {
+      "value": "PowerShell",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_shell_cmd": {
+      "value": "CMD",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_tag_name": {
+      "value": "CYBERBOT",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_desktop_tag": {
+      "value": "CyberBot",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_prompt_action_terminal": {
+      "value": "Cyber Terminal",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_prompt_action_palette_short": {
+      "value": "Palette",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "app_brand": {
+      "value": "CyberLauncher",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_brand": {
+      "value": "CyberBot",
+      "reason": "Brand or Windows tool name"
+    },
+    "review_terminal": {
+      "value": "Terminal",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "review_affectionate": {
+      "value": "Affection",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "review_motion": {
+      "value": "Animations",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    },
+    "starter_app_1002": {
+      "value": "Paint",
+      "reason": "Brand or Windows tool name"
+    },
+    "starter_app_1008": {
+      "value": "PowerShell (Admin)",
+      "reason": "Brand or Windows tool name"
+    },
+    "native_pin_bodyPunct": {
+      "value": ".",
+      "reason": "Punctuation or numeric placeholder"
+    },
+    "native_images": {
+      "value": "Images",
+      "reason": "Accepted identical spelling for a technical term or cognate in Français"
+    }
+  },
+  "it": {
+    "scope_launcher": {
+      "value": "LAUNCHER",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "more_menu_terminal": {
+      "value": "Cyber Terminal",
+      "reason": "Brand or Windows tool name"
+    },
+    "about_title": {
+      "value": "CyberLauncher",
+      "reason": "Brand or Windows tool name"
+    },
+    "about_footer": {
+      "value": "© CyberGems • 2026",
+      "reason": "Brand or Windows tool name"
+    },
+    "app_bg_url_placeholder": {
+      "value": "https://example.com/background.jpg",
+      "reason": "Literal URL example"
+    },
+    "stat_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "stat_offline": {
+      "value": "OFFLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "cat_design": {
+      "value": "Design",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "hud_system_parameters": {
+      "value": "INFO",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "hud_system_launches_value": {
+      "value": "{count}",
+      "reason": "Punctuation or numeric placeholder"
+    },
+    "hud_clock_task_cmd_prefix": {
+      "value": "Console",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "hud_history_type_file": {
+      "value": "File",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "toast_brand_timer": {
+      "value": "TIMER",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "terminal_title": {
+      "value": "CYBER TERMINAL",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_shell_powershell": {
+      "value": "PowerShell",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_shell_cmd": {
+      "value": "CMD",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_status_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "cyberbot_tag_name": {
+      "value": "CYBERBOT",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_desktop_tag": {
+      "value": "CyberBot",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_prompt_action_terminal": {
+      "value": "Cyber Terminal",
+      "reason": "Brand or Windows tool name"
+    },
+    "idx_engine_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "idx_engine_offline": {
+      "value": "OFFLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "app_brand": {
+      "value": "CyberLauncher",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_brand": {
+      "value": "CyberBot",
+      "reason": "Brand or Windows tool name"
+    },
+    "monitor_preview": {
+      "value": "Monitor {number}",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "starter_app_1002": {
+      "value": "Paint",
+      "reason": "Brand or Windows tool name"
+    },
+    "starter_app_1008": {
+      "value": "PowerShell (Admin)",
+      "reason": "Brand or Windows tool name"
+    },
+    "native_pin_bodyPunct": {
+      "value": ".",
+      "reason": "Punctuation or numeric placeholder"
+    },
+    "native_suite_cyberwall": {
+      "value": "Firewall",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "native_monitor": {
+      "value": "Monitor {number}",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    },
+    "native_toast_timer": {
+      "value": "TIMER",
+      "reason": "Accepted identical spelling for a technical term or cognate in Italiano"
+    }
+  },
+  "pt": {
+    "more_menu_terminal": {
+      "value": "Cyber Terminal",
+      "reason": "Brand or Windows tool name"
+    },
+    "about_title": {
+      "value": "CyberLauncher",
+      "reason": "Brand or Windows tool name"
+    },
+    "about_footer": {
+      "value": "© CyberGems • 2026",
+      "reason": "Brand or Windows tool name"
+    },
+    "app_bg_url_placeholder": {
+      "value": "https://example.com/background.jpg",
+      "reason": "Literal URL example"
+    },
+    "stat_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "stat_offline": {
+      "value": "OFFLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "cat_design": {
+      "value": "Design",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "hud_system_total": {
+      "value": "Total: {total} GB",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "hud_system_launches_value": {
+      "value": "{count}",
+      "reason": "Punctuation or numeric placeholder"
+    },
+    "hud_storage_total": {
+      "value": "Total: {total} GB",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "hud_clock_task_cmd_prefix": {
+      "value": "Console",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "terminal_title": {
+      "value": "CYBER TERMINAL",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_shell_powershell": {
+      "value": "PowerShell",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_shell_cmd": {
+      "value": "CMD",
+      "reason": "Brand or Windows tool name"
+    },
+    "terminal_status_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "cyberbot_tag_name": {
+      "value": "CYBERBOT",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_desktop_tag": {
+      "value": "CyberBot",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_prompt_action_terminal": {
+      "value": "Cyber Terminal",
+      "reason": "Brand or Windows tool name"
+    },
+    "idx_engine_online": {
+      "value": "ONLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "idx_engine_offline": {
+      "value": "OFFLINE",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "app_brand": {
+      "value": "CyberLauncher",
+      "reason": "Brand or Windows tool name"
+    },
+    "cyberbot_brand": {
+      "value": "CyberBot",
+      "reason": "Brand or Windows tool name"
+    },
+    "review_terminal": {
+      "value": "Terminal",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "monitor_preview": {
+      "value": "Monitor {number}",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "starter_app_1002": {
+      "value": "Paint",
+      "reason": "Brand or Windows tool name"
+    },
+    "starter_app_1008": {
+      "value": "PowerShell (Admin)",
+      "reason": "Brand or Windows tool name"
+    },
+    "native_pin_bodyPunct": {
+      "value": ".",
+      "reason": "Punctuation or numeric placeholder"
+    },
+    "native_suite_cyberwall": {
+      "value": "Firewall",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    },
+    "native_monitor": {
+      "value": "Monitor {number}",
+      "reason": "Accepted identical spelling for a technical term or cognate in Português (Brasil)"
+    }
+  }
+}

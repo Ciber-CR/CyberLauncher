@@ -40,90 +40,9 @@
     "shots": "node scripts/capture-shots.mjs",
     "demo": "node scripts/record-demo.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
-    "test:i18n": "node --import tsx --test tests/i18n.test.ts tests/workspace-i18n.test.ts tests/native-i18n.test.ts",
-    "test:dev-server": "node --import tsx --test tests/dev-server-url.test.ts"
-  },
-  "build": {
-    "appId": "com.cybergems.cyberlauncher",
-    "productName": "CyberLauncher",
-    "copyright": "© 2026 CyberGems",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "dist",
-      "dist-electron"
-    ],
-    "npmRebuild": false,
-    "asarUnpack": [
-      "node_modules/node-pty/prebuilds/**",
-      "node_modules/node-pty/build/Release/**"
-    ],
-    "extraResources": [
-      {
-        "from": "electron/open-taskbar-settings.exe",
-        "to": "open-taskbar-settings.exe"
-      },
-      {
-        "from": "electron/check-fullscreen.exe",
-        "to": "check-fullscreen.exe"
-      },
-      {
-        "from": "electron/launch-store-app.exe",
-        "to": "launch-store-app.exe"
-      },
-      {
-        "from": "electron/cyberbot-dpi-win32.node",
-        "to": "cyberbot-dpi-win32.node"
-      }
-    ],
-    "win": {
-      "icon": "public/icon.ico",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "allowElevation": true,
-      "installerIcon": "public/icon.ico",
-      "uninstallerIcon": "public/icon.ico",
-      "installerSidebar": "public/installerSidebar.bmp",
-      "uninstallerSidebar": "public/installerSidebar.bmp",
-      "installerHeaderIcon": "public/icon.ico",
-      "include": "electron/installer.nsh",
-      "createDesktopShortcut": "always",
-      "runAfterFinish": true,
-      "installerLanguages": [
-        "en",
-        "es"
-      ],
-      "multiLanguageInstaller": true,
-      "shortcutName": "CyberLauncher",
-      "artifactName": "${productName}-Setup-${version}.${ext}"
-    },
-    "portable": {
-      "artifactName": "${productName}-Portable-${version}.${ext}",
-      "unpackDirName": "CyberLauncher-portable",
-      "requestExecutionLevel": "user"
-    },
-    "publish": {
-      "provider": "github",
-      "owner": "CyberGems",
-      "repo": "CyberLauncher"
-    }
+    "test:i18n": "node --import tsx --test tests/i18n.test.ts tests/workspace-i18n.test.ts tests/native-i18n.test.ts tests/installer-i18n.test.ts",
+    "test:dev-server": "node --import tsx --test tests/dev-server-url.test.ts",
+    "installer:check": "node scripts/check-installer-langs.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

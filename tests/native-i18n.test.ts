@@ -24,7 +24,7 @@ function loadNative(file: string, mocks: Record<string, unknown>, globals: Recor
 }
 
 for (const tag of ['en-US', 'es-CR', 'de-DE', 'fr-FR', 'it-IT', 'pt-BR']) {
-  test(`native payloads for planned locale ${tag} use the registered fallback and complete catalogs`, () => {
+  test(`native payloads for shipped locale ${tag} use complete registered catalogs`, () => {
     const language = resolveLanguage(undefined, tag);
     for (const labels of [nativeTrayLabels(language), trayMenuLabels(language), trayPinLabels(language), toastLabels(language), suiteDescriptions(language)]) {
       for (const label of Object.values(labels)) assert.ok(typeof label === 'string' && label.trim());
@@ -33,7 +33,7 @@ for (const tag of ['en-US', 'es-CR', 'de-DE', 'fr-FR', 'it-IT', 'pt-BR']) {
     assert.equal(envelope.htmlLang, languageInfo(language).htmlLang);
     assert.equal(envelope.labels.dismiss, translations[language].native_dismiss_notice);
     assert.equal(trayMenuLabels(language).native_menu_hide, translations[language].native_menu_hide);
-    assert.equal(translate(language, 'native_error_path_not_found', { path: '{detail}<a>&' }), language === 'es' ? 'Ruta no encontrada: {detail}<a>&' : 'Path not found: {detail}<a>&');
+    assert.equal(translate(language, 'native_error_path_not_found', { path: '{detail}<a>&' }), translations[language].native_error_path_not_found.replace('{path}', '{detail}<a>&'));
     assert.ok(translate(language, 'native_startup_failed', { detail: 'ENOENT' }).endsWith('ENOENT'));
   });
 }
@@ -47,7 +47,8 @@ for (const { code, intlLocale } of LANGUAGES) {
   test(`phrase count grammar follows Intl.PluralRules in ${code}, with a separate zero message`, () => {
     for (const count of [0, 1, 1.5, 2, 14, 1000000]) {
       const expected = count === 0 ? 'cyberbot_chat_click_2_zero'
-        : new Intl.PluralRules(intlLocale).select(count) === 'one' ? 'cyberbot_chat_click_2_one' : 'cyberbot_chat_click_2';
+        : new Intl.PluralRules(intlLocale).select(count) === 'one' && count === 1 ? 'cyberbot_chat_click_2_one'
+        : new Intl.PluralRules(intlLocale).select(count) === 'many' ? 'cyberbot_chat_click_2_many' : 'cyberbot_chat_click_2';
       assert.equal(cyberBotPhraseKeyForCount('cyberbot_chat_click_2', String(count), code), expected);
       assert.ok(translations[code][expected]);
     }

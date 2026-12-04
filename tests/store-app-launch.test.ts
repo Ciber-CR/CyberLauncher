@@ -1,3 +1,4 @@
+import { auditInstaller } from '../scripts/check-installer-langs.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -38,10 +39,13 @@ test('preserves the Windows error detail and reports helper execution failures',
 });
 
 const nativeHelper = path.resolve('electron/launch-store-app.exe');
-test('the Windows distribution includes the native activation helper', () => {
-  const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-  assert.ok(manifest.build.extraResources.some(resource =>
-    resource.from === 'electron/launch-store-app.exe' && resource.to === 'launch-store-app.exe'));
+test('the Windows distribution includes the native activation helper', async () => {
+  const { config, problems } = await auditInstaller();
+  assert.deepEqual(problems, []);
+  const resources = config.extraResources;
+  assert.ok(Array.isArray(resources));
+  assert.ok(resources.some(resource =>
+    typeof resource !== 'string' && resource.from === 'electron/launch-store-app.exe' && resource.to === 'launch-store-app.exe'));
   assert.equal(fs.readFileSync(nativeHelper).subarray(0, 2).toString('ascii'), 'MZ');
 });
 

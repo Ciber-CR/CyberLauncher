@@ -123,7 +123,7 @@ html, body {
 .flyout-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   padding: 10px 12px 7px;
   min-height: 36px;
@@ -372,6 +372,10 @@ html, body {
 
 .group-bottom {
   padding: 4px 6px 6px;
+}
+
+.flyout > .group-bottom:first-child {
+  padding-top: 6px;
 }
 
 .section-label {

@@ -286,24 +286,10 @@ function renderHead() {
   };
 }
 
-function makeFlyoutHead(iconKey, titleText, extraNode) {
+function makeSuiteBrandHead(brandNode) {
   const head = document.createElement('div');
   head.className = 'flyout-head';
-
-  const title = document.createElement('span');
-  title.className = 'flyout-head-title';
-  const ico = document.createElement('span');
-  ico.className = 'flyout-head-ico';
-  ico.innerHTML = ICONS[iconKey] || ICONS.diamond;
-  const text = document.createElement('span');
-  text.textContent = titleText;
-  title.appendChild(ico);
-  title.appendChild(text);
-  head.appendChild(title);
-
-  if (extraNode) {
-    head.appendChild(extraNode);
-  }
+  head.appendChild(brandNode);
   return head;
 }
 
@@ -475,11 +461,7 @@ function renderHelpFlyout() {
     makeItem({ action: 'about-modal', icon: 'about', label: t('native_menu_about') }),
     makeItem({ action: 'check-updates', icon: 'update', label: t('native_menu_updates') })
   );
-  flyoutHelpEl.replaceChildren(
-    makeFlyoutHead('help', t('native_menu_help')),
-    makeFlyoutDivider(),
-    group
-  );
+  flyoutHelpEl.replaceChildren(group);
 }
 
 function renderSuiteFlyout() {
@@ -524,7 +506,7 @@ function renderSuiteFlyout() {
   group.replaceChildren(...items);
 
   flyoutSuiteEl.replaceChildren(
-    makeFlyoutHead('diamond', t('native_menu_suite'), brandBtn),
+    makeSuiteBrandHead(brandBtn),
     makeFlyoutDivider(),
     group
   );
@@ -562,11 +544,7 @@ function renderRecentsFlyout() {
     group.replaceChildren(...items);
   }
 
-  flyoutRecentsEl.replaceChildren(
-    makeFlyoutHead('recent', t('native_menu_recentsTitle')),
-    makeFlyoutDivider(),
-    group
-  );
+  flyoutRecentsEl.replaceChildren(group);
 }
 
 function renderView(prepared = false) {

@@ -11484,7 +11484,7 @@ export default function App() {
                     >
                       {t('general_monitor_follow')}
                     </button>
-                    {monitors.map(mon => (
+                    {monitors.map((mon, index) => (
                       <button
                         key={mon.id}
                         type="button"
@@ -11498,7 +11498,7 @@ export default function App() {
                         aria-pressed={selectedMonitor === mon.id}
                         className="settings-option flex-1 min-w-[100px]"
                       >
-                        {isElectron ? mon.label : t(mon.isPrimary ? 'monitor_preview_primary' : 'monitor_preview', { number: mon.id })}
+                        {t(mon.isPrimary ? 'monitor_preview_primary' : 'monitor_preview', { number: String(index + 1) })}
                       </button>
                     ))}
                   </div>

@@ -349,5 +349,10 @@ installation step.
 The exact `npm run dev` command then opened the normal profile. The persisted 78 apps, 12 categories,
 custom names, paths and favorite/taskbar references matched the pre-launch projection. This single verified
 instance was left visible with `%APPDATA%/CyberLauncher`. Electron accessibility confirmed normal Spanish
-startup; automation did not activate the app's settings shortcut, so a manual six-language UI switch and
-visual layout review are not claimed. Automated rendering and state/payload tests cover the six locales.
+startup. After dismissing the pin tip, Settings exposed all six language choices. Window capture still
+timed out, and a manual six-language UI switch and full visual layout review are not claimed. Automated
+rendering and state/payload tests cover the six locales.
+
+Final review found a cached-caption edge case: monitor labels supplied by Electron retained the previous
+locale while Settings stayed open. Settings now formats monitor captions from their ordinal/primary
+metadata using the current renderer catalog. Native IDs and saved monitor selection are unchanged.

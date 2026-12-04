@@ -12,7 +12,7 @@ import { CyberBotAvatar } from '../src/components/companion/CyberBotAvatar';
 import { createCyberBotTypewriter, cyberBotSpeechLifetime, cyberBotTypingDuration, CYBERBOT_CHARACTER_MS, type CyberBotTypingState } from '../src/components/companion/cyberBotTyping';
 import { CyberBotTypingText } from '../src/components/companion/CyberBotTypingText';
 import { DesktopCyberBotAvatar } from '../src/components/companion/desktop/DesktopCyberBotAvatar';
-import { nextApprovedMarquee, approvedMarqueeTiming, createApprovedMarkup, createCyberBotHoverReaction } from '../src/components/companion/approved/approvedCyberBotBehavior';
+import { approvedCyberBotFace, nextApprovedMarquee, approvedMarqueeTiming, createApprovedMarkup, createCyberBotHoverReaction } from '../src/components/companion/approved/approvedCyberBotBehavior';
 import { createCyberBotReturnController, createCyberBotNoticeLedger, CYBERBOT_RETURN_ABSENCE_MS, CYBERBOT_RETURN_GREETING_COOLDOWN_MS } from '../src/components/companion/cyberBotReturn';
 import { cyberBotNotificationEmotion } from '../src/components/companion/cyberBotNotice';
 import { CyberSpeechBubble } from '../src/components/companion/CyberSpeechBubble';
@@ -35,12 +35,14 @@ import {
   CYBERBOT_SLEEP_MAX_IDLE_MS,
   CYBERBOT_SLEEP_MIN_IDLE_MS,
   CYBERBOT_SLEEP_MIN_REST_MS,
+  CYBERBOT_SLEEP_MAX_REST_MS,
   CYBERBOT_VANISH_MAX_IDLE_MS,
   CYBERBOT_VANISH_MIN_AWAY_MS,
   CYBERBOT_VANISH_MIN_IDLE_MS,
   cyberBotExpressiveIdleExpressions,
   cyberBotNeutralIdleExpressions,
   getCyberBotIdleExpressionDuration,
+  getCyberBotMarqueeHoldDuration,
   getCyberBotIdleMarqueeMessages,
   getCyberBotMarqueeStatusMessages,
   nextCyberBotIdleExpression,
@@ -254,7 +256,7 @@ test('speech keeps one unchanged face while using the separate chest equalizer',
   for (const emotion of ['curious', 'delighted', 'sparkle', 'affectionate', 'happy', 'wink', 'alert', 'storage', 'scared', 'success', 'speaking', 'terminal', 'focused'] as const) {
     const silent = renderToStaticMarkup(React.createElement(CyberBotAvatar, { emotion }));
     const talking = renderToStaticMarkup(React.createElement(CyberBotAvatar, { emotion, isSpeaking: true }));
-    assert.equal(selectedFace(silent, emotion), selectedFace(talking, emotion));
+    assert.equal(selectedFace(silent, approvedCyberBotFace(emotion)), selectedFace(talking, approvedCyberBotFace(emotion)));
     assert.match(talking, /data-part="equalizerBars" class="speaking-eq"/);
     assert.doesNotMatch(talking, /data-cyberbot-speech-wave/);
   }
@@ -780,7 +782,7 @@ test('floating sleep lasts three times as long and can still end on activity', c
   cycle.dispose();
 });
 
-test('idle cycle favors 15–30 second departures and eventually takes a 45–60 second sleep when vanishing is enabled', context => {
+test('optional departures retain their cadence and eventually yield to the earlier sleep cycle', context => {
   context.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1000 });
   const changes: string[] = [];
   const cycle = createCyberBotIdleCycle(state => changes.push(state), () => 0, { allowVanish: true });
@@ -983,15 +985,15 @@ test('rare gestures do not consume unseen composed expressions', () => {
     return rolls.shift()!;
   }, () => now);
   assert.equal(picker.next('launcher'), 'default');
-  assert.equal(picker.next('default'), 'happy');
-  assert.equal(picker.next('happy'), 'launcher');
+  assert.equal(picker.next('default'), 'wink');
+  assert.equal(picker.next('wink'), 'launcher');
   now = CYBERBOT_IDLE_MARQUEE_MIN_INTERVAL_MS;
   assert.equal(picker.next('launcher'), 'marquee');
   assert.equal(picker.next('marquee'), 'flight');
   assert.equal(rolls.length, 0);
 });
 
-test('marquee eligibility waits two minutes, survives interruptions and postpones on return', () => {
+test('marquee eligibility waits six minutes, survives interruptions and postpones on return', () => {
   let now = 0;
   // Always request a screen: the cadence must still prevent early/repeated passes.
   const picker = createCyberBotIdleExpressionPicker(() => 0.03, () => now);
@@ -1056,8 +1058,8 @@ test('idle timing holds every random face for several seconds', () => {
   assert.equal(getCyberBotIdleExpressionDuration('launcher', () => 0), CYBERBOT_IDLE_NEUTRAL_MIN_MS);
   assert.equal(getCyberBotIdleExpressionDuration('focused', () => 0), CYBERBOT_IDLE_NEUTRAL_MIN_MS);
   assert.equal(getCyberBotIdleExpressionDuration('terminal', () => 0.999999), CYBERBOT_IDLE_NEUTRAL_MAX_MS);
-  assert.equal(getCyberBotIdleExpressionDuration('happy', () => 0), CYBERBOT_IDLE_EXPRESSIVE_MIN_MS);
-  assert.equal(getCyberBotIdleExpressionDuration('happy', () => 0.999999), CYBERBOT_IDLE_EXPRESSIVE_MAX_MS);
+  assert.equal(getCyberBotIdleExpressionDuration('wink', () => 0), CYBERBOT_IDLE_EXPRESSIVE_MIN_MS);
+  assert.equal(getCyberBotIdleExpressionDuration('wink', () => 0.999999), CYBERBOT_IDLE_EXPRESSIVE_MAX_MS);
   assert.equal(getCyberBotIdleExpressionDuration('marquee', () => 0), CYBERBOT_IDLE_MARQUEE_MIN_MS);
   assert.equal(getCyberBotIdleExpressionDuration('marquee', () => 0.999999), CYBERBOT_IDLE_MARQUEE_MAX_MS);
   assert.ok(CYBERBOT_IDLE_EXPRESSIVE_MIN_MS >= 3_000);
@@ -1068,6 +1070,71 @@ test('the Terminal face remains stable instead of using the generic blink', () =
   assert.equal(shouldCyberBotBlink('launcher'), false);
   assert.equal(shouldCyberBotBlink('marquee'), false);
   assert.equal(shouldCyberBotBlink('curious'), true);
+});
+
+test('automatic face holds are at least three times the former cadence, including long marquee messages', () => {
+  for (const [face, formerMin, formerMax] of [
+    ['launcher', 5500, 8500], ['focused', 5500, 8500], ['wink', 3200, 4800], ['marquee', 11000, 14000],
+  ] as const) {
+    assert.ok(getCyberBotIdleExpressionDuration(face, () => 0) >= formerMin * 3, face);
+    assert.ok(getCyberBotIdleExpressionDuration(face, () => 0.999999) >= formerMax * 3, face);
+  }
+  assert.equal(getCyberBotMarqueeHoldDuration(90000, () => 0), 270000);
+  assert.equal(getCyberBotMarqueeHoldDuration(1000, () => 0), 33000);
+  assert.equal(CYBERBOT_IDLE_MARQUEE_MIN_INTERVAL_MS, 360000);
+});
+
+for (const [random, idleMs, restMs] of [[0, 15000, 45000], [0.999999, 20000, 60000]] as const) {
+  test(`sleep begins at ${idleMs}ms and lasts ${restMs}ms unless interrupted`, context => {
+    context.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1000 });
+    const changes: string[] = [];
+    const cycle = createCyberBotIdleCycle(state => changes.push(state), () => random);
+    context.mock.timers.tick(idleMs - 1);
+    assert.deepEqual(changes, []);
+    context.mock.timers.tick(1);
+    assert.deepEqual(changes, ['sleeping']);
+    context.mock.timers.tick(restMs - 1);
+    assert.deepEqual(changes, ['sleeping']);
+    context.mock.timers.tick(1);
+    assert.deepEqual(changes, ['sleeping', 'awake']);
+    context.mock.timers.tick(idleMs);
+    cycle.wake();
+    assert.deepEqual(changes, ['sleeping', 'awake', 'sleeping', 'awake']);
+    cycle.dispose();
+  });
+}
+
+test('the longer floating sleep keeps the existing multiplier and immediate wake path', context => {
+  context.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1000 });
+  const changes: string[] = [];
+  const cycle = createCyberBotIdleCycle(state => changes.push(state), () => 0.999999, { restMultiplier: 3 });
+  context.mock.timers.tick(20000);
+  assert.deepEqual(changes, ['sleeping']);
+  context.mock.timers.tick(179999);
+  assert.deepEqual(changes, ['sleeping']);
+  context.mock.timers.tick(1);
+  assert.deepEqual(changes, ['sleeping', 'awake']);
+  cycle.dispose();
+  assert.equal(CYBERBOT_SLEEP_MIN_REST_MS * 3, 135000);
+  assert.equal(CYBERBOT_SLEEP_MAX_REST_MS * 3, 180000);
+});
+
+test('smiles cannot return through idle selection, old emotion payloads, speech or rear artwork', () => {
+  assert.equal(approvedCyberBotFace('happy'), 'focused');
+  assert.equal(new Set<string>(cyberBotExpressiveIdleExpressions).has('happy'), false);
+  const legacy = renderToStaticMarkup(React.createElement(CyberBotAvatar, { emotion: 'happy', isSpeaking: true }));
+  const desktop = renderToStaticMarkup(React.createElement(DesktopCyberBotAvatar, { face: 'happy', speaking: true }));
+  for (const html of [legacy, desktop]) {
+    assert.match(html, /data-cyberbot-face="focused"/);
+    assert.doesNotMatch(html, /data-part="face-happy"|face-back-happy|face-back-wink/);
+    assert.match(html, /data-part="face-back-sentinel"/);
+    assert.doesNotMatch(html, /M44 44 Q|M 46 43 Q/);
+  }
+  for (const emotion of ['delighted', 'affectionate', 'wink', 'sparkle', 'success'] as const) {
+    const html = renderToStaticMarkup(React.createElement(CyberBotAvatar, { emotion }));
+    assert.doesNotMatch(html, /M44 44 Q|M 46 43 Q/);
+    assert.match(html, new RegExp(`data-cyberbot-face="${emotion}"`));
+  }
 });
 
 test('the About panel has a bilingual phrase deck featuring the CyberLauncher face', () => {

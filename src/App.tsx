@@ -3217,7 +3217,7 @@ export default function App() {
     setNameEntryRequested(!name);
     if (name) cyberBot.say({
       text: t('cyberbot_name_confirmed', { userName: name }),
-      emotion: 'happy',
+      emotion: 'focused',
       priority: 'normal',
       durationMs: 5000,
     });
@@ -6509,7 +6509,7 @@ export default function App() {
             cyberBot.updatePreferredName(name);
             cyberBot.say({
               text: t('cyberbot_name_confirmed', { userName: name }),
-              emotion: 'happy', priority: 'normal', durationMs: 5000, essential: true,
+              emotion: 'success', priority: 'normal', durationMs: 5000, essential: true,
             });
           },
         },
@@ -14637,7 +14637,7 @@ export default function App() {
               cyberBot.say({
                 text: t('cyberbot_prompt_executed'),
                 detail: label,
-                emotion: 'happy',
+                emotion: 'success',
                 durationMs: 2500,
               });
             }}

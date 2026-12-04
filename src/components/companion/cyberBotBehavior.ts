@@ -1,9 +1,9 @@
 import type { CyberBotEmotion } from './companionTypes';
 
-export const CYBERBOT_SLEEP_MIN_IDLE_MS = 45_000;
-export const CYBERBOT_SLEEP_MAX_IDLE_MS = 60_000;
-export const CYBERBOT_SLEEP_MIN_REST_MS = 15_000;
-export const CYBERBOT_SLEEP_MAX_REST_MS = 30_000;
+export const CYBERBOT_SLEEP_MIN_IDLE_MS = 15_000;
+export const CYBERBOT_SLEEP_MAX_IDLE_MS = 20_000;
+export const CYBERBOT_SLEEP_MIN_REST_MS = 45_000;
+export const CYBERBOT_SLEEP_MAX_REST_MS = 60_000;
 export const CYBERBOT_VANISH_MIN_IDLE_MS = 15_000;
 export const CYBERBOT_VANISH_MAX_IDLE_MS = 30_000;
 export const CYBERBOT_VANISH_MIN_AWAY_MS = 18_000;
@@ -13,7 +13,8 @@ export type CyberBotVanishStyle = 'phase' | 'ascend';
 export type CyberBotIdleState = 'awake' | 'sleeping' | 'hidden';
 export const CYBERBOT_HOVER_DWELL_MS = 2_000;
 export const CYBERBOT_HOVER_MOVE_COOLDOWN_MS = 30_000;
-// Idle rotates slowly through composed faces. Visibly cheerful gestures remain rare.
+// Automatic expression holds last at least three times their previous duration.
+export const CYBERBOT_EXPRESSION_HOLD_MULTIPLIER = 3;
 const coreIdleExpressions = ['default', 'launcher', 'flight', 'focused'] as const;
 export const cyberBotNeutralIdleExpressions = [...coreIdleExpressions, 'curious', 'terminal'] as const;
 function idleExpressionRound(round: number, allowTerminal = true): CyberBotEmotion[] {
@@ -24,16 +25,16 @@ function idleExpressionRound(round: number, allowTerminal = true): CyberBotEmoti
   ];
 }
 const weightedNeutralIdleExpressions = Array.from({ length: 6 }, (_, index) => idleExpressionRound(index + 1)).flat();
-export const cyberBotExpressiveIdleExpressions = ['happy', 'wink', 'delighted', 'affectionate', 'sparkle'] as const;
+export const cyberBotExpressiveIdleExpressions = ['wink', 'delighted', 'affectionate', 'sparkle'] as const;
 export const CYBERBOT_IDLE_EXPRESSIVE_CHANCE = 0.02;
 export const CYBERBOT_IDLE_MARQUEE_CHANCE = 0.05;
-export const CYBERBOT_IDLE_MARQUEE_MIN_INTERVAL_MS = 120_000;
-export const CYBERBOT_IDLE_NEUTRAL_MIN_MS = 5_500;
-export const CYBERBOT_IDLE_NEUTRAL_MAX_MS = 8_500;
-export const CYBERBOT_IDLE_EXPRESSIVE_MIN_MS = 3_200;
-export const CYBERBOT_IDLE_EXPRESSIVE_MAX_MS = 4_800;
-export const CYBERBOT_IDLE_MARQUEE_MIN_MS = 11_000;
-export const CYBERBOT_IDLE_MARQUEE_MAX_MS = 14_000;
+export const CYBERBOT_IDLE_MARQUEE_MIN_INTERVAL_MS = 120_000 * CYBERBOT_EXPRESSION_HOLD_MULTIPLIER;
+export const CYBERBOT_IDLE_NEUTRAL_MIN_MS = 5_500 * CYBERBOT_EXPRESSION_HOLD_MULTIPLIER;
+export const CYBERBOT_IDLE_NEUTRAL_MAX_MS = 8_500 * CYBERBOT_EXPRESSION_HOLD_MULTIPLIER;
+export const CYBERBOT_IDLE_EXPRESSIVE_MIN_MS = 3_200 * CYBERBOT_EXPRESSION_HOLD_MULTIPLIER;
+export const CYBERBOT_IDLE_EXPRESSIVE_MAX_MS = 4_800 * CYBERBOT_EXPRESSION_HOLD_MULTIPLIER;
+export const CYBERBOT_IDLE_MARQUEE_MIN_MS = 11_000 * CYBERBOT_EXPRESSION_HOLD_MULTIPLIER;
+export const CYBERBOT_IDLE_MARQUEE_MAX_MS = 14_000 * CYBERBOT_EXPRESSION_HOLD_MULTIPLIER;
 
 export const cyberBotDefaultIdleMarqueeStatuses: readonly string[] = [];
 
@@ -141,6 +142,11 @@ export function getCyberBotIdleExpressionDuration(expression: CyberBotEmotion, r
 
 export function shouldCyberBotBlink(emotion: CyberBotEmotion): boolean {
   return !['launcher', 'terminal', 'marquee', 'sleeping', 'scared', 'alert', 'storage'].includes(emotion);
+}
+
+/** Long status messages receive the same slower rotation as other idle faces. */
+export function getCyberBotMarqueeHoldDuration(measuredDurationMs: number, random = Math.random): number {
+  return Math.max(getCyberBotIdleExpressionDuration('marquee', random), measuredDurationMs * CYBERBOT_EXPRESSION_HOLD_MULTIPLIER);
 }
 
 export interface CyberBotIdleCycleOptions {

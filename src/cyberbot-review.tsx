@@ -22,7 +22,6 @@ const reviewFaceKeys = {
   "launcher-top": "review_launcher_top",
   "default": "review_default",
   "focused": "review_focused",
-  "happy": "review_happy",
   "delighted": "review_delighted",
   "affectionate": "review_affectionate",
   "sparkle": "review_sparkle",
@@ -57,7 +56,7 @@ function Review() {
         </div>
         <p>{t('review_description')}</p>
         <button type="button" aria-pressed={live} onClick={() => setLive(value => !value)}>{live ? t('review_inspect') : t('review_live')}</button>
-        <div className="cyberbot-review-faces">{(['launcher', 'marquee', 'terminal', 'curious', 'flight', 'sleeping', 'alert', 'launcher-top', 'default', 'focused', 'happy', 'delighted', 'affectionate', 'sparkle', 'wink', 'scared', 'storage', 'success', 'speaking'] as const).map(face =>
+        <div className="cyberbot-review-faces">{(['launcher', 'marquee', 'terminal', 'curious', 'flight', 'sleeping', 'alert', 'launcher-top', 'default', 'focused', 'delighted', 'affectionate', 'sparkle', 'wink', 'scared', 'storage', 'success', 'speaking'] as const).map(face =>
           <button type="button" key={face} aria-pressed={!live && state.face === face} onClick={() => { setLive(false); setState(s => ({ ...s, face })); }}>{t(reviewFaceKeys[face])}</button>)}</div>
         <label><Checkbox disabled={live} checked={state.marqueeMode === 'screen'} onChange={(checked) => setState(s => ({ ...s, marqueeMode: checked ? 'screen' : 'paused' }))} /><span>{t('review_screen')}</span></label>
         <label><Checkbox checked={state.speaking} onChange={(checked) => setState(s => ({ ...s, speaking: checked }))} /><span>{t('review_speaking')}</span></label>

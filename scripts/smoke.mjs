@@ -207,3 +207,5 @@ execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inhe
 execFileSync(process.execPath, ['scripts/check-i18n.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/check-installer-langs.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--import', 'tsx', '--test', 'tests/dev-server-url.test.ts', 'tests/workspace-i18n.test.ts', 'tests/native-i18n.test.ts', 'tests/history-quiet-i18n.test.ts'], { stdio: 'inherit' });
+// Render the production companion artwork and exercise its deterministic idle timers.
+execFileSync(process.execPath, ['--import', './scripts/cyberbot-test-assets.mjs', '--import', 'tsx', '--test', 'tests/cyberbot.test.ts'], { stdio: 'inherit' });

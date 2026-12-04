@@ -9,7 +9,7 @@ import { useCyberBotLevitation } from './useCyberBotLevitation';
 import './cyberbot-approved.css';
 import './cyberbot-integration.css';
 import type { ApprovedCyberBotFace, CyberBotReviewState } from './CyberBotReviewContext';
-import { approvedMarqueeTiming, createApprovedMarkup } from './approvedCyberBotBehavior';
+import { approvedCyberBotFace, approvedMarqueeTiming, createApprovedMarkup } from './approvedCyberBotBehavior';
 
 interface Props extends CyberBotReviewState {
   isHovered?: boolean;
@@ -28,15 +28,16 @@ interface Props extends CyberBotReviewState {
 }
 const faces: readonly ApprovedCyberBotFace[] = [
   'default', 'launcher', 'launcher-top', 'marquee', 'terminal', 'curious', 'flight', 'sleeping', 'alert',
-  'happy', 'delighted', 'affectionate', 'sparkle', 'wink', 'scared', 'storage', 'success', 'speaking', 'focused',
+  'delighted', 'affectionate', 'sparkle', 'wink', 'scared', 'storage', 'success', 'speaking', 'focused',
 ];
 const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
 
 export default function ApprovedCyberBotAvatar({
-  face, marqueeMode, speaking, motion: motionEnabled, isHovered = false,
+  face: requestedFace, marqueeMode, speaking, motion: motionEnabled, isHovered = false,
   isDragging = false, isTraveling = false, dragTilt = 0, away = false, marqueeMessage, marqueeRun = 0,
   onMarqueeDuration, returnGesture, marqueeStatusMessages, className = '', size = 80, levitationRange,
 }: Props) {
+  const face = approvedCyberBotFace(requestedFace);
   const root = useRef<HTMLDivElement>(null);
   const prefix = `approved-${useId().replace(/[^\w-]/g, '')}-`;
   const reducedMotion = useCyberBotReducedMotion() || !motionEnabled;
@@ -190,7 +191,7 @@ export default function ApprovedCyberBotAvatar({
   }, [face, away, marqueeMode, reducedMotion, message, prefix, marqueeRun]);
 
   useEffect(() => {
-    if (reducedMotion || away || !['default', 'launcher', 'launcher-top', 'curious', 'flight', 'happy', 'delighted', 'affectionate', 'sparkle', 'speaking', 'focused'].includes(face)) return;
+    if (reducedMotion || away || !['default', 'launcher', 'launcher-top', 'curious', 'flight', 'delighted', 'affectionate', 'sparkle', 'speaking', 'focused'].includes(face)) return;
     let timer: number;
     let reset: number;
     const visor = root.current?.querySelector('[data-part="visorFaceContent"]');

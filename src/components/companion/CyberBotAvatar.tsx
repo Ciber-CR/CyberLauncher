@@ -5,7 +5,7 @@ import type { CyberBotEmotion } from './companionTypes';
 import { CyberBotReviewContext } from './approved/CyberBotReviewContext';
 import ApprovedCyberBotAvatar from './approved/ApprovedCyberBotAvatar';
 import { approvedCyberBotFace, approvedMarqueeTiming, nextApprovedMarquee } from './approved/approvedCyberBotBehavior';
-import { getCyberBotIdleExpressionDuration, getCyberBotIdleMarqueeMessages, createCyberBotIdleExpressionPicker } from './cyberBotBehavior';
+import { getCyberBotIdleExpressionDuration, getCyberBotMarqueeHoldDuration, getCyberBotIdleMarqueeMessages, createCyberBotIdleExpressionPicker } from './cyberBotBehavior';
 
 interface CyberBotAvatarProps {
   emotion?: CyberBotEmotion;
@@ -48,7 +48,7 @@ export const CyberBotAvatar: React.FC<CyberBotAvatarProps> = ({
   useEffect(() => {
     if (review || emotion !== 'idle' || isHovered || isDragging || isTraveling || away || !visible) return;
     const duration = idleExpression === 'marquee'
-      ? Math.max(getCyberBotIdleExpressionDuration('marquee'),
+      ? getCyberBotMarqueeHoldDuration(
         measuredMarquee.message === marqueeMessage ? measuredMarquee.durationMs : approvedMarqueeTiming(marqueeMessage).durationMs)
       : getCyberBotIdleExpressionDuration(idleExpression);
     const timer = window.setTimeout(() => {

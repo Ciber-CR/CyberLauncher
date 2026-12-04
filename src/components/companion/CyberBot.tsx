@@ -133,7 +133,7 @@ export const CyberBot: React.FC<CyberBotProps> = ({
   moveForHoverRef.current = () => {
     if (!canHoverAssist || activeMessage || placement.hasObstacles || placement.hidden || isDraggingRef.current) return;
     const nextPos: CyberBotPosition = currentPos === 'bottom-right' ? 'bottom-left' : 'bottom-right';
-    setTemporaryEmotion('happy');
+    setTemporaryEmotion('focused');
     setManualOffset({ x: 0, y: 0 });
     setCurrentPos(nextPos);
     // The assistance is temporary; it must not overwrite the user's saved corner.

@@ -1,3 +1,5 @@
+import { normalizeWorkspaceConfig, resolveWorkspaceLanguage, workspaceSettings } from '../shared/i18n/workspace';
+import type { LanguageCode } from '../shared/i18n/languages';
 import { createGitHubStarAction } from './github-star';
 import { app, BrowserWindow, ipcMain, shell, Tray, Menu, globalShortcut, screen, nativeImage, dialog, protocol, net, powerMonitor, Notification } from 'electron';
 
@@ -452,7 +454,7 @@ async function runAutoBackup(reason: 'schedule' | 'startup' | 'manual'): Promise
     const file = backupFileName(new Date());
     const targetPath = path.join(targetDir, file);
 
-    const portablePayload = bundleEmbeddedBackupIcons(parsedConfig, {
+    const portablePayload = bundleEmbeddedBackupIcons(normalizeWorkspaceConfig(parsedConfig, app.getLocale()), {
       iconCacheDir: getIconCacheDir(),
     });
     const indexerForBackup = readIndexerSettingsForBackup();
@@ -1129,14 +1131,14 @@ const TRAY_I18N = {
   },
 } as const;
 
-function getTrayLanguage(): 'es' | 'en' {
+function getTrayLanguage(): LanguageCode {
   try {
     if (fs.existsSync(CONFIG_FILE)) {
       const config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
-      if (config.language === 'en' || config.language === 'es') return config.language;
+      return resolveWorkspaceLanguage(config, app.getLocale());
     }
   } catch { /* ignore */ }
-  return app.getLocale().toLowerCase().startsWith('en') ? 'en' : 'es';
+  return resolveWorkspaceLanguage({}, app.getLocale());
 }
 
 function getMenuIconsDir(): string {
@@ -1999,7 +2001,9 @@ function setSeenTrayPinTip(seen: boolean) {
   try {
     let cfg: Record<string, any> = {};
     if (fs.existsSync(CONFIG_FILE)) {
-      cfg = parseValidBackupJson(fs.readFileSync(CONFIG_FILE, 'utf-8')) || {};
+      const persisted = parseValidBackupJson(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+      if (!persisted) return;
+      cfg = persisted;
     }
     cfg.hasSeenTrayPinTip = seen;
     isSavingConfig = true;
@@ -2933,7 +2937,8 @@ function getDesktopCyberBotCatalog(): DesktopCyberBotContext {
     } catch (error) {
       console.error('[CYBERBOT] Could not read the shortcut catalog:', error);
     }
-    const language = config?.language === 'es' || config?.language === 'en' ? config.language : getTrayLanguage();
+    if (config) config = normalizeWorkspaceConfig(config, app.getLocale());
+    const language = resolveWorkspaceLanguage(config ?? {}, app.getLocale());
     const savedApps = Array.isArray(config?.apps) ? config.apps : getDefaultWindowsApps(language);
     catalog = {
       language,
@@ -4934,7 +4939,7 @@ foreach ($f in $wanted) {
         }
       },
     });
-    return JSON.stringify(restoredConfig, null, 2);
+    return JSON.stringify(normalizeWorkspaceConfig(restoredConfig, app.getLocale(), getTrayLanguage()), null, 2);
   }
 
   // --- Exportar configuración (guardar archivo nativo) ---
@@ -5618,6 +5623,7 @@ foreach ($f in $wanted) {
   ipcMain.handle('saveConfig', async (_event, config) => {
     isSavingConfig = true;
     try {
+      config = normalizeWorkspaceConfig(config, app.getLocale());
       const wasOnboarded = hasCompletedOnboarding();
       // This preference belongs to the native tray popup, not the renderer's settings snapshot.
       if (typeof config?.hasSeenTrayPinTip !== 'boolean' && fs.existsSync(CONFIG_FILE)) {
@@ -5661,7 +5667,7 @@ foreach ($f in $wanted) {
       console.log('[CONFIG] Ruta:', CONFIG_FILE);
       if (fs.existsSync(CONFIG_FILE)) {
         const raw = await fs.promises.readFile(CONFIG_FILE, 'utf-8');
-        const data = JSON.parse(raw);
+        const data = workspaceSettings(JSON.parse(raw));
         console.log('[CONFIG] Cargado:', data.apps?.length || 0, 'apps');
         return data;
       }
@@ -5669,14 +5675,14 @@ foreach ($f in $wanted) {
       const oldConfig = path.join(app.getPath('appData'), 'cyber-launcher', 'cyber-launcher-config.json');
       if (fs.existsSync(oldConfig)) {
         const raw = await fs.promises.readFile(oldConfig, 'utf-8');
-        const data = JSON.parse(raw);
+        const data = workspaceSettings(JSON.parse(raw));
         await writeFileAtomic(CONFIG_FILE, JSON.stringify(data, null, 2));
         return data;
       }
       return null;
     } catch (e) {
       console.error('Error loading config:', e);
-      return null;
+      throw e;
     }
   });
 }
@@ -5921,7 +5927,7 @@ app.whenReady().then(() => {
   initUpdater({ autoUpdate: bootAutoUpdate });
 
   // Monitorización de salud de sistema (Disco y Memoria RAM en segundo plano)
-  let bootAlertsConfig = {};
+  let bootAlertsConfig: Parameters<typeof initSystemAlerts>[3] = { language: resolveWorkspaceLanguage({}, app.getLocale()) };
   try {
     if (fs.existsSync(CONFIG_FILE)) {
       const cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
@@ -5939,7 +5945,7 @@ app.whenReady().then(() => {
         ramAlertsEnabled: cfg.ramAlertsEnabled,
         ramThresholdPercent: cfg.ramThresholdPercent,
         ramLowAbsoluteAlertEnabled: cfg.ramLowAbsoluteAlertEnabled,
-        language: cfg.language,
+        language: resolveWorkspaceLanguage(cfg, app.getLocale()),
       };
     }
   } catch { /* keep defaults */ }

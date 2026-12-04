@@ -1,3 +1,6 @@
+import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from './i18n/languages';
+import { translations } from './i18n/catalogs';
+import legacyNames from './i18n/legacy-stock-names.json';
 import { getPresetCategoryName, type CategoryLang } from './categories';
 
 export type LauncherApp = {
@@ -20,7 +23,7 @@ export const DEFAULT_FAVORITE_APP_IDS = [1004, 1003, 1006, 1008, 1001];
 /**
  * Builds the default Windows starter shortcuts in the requested language.
  */
-export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] => {
+export const getDefaultWindowsApps = (lang: CategoryLang = DEFAULT_LANGUAGE): LauncherApp[] => {
   const catUtils = getPresetCategoryName('utils', lang);
   const catDesign = getPresetCategoryName('design', lang);
   const catDev = getPresetCategoryName('dev', lang);
@@ -28,7 +31,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
   return [
     {
       id: 1001,
-      name: lang === 'es' ? 'Calculadora' : 'Calculator',
+      name: translations[lang]['starter_app_1001'],
       path: 'calc.exe',
       category: catUtils,
       icon: 'Calculator',
@@ -38,7 +41,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
     },
     {
       id: 1002,
-      name: 'Paint',
+      name: translations[lang]['starter_app_1002'],
       path: 'mspaint.exe',
       category: catDesign,
       icon: 'Palette',
@@ -48,7 +51,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
     },
     {
       id: 1003,
-      name: lang === 'es' ? 'Configuración de Windows' : 'Windows Settings',
+      name: translations[lang]['starter_app_1003'],
       path: 'ms-settings:',
       category: catUtils,
       icon: 'Settings',
@@ -58,7 +61,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
     },
     {
       id: 1004,
-      name: lang === 'es' ? 'Explorador de archivos' : 'File Explorer',
+      name: translations[lang]['starter_app_1004'],
       path: 'explorer.exe',
       category: catUtils,
       icon: 'Folder',
@@ -68,7 +71,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
     },
     {
       id: 1005,
-      name: lang === 'es' ? 'Información del Sistema' : 'System Info',
+      name: translations[lang]['starter_app_1005'],
       path: 'ms-settings:about',
       category: catUtils,
       icon: 'Cpu',
@@ -78,7 +81,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
     },
     {
       id: 1006,
-      name: lang === 'es' ? 'Administrador de tareas' : 'Task Manager',
+      name: translations[lang]['starter_app_1006'],
       path: 'taskmgr.exe',
       category: catUtils,
       icon: 'Activity',
@@ -88,7 +91,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
     },
     {
       id: 1007,
-      name: lang === 'es' ? 'Aplicaciones instaladas' : 'Installed Apps',
+      name: translations[lang]['starter_app_1007'],
       path: 'ms-settings:appsfeatures',
       category: catUtils,
       icon: 'Package',
@@ -98,7 +101,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
     },
     {
       id: 1008,
-      name: 'PowerShell (Admin)',
+      name: translations[lang]['starter_app_1008'],
       path: 'powershell.exe',
       isAdmin: true,
       category: catDev,
@@ -109,7 +112,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
     },
     {
       id: 1009,
-      name: lang === 'es' ? 'Símbolo del sistema (Admin)' : 'Command Prompt (Admin)',
+      name: translations[lang]['starter_app_1009'],
       path: 'cmd.exe',
       isAdmin: true,
       category: catDev,
@@ -120,7 +123,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
     },
     {
       id: 1010,
-      name: lang === 'es' ? 'Configuración de Red' : 'Network Settings',
+      name: translations[lang]['starter_app_1010'],
       path: 'ms-settings:network',
       category: catUtils,
       icon: 'Wifi',
@@ -130,7 +133,7 @@ export const getDefaultWindowsApps = (lang: CategoryLang = 'es'): LauncherApp[] 
     },
     {
       id: 1011,
-      name: lang === 'es' ? 'Bloc de notas' : 'Notepad',
+      name: translations[lang]['starter_app_1011'],
       path: 'notepad.exe',
       category: catOffice,
       icon: 'FileText',
@@ -149,17 +152,21 @@ export function localizeStockAppNames<T extends { id: number; name: string }>(
   appsList: T[],
   lang: CategoryLang
 ): T[] {
-  const esById = new Map(getDefaultWindowsApps('es').map((app) => [app.id, app.name]));
-  const enById = new Map(getDefaultWindowsApps('en').map((app) => [app.id, app.name]));
-  return appsList.map((app) => {
-    const esName = esById.get(app.id);
-    const enName = enById.get(app.id);
-    if (!esName || !enName) return app;
-    if (app.name === esName || app.name === enName) {
-      const targetName = lang === 'en' ? enName : esName;
-      return app.name === targetName ? app : { ...app, name: targetName };
+  const targetById = new Map(getDefaultWindowsApps(lang).map((app) => [app.id, app]));
+  const knownById = new Map<number, Set<string>>();
+  for (const code of LANGUAGE_CODES) {
+    for (const app of getDefaultWindowsApps(code)) {
+      const names = knownById.get(app.id) ?? new Set<string>();
+      names.add(app.name);
+      for (const name of legacyNames.apps[String(app.id) as keyof typeof legacyNames.apps] ?? []) names.add(name);
+      knownById.set(app.id, names);
     }
-    return app;
+  }
+  return appsList.map((app) => {
+    const target = targetById.get(app.id);
+    if (!target || !knownById.get(app.id)?.has(app.name)) return app;
+    const path = (app as T & { path?: string }).path;
+    if (typeof path === 'string' && path.toLowerCase() !== target.path?.toLowerCase()) return app;
+    return app.name === target.name ? app : { ...app, name: target.name };
   });
 }
-

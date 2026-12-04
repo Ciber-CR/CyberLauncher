@@ -1,0 +1,144 @@
+{
+  "flatSpanish": {
+    "language": "es_ES",
+    "apps": [
+      {
+        "id": 1001,
+        "name": "Calculadora",
+        "category": "Utilidades",
+        "path": "calc.exe",
+        "usage": 17,
+        "color": "text-amber-400",
+        "icon": "Calculator"
+      },
+      {
+        "id": 1003,
+        "name": "Mi configuración",
+        "category": "Mis navegadores",
+        "path": "ms-settings:",
+        "usage": 3
+      },
+      {
+        "id": 98765,
+        "name": "Mi herramienta",
+        "category": "Trabajo",
+        "path": "C:\\Proyectos\\run.ps1",
+        "shortcut": "Alt+7",
+        "isAdmin": true,
+        "iconPath": "data:image/png;base64,fixture"
+      }
+    ],
+    "categories": [
+      {
+        "id": "all",
+        "name": "Todo",
+        "color": "#a1a1aa"
+      },
+      {
+        "id": "uncategorized",
+        "name": "Sin Categoría",
+        "color": "#71717a"
+      },
+      {
+        "id": "utils",
+        "name": "Utilidades",
+        "color": "#60a5fa"
+      },
+      {
+        "id": "browsers",
+        "name": "Mis navegadores",
+        "color": "#f97316"
+      },
+      {
+        "id": "work",
+        "name": "Trabajo",
+        "color": "#22d3ee"
+      }
+    ],
+    "favoriteIds": [
+      98765,
+      1001
+    ],
+    "taskbarAppIds": [
+      1003,
+      98765
+    ],
+    "scheduledTasks": [
+      {
+        "id": "task",
+        "name": "Mi tarea",
+        "targetPath": "C:\\Proyectos\\run.ps1"
+      }
+    ],
+    "extra": {
+      "keep": "metadata"
+    }
+  },
+  "exportedEnglish": {
+    "version": 2,
+    "apps": [
+      {
+        "id": 1001,
+        "name": "Calculator",
+        "category": "Utilities",
+        "path": "calc.exe",
+        "usage": 9
+      },
+      {
+        "id": 1003,
+        "name": "My settings",
+        "category": "My browsers",
+        "path": "ms-settings:"
+      },
+      {
+        "id": 98765,
+        "name": "My tool",
+        "category": "Projects",
+        "path": "C:\\Projects\\run.ps1",
+        "isAdmin": true
+      }
+    ],
+    "categories": [
+      {
+        "id": "all",
+        "name": "All Items",
+        "color": "#a1a1aa"
+      },
+      {
+        "id": "uncategorized",
+        "name": "Uncategorized",
+        "color": "#71717a"
+      },
+      {
+        "id": "utils",
+        "name": "Utilities",
+        "color": "#60a5fa"
+      },
+      {
+        "id": "browsers",
+        "name": "My browsers",
+        "color": "#f97316"
+      },
+      {
+        "id": "work",
+        "name": "Projects",
+        "color": "#22d3ee"
+      }
+    ],
+    "favoriteIds": [
+      98765,
+      1001
+    ],
+    "taskbarAppIds": [
+      1003,
+      98765
+    ],
+    "settings": {
+      "language": "EN-us",
+      "extraPreference": "keep this"
+    },
+    "extra": {
+      "keep": "metadata"
+    }
+  }
+}

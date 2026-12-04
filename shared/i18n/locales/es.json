@@ -1061,5 +1061,17 @@
   "power_demo": "Acción de energía: {action}",
   "power_demo_forced": "Acción de energía: {action} (FORZADA)",
   "monitor_preview": "Monitor {number}",
-  "monitor_preview_primary": "{number} (Primario)"
+  "monitor_preview_primary": "{number} (Primario)",
+  "starter_app_1001": "Calculadora",
+  "starter_app_1002": "Paint",
+  "starter_app_1003": "Configuración de Windows",
+  "starter_app_1004": "Explorador de archivos",
+  "starter_app_1005": "Información del Sistema",
+  "starter_app_1006": "Administrador de tareas",
+  "starter_app_1007": "Aplicaciones instaladas",
+  "starter_app_1008": "PowerShell (Admin)",
+  "starter_app_1009": "Símbolo del sistema (Admin)",
+  "starter_app_1010": "Configuración de Red",
+  "starter_app_1011": "Bloc de notas",
+  "notif_config_load_failed": "No se pudo cargar la configuración guardada. El guardado está desactivado para proteger tus datos."
 }

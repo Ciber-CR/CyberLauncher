@@ -1,4 +1,5 @@
-import { DEFAULT_LANGUAGE, LANGUAGES, languageInfo } from '../shared/i18n/languages';
+import { changeWorkspaceLanguage, normalizeWorkspaceConfig, readWorkspaceCache, workspaceSettings } from '../shared/i18n/workspace';
+import { DEFAULT_LANGUAGE, LANGUAGES, languageInfo, resolveLanguage } from '../shared/i18n/languages';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { translations, TranslationKey } from './locales';
@@ -20,7 +21,6 @@ import {
   doesAppMatchCategory,
   resolveAppCategoryDisplayName,
   resolveCategoryStorageValue,
-  localizeDefaultCategories,
   type CategoryLang,
   type CategoryRecord,
 } from '../shared/categories';
@@ -121,15 +121,11 @@ export const CyberLogo = ({ className = "w-6 h-6", animated = false }: { classNa
 );
 
 // --- MOCK DATA ---
-const UNCATEGORIZED_NAME = getPresetCategoryName(UNCATEGORIZED_ID, 'en');
+const UNCATEGORIZED_NAME = getPresetCategoryName(UNCATEGORIZED_ID, DEFAULT_LANGUAGE);
 
-const getInitialLanguage = (): CategoryLang => {
-  const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('cyber_lang') : null;
-  if (saved === 'es' || saved === 'en') return saved;
-  return typeof navigator !== 'undefined' && navigator.language.startsWith('en') ? 'en' : 'es';
-};
+const getSystemLanguage = () => typeof navigator !== 'undefined' ? navigator.language : undefined;
 
-const INITIAL_CATEGORIES: CategoryRecord[] = getDefaultCategories('es');
+const INITIAL_CATEGORIES: CategoryRecord[] = getDefaultCategories(DEFAULT_LANGUAGE);
 
 const emptyEditForm = (defaultCategory: string = UNCATEGORIZED_NAME) => ({
   name: '',
@@ -152,7 +148,7 @@ function withShortcut(label: ReactNode, shortcut: string): ReactNode {
 }
 
 /** Default Windows apps populated for clean installs (user removable). */
-const INITIAL_APPS: LauncherApp[] = getDefaultWindowsApps('es');
+const INITIAL_APPS: LauncherApp[] = getDefaultWindowsApps(DEFAULT_LANGUAGE);
 const DEFAULT_APP_ICON_BY_ID: Record<number, string> = Object.fromEntries(
   INITIAL_APPS
     .filter((app): app is LauncherApp & { icon: string } => typeof app.icon === 'string' && app.icon.length > 0)
@@ -1824,43 +1820,13 @@ type SettingsTab = keyof typeof SETTINGS_TABS;
 const SETTINGS_TAB_IDS = Object.keys(SETTINGS_TABS) as SettingsTab[];
 
 export default function App() {
-  const [language, setLanguage] = useState<CategoryLang>(getInitialLanguage);
+  const [cachedWorkspace] = useState(() => readWorkspaceCache(localStorage, getSystemLanguage()));
+  const [language, setLanguage] = useState<CategoryLang>(cachedWorkspace.language);
   const intlLocale = languageInfo(language).intlLocale;
   useEffect(() => { document.documentElement.lang = languageInfo(language).htmlLang; }, [language]);
-
-  const [categories, setCategories] = useState<CategoryRecord[]>(() => {
-    const initialLang = getInitialLanguage();
-    const saved = localStorage.getItem('categories');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return ensureUncategorizedCategory(parsed, initialLang);
-        }
-      } catch {}
-    }
-    return ensureUncategorizedCategory(getDefaultCategories(initialLang), initialLang);
-  });
-  const [apps, setApps] = useState<LauncherApp[]>(() => {
-    const saved = localStorage.getItem('apps');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return restoreDefaultAppIcons(parsed);
-      } catch {}
-    }
-    return getDefaultWindowsApps(getInitialLanguage());
-  });
-  const [favoriteIds, setFavoriteIds] = useState<number[]>(() => {
-    const saved = localStorage.getItem('favoriteIds');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch {}
-    }
-    return [...DEFAULT_FAVORITE_APP_IDS];
-  });
+  const [categories, setCategories] = useState<CategoryRecord[]>(cachedWorkspace.categories);
+  const [apps, setApps] = useState<LauncherApp[]>(() => restoreDefaultAppIcons(cachedWorkspace.apps));
+  const [favoriteIds, setFavoriteIds] = useState<number[]>(cachedWorkspace.favoriteIds);
   const [isFavoritesCollapsed, setIsFavoritesCollapsed] = useState<boolean>(() => {
     try { return localStorage.getItem('cl_favorites_collapsed') === 'true'; } catch { return false; }
   });
@@ -1885,16 +1851,8 @@ export default function App() {
   }[]>([]);
 
   // Taskbar State
-  const [taskbarAppIds, setTaskbarAppIds] = useState<number[]>(() => {
-    const saved = localStorage.getItem('taskbarAppIds');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch {}
-    }
-    return [...DEFAULT_TASKBAR_APP_IDS];
-  });
+  const [taskbarAppIds, setTaskbarAppIds] = useState<number[]>(cachedWorkspace.taskbarAppIds);
+
   const [draggedTaskbarId, setDraggedTaskbarId] = useState<number | null>(null);
   const [taskbarDropTarget, setTaskbarDropTarget] = useState<number | null>(null);
   const isTaskbarDraggingRef = useRef(false);
@@ -1948,6 +1906,16 @@ export default function App() {
 
   // Bandera para evitar guardar antes de que la carga inicial desde disco termine
   const [isConfigLoaded, setIsConfigLoaded] = useState(false);
+  useEffect(() => {
+    if (isConfigLoaded) localStorage.setItem('cyber_lang', language);
+  }, [isConfigLoaded, language]);
+
+  const handleLanguageChange = useCallback((choice: CategoryLang) => {
+    const next = changeWorkspaceLanguage({ apps, categories }, choice);
+    setLanguage(next.language);
+    setCategories(next.categories);
+    setApps(next.apps);
+  }, [apps, categories]);
 
   const [selectedMonitor, setSelectedMonitor] = useState(() => localStorage.getItem('selectedMonitor') || '');
   const [monitors, setMonitors] = useState<Array<{ id: string; label: string; isPrimary: boolean }>>([]);
@@ -3078,7 +3046,7 @@ export default function App() {
     setCategories(cats => cats.map(c => c.id === editingCategory.id ? { ...c, name: trimmedName, color: editCategoryForm.color } : c));
     if (trimmedName !== oldName) {
       setApps(apps => apps.map(app => (
-        doesAppMatchCategory(app.category, editingCategory) || app.category === oldName
+        doesAppMatchCategory(app.category, editingCategory, categories) || app.category === oldName
           ? { ...app, category: trimmedName }
           : app
       )));
@@ -3093,7 +3061,7 @@ export default function App() {
     const uncategorizedStorageName = getUncategorizedStorageName();
     setCategories(cats => cats.filter(c => c.id !== targetCategory.id));
     setApps(apps => apps.map(app => (
-      doesAppMatchCategory(app.category, targetCategory) || app.category === deletedName
+      doesAppMatchCategory(app.category, targetCategory, categories) || app.category === deletedName
         ? { ...app, category: uncategorizedStorageName }
         : app
     )));
@@ -4234,8 +4202,9 @@ export default function App() {
 
   // Persistencia de Apps y Categorías
   useEffect(() => {
+    if (!isConfigLoaded) return;
     localStorage.setItem('apps', JSON.stringify(apps));
-  }, [apps]);
+  }, [apps, isConfigLoaded]);
 
   const handleOpenTaskbarSettings = useCallback(() => {
     if (isElectron && window.electronAPI?.showTrayPinTip) {
@@ -4248,16 +4217,19 @@ export default function App() {
   }, [isElectron]);
 
   useEffect(() => {
+    if (!isConfigLoaded) return;
     localStorage.setItem('categories', JSON.stringify(categories));
-  }, [categories]);
+  }, [categories, isConfigLoaded]);
 
   useEffect(() => {
+    if (!isConfigLoaded) return;
     localStorage.setItem('favoriteIds', JSON.stringify(favoriteIds));
-  }, [favoriteIds]);
+  }, [favoriteIds, isConfigLoaded]);
 
   useEffect(() => {
+    if (!isConfigLoaded) return;
     localStorage.setItem('taskbarAppIds', JSON.stringify(taskbarAppIds));
-  }, [taskbarAppIds]);
+  }, [taskbarAppIds, isConfigLoaded]);
 
   useEffect(() => {
     localStorage.setItem('cl_advanced_open', advancedOptionsOpen ? 'true' : 'false');
@@ -4296,18 +4268,18 @@ export default function App() {
         const config = await window.electronAPI!.loadConfig();
         // Recuperar backup de beforeunload si existe (fallback de emergencia)
         const pendingJson = localStorage.getItem('__pending_config__');
-        const pending = pendingJson ? JSON.parse(pendingJson) : null;
-        localStorage.removeItem('__pending_config__');
+        const pending = !config && pendingJson ? JSON.parse(pendingJson) : null;
 
         // El archivo de disco es la fuente unica de verdad compartida entre
         // dev e instalada. localStorage (incluido __pending_config__) es
         // diferente por origen (localhost vs file://), por eso NUNCA debe
         // tener prioridad sobre el archivo.
-        const source = config || pending;
+        const rawSource = config || pending;
+        const source = rawSource ? normalizeWorkspaceConfig(rawSource, getSystemLanguage(), cachedWorkspace.language) : null;
         if (source) {
           console.log('CONFIGURACIÓN CENTRALIZADA CARGADA - apps:', source.apps?.length, 'favs:', source.favoriteIds?.length, 'taskbar:', source.taskbarAppIds?.length);
           if (source.apps) { console.log('  apps names:', source.apps.map((a: any) => a.name).join(', ')); setApps(restoreDefaultAppIcons(source.apps)); }
-          if (source.categories) setCategories(ensureUncategorizedCategory(source.categories, language));
+          if (source.categories) setCategories(ensureUncategorizedCategory(source.categories, source.language));
           if (source.favoriteIds) setFavoriteIds(source.favoriteIds);
           if (source.taskbarAppIds) setTaskbarAppIds(source.taskbarAppIds);
           if (Array.isArray(source.scheduledTasks)) setScheduledTasks(parseScheduledTasks(source.scheduledTasks));
@@ -4359,10 +4331,7 @@ export default function App() {
           if (source.resetOnLaunch !== undefined) setResetOnLaunch(source.resetOnLaunch);
           if (source.enableTooltips !== undefined) setEnableTooltips(!!source.enableTooltips);
           if (source.autoUpdate !== undefined) setAutoUpdate(!!source.autoUpdate);
-          if (source.language === 'es' || source.language === 'en') {
-            setLanguage(source.language);
-            localStorage.setItem('cyber_lang', source.language);
-          }
+          setLanguage(source.language);
           if (source.showHeaderClock !== undefined) setShowHeaderClock(!!source.showHeaderClock);
           if (source.showFooterDateTime !== undefined) setShowFooterDateTime(source.showFooterDateTime !== false);
           if (source.showFooterUptime !== undefined) setShowFooterUptime(source.showFooterUptime !== false);
@@ -4411,6 +4380,7 @@ export default function App() {
         } else if (localStorage.getItem('cyber_onboarding_done') !== 'true') {
           setIsOnboardingOpen(true);
         }
+        localStorage.removeItem('__pending_config__');
         setIsConfigLoaded(true);
         console.log('[CONFIG] Carga inicial completada, guardado habilitado');
       } else {
@@ -4426,7 +4396,10 @@ export default function App() {
         setIsConfigLoaded(true);
       }
     };
-    initConfig();
+    void initConfig().catch((error) => {
+      console.error('[CONFIG] Initial configuration load failed; saving stays disabled:', error);
+      setNotification({ message: t('notif_config_load_failed'), detail: String(error?.message || error), type: 'error', essential: true });
+    });
   }, []);
 
   // Verificación en segundo plano de iconos modificados al iniciar
@@ -4757,7 +4730,7 @@ export default function App() {
       'hideOnClickDeadSpot', 'hideOnBlur', 'showTaskbarIcon', 'resetOnLaunch', 'selectedMonitor',
       'systemAlertsEnabled', 'diskAlertsEnabled', 'ramAlertsEnabled', 'ramThresholdPercent', 'ramLowAbsoluteAlertEnabled',
       'autoBackupEnabled', 'autoBackupHours', 'autoBackupKeep', 'autoBackupLast', 'autoBackupFolder',
-      'showTrayRecents', 'showSuiteRecommendations', 'cyberBotSettings'
+      'showTrayRecents', 'showSuiteRecommendations', 'cyberBotSettings', 'language'
     ] as const;
 
     const cleanup = window.electronAPI!.onReloadConfig(async () => {
@@ -4783,6 +4756,8 @@ export default function App() {
         return;
       }
 
+      config = normalizeWorkspaceConfig(config, getSystemLanguage(), configRef.current.language);
+
       // Comparar con estado actual para evitar bucles y renders innecesarios
       const current = configRef.current;
       let hasChanges = false;
@@ -4799,13 +4774,15 @@ export default function App() {
         return;
       }
 
+      setLanguage(config.language);
+      localStorage.setItem('cyber_lang', config.language);
       if (config.apps) {
         const restoredApps = restoreDefaultAppIcons(config.apps);
         setApps(restoredApps);
         localStorage.setItem('apps', JSON.stringify(restoredApps));
       }
       if (config.categories) {
-        const cats = ensureUncategorizedCategory(config.categories, language);
+        const cats = ensureUncategorizedCategory(config.categories, config.language);
         setCategories(cats);
         localStorage.setItem('categories', JSON.stringify(cats));
       }
@@ -5412,7 +5389,7 @@ export default function App() {
   }, [t]);
 
   const handleRestoreDefaultApps = useCallback(() => {
-    const curLang = language || 'es';
+    const curLang = language;
     const defaults = getDefaultWindowsApps(curLang);
     setApps(prev => {
       const existingPaths = new Set(prev.map(a => a.path?.toLowerCase()).filter(Boolean));
@@ -5435,12 +5412,12 @@ export default function App() {
   }, [language, t]);
 
   const handleFactoryReset = useCallback((includeAppsAndData: boolean) => {
-    const sysLang: 'es' | 'en' = typeof navigator !== 'undefined' && navigator.language.startsWith('en') ? 'en' : 'es';
+    const sysLang = resolveLanguage(undefined, getSystemLanguage());
     const primaryMonitor = monitors.find(m => m.isPrimary) || monitors[0];
     const defaultMonitorId = primaryMonitor ? primaryMonitor.id : '';
 
     // General & layout
-    setLanguage(sysLang);
+    handleLanguageChange(sysLang);
     setActivationShortcut(DEFAULT_ACTIVATION_SHORTCUT);
     setCyberBotShortcut(DEFAULT_CYBERBOT_SHORTCUT);
     setIsRecordingShortcut(false);
@@ -5515,7 +5492,6 @@ export default function App() {
 
     // Clear keys written only on explicit user interaction
     [
-      'cyber_lang',
       'cyberBotShortcut',
       'cyberbot_setup_invite_at',
       'systemAlertsEnabled',
@@ -5599,27 +5575,12 @@ export default function App() {
       message: translations[sysLang][includeAppsAndData ? 'notif_factory_reset_full_done' : 'notif_factory_reset_done'],
       type: 'success',
     });
-  }, [monitors, defaultBackupsDir, cyberBot]);
+  }, [monitors, defaultBackupsDir, cyberBot, handleLanguageChange]);
 
-  const handleOnboardingLanguageSelect = useCallback((chosenLang: CategoryLang) => {
-    setLanguage(chosenLang);
-    try {
-      localStorage.setItem('cyber_lang', chosenLang);
-    } catch {
-      // ignore storage restrictions
-    }
-  }, []);
+  const handleOnboardingLanguageSelect = handleLanguageChange;
 
   const handleOnboardingComplete = useCallback(({ language: chosenLang, cyberBotEnabled, preferredName }: { language: CategoryLang; cyberBotEnabled: boolean; preferredName: string; skipped: boolean }) => {
-    setLanguage(chosenLang);
-    try {
-      localStorage.setItem('cyber_lang', chosenLang);
-    } catch {
-      // ignore storage restrictions
-    }
-    const localized = localizeDefaultCategories<any>(categories, apps, chosenLang);
-    setCategories(ensureUncategorizedCategory(localized.categories, chosenLang));
-    setApps(localizeStockAppNames(localized.apps, chosenLang));
+    handleLanguageChange(chosenLang);
     cyberBot.updateEnabled(cyberBotEnabled);
     if (cyberBotEnabled && preferredName) {
       cyberBot.updatePreferredName(preferredName);
@@ -5636,7 +5597,7 @@ export default function App() {
       message: translations[chosenLang].onboarding_welcome_toast,
       type: 'success',
     });
-  }, [categories, apps, cyberBot]);
+  }, [handleLanguageChange, cyberBot]);
 
   const handleRemoveSingleRecent = useCallback((target: HistoryItem | LauncherApp) => {
     setLaunchHistory(prev => {
@@ -5830,25 +5791,18 @@ export default function App() {
     try {
       const parsed = JSON.parse(content);
       const data = isElectron ? parsed : resolveEmbeddedIconsInBrowser(parsed);
-      const s = data.settings && typeof data.settings === 'object' ? { ...data, ...data.settings } : data;
-      const targetLang: CategoryLang =
-        s.language === 'es' || s.language === 'en' ? s.language : language;
-
-      if (s.language === 'es' || s.language === 'en') {
-        setLanguage(s.language);
-        try { localStorage.setItem('cyber_lang', s.language); } catch {}
-      }
-
-      if (Array.isArray(data.apps)) {
-        const restoredApps = restoreDefaultAppIcons(data.apps);
-        setApps(restoredApps);
-        try { localStorage.setItem('apps', JSON.stringify(restoredApps)); } catch {}
-      }
-      if (Array.isArray(data.categories)) {
-        const cats = ensureUncategorizedCategory(data.categories, targetLang);
-        setCategories(cats);
-        try { localStorage.setItem('categories', JSON.stringify(cats)); } catch {}
-      }
+      const s = workspaceSettings(data);
+      const restored = normalizeWorkspaceConfig({
+        ...s,
+        apps: Array.isArray(data.apps) ? restoreDefaultAppIcons(data.apps) : apps,
+        categories: Array.isArray(data.categories) ? data.categories : categories,
+      }, getSystemLanguage(), language);
+      setLanguage(restored.language);
+      localStorage.setItem('cyber_lang', restored.language);
+      setApps(restored.apps);
+      setCategories(restored.categories);
+      localStorage.setItem('apps', JSON.stringify(restored.apps));
+      localStorage.setItem('categories', JSON.stringify(restored.categories));
       if (Array.isArray(data.favoriteIds)) {
         setFavoriteIds(data.favoriteIds);
         try { localStorage.setItem('favoriteIds', JSON.stringify(data.favoriteIds)); } catch {}
@@ -6043,7 +5997,7 @@ export default function App() {
   };
 
   const handleSelectBackupFolder = async () => {
-    if (!isElectron || !window.electronAPI?.selectBackupsFolder) return;
+    if (!isElectron || !isConfigLoaded || !window.electronAPI?.selectBackupsFolder) return;
     try {
       const selected = await window.electronAPI.selectBackupsFolder();
       if (selected && selected !== autoBackupFolder) {
@@ -6066,7 +6020,7 @@ export default function App() {
   };
 
   const handleResetBackupFolder = async () => {
-    if (!isElectron) return;
+    if (!isElectron || !isConfigLoaded) return;
     try {
       setAutoBackupFolder('');
       if (defaultBackupsDir) {
@@ -6244,8 +6198,8 @@ export default function App() {
   }, [isSettingsOpen]);
 
   const getCatDisplayName = useCallback((cat: Pick<CategoryRecord, 'id' | 'name'>) => {
-    return resolveCategoryDisplayName(cat, t);
-  }, [t]);
+    return resolveCategoryDisplayName(cat, t, categories);
+  }, [t, categories]);
 
   const getAppCategoryLabel = useCallback((rawCategoryName: string) => {
     return resolveAppCategoryDisplayName(rawCategoryName, categories, t);
@@ -6318,7 +6272,7 @@ export default function App() {
 
     return categories.map(cat => ({
       ...cat,
-      count: cat.id === ALL_CATEGORY_ID ? apps.length : apps.filter(app => doesAppMatchCategory(app.category, cat)).length
+      count: cat.id === ALL_CATEGORY_ID ? apps.length : apps.filter(app => doesAppMatchCategory(app.category, cat, categories)).length
     }))
       .filter(cat => cat.id !== UNCATEGORIZED_ID || cat.count > 0)
       .sort((a, b) => {
@@ -6342,7 +6296,7 @@ export default function App() {
     const locale = intlLocale;
     const selectedCategory = activeCategory === ALL_CATEGORY_ID ? null : categories.find(c => c.id === activeCategory);
     return apps.filter(app => {
-      const matchesCategory = activeCategory === ALL_CATEGORY_ID || (selectedCategory ? doesAppMatchCategory(app.category, selectedCategory) : false);
+      const matchesCategory = activeCategory === ALL_CATEGORY_ID || (selectedCategory ? doesAppMatchCategory(app.category, selectedCategory, categories) : false);
       const matchesSearch = app.name.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     }).sort((a, b) => {
@@ -11411,8 +11365,7 @@ export default function App() {
                         <button
                           key={item.code}
                           onClick={() => {
-                            setLanguage(item.code);
-                            localStorage.setItem('cyber_lang', item.code);
+                            handleLanguageChange(item.code);
                             setNotification({ message: translations[item.code].notif_language_changed, type: 'success' });
                           }}
                           aria-pressed={isActive}
@@ -13051,6 +13004,7 @@ export default function App() {
                                   <button
                                     type="button"
                                     onClick={handleResetBackupFolder}
+                                    disabled={!isConfigLoaded}
                                     className="settings-action"
                                     title={t('backup_auto_folder_btn_reset')}
                                   >
@@ -13061,7 +13015,8 @@ export default function App() {
                                 <button
                                   type="button"
                                   onClick={handleSelectBackupFolder}
-                                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-cyan-300 hover:text-cyan-200 bg-cyan-500/15 hover:bg-cyan-500/25 rounded-lg border border-cyan-500/30 transition-colors cursor-pointer shadow-[0_0_10px_rgba(34,211,238,0.1)]"
+                                  disabled={!isConfigLoaded}
+                                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-cyan-300 hover:text-cyan-200 bg-cyan-500/15 hover:bg-cyan-500/25 rounded-lg border border-cyan-500/30 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 shadow-[0_0_10px_rgba(34,211,238,0.1)]"
                                 >
                                   <FolderOpen className="w-3.5 h-3.5" />
                                   <span>{t('backup_auto_folder_btn_change')}</span>

@@ -1,0 +1,93 @@
+{
+  "categories": {
+    "all": [
+      "Todo",
+      "All Items",
+      "Todas",
+      "All"
+    ],
+    "uncategorized": [
+      "Sin Categoría",
+      "Uncategorized"
+    ],
+    "browsers": [
+      "Navegadores",
+      "Browsers"
+    ],
+    "design": [
+      "Diseño",
+      "Design"
+    ],
+    "dev": [
+      "Desarrollo",
+      "Development"
+    ],
+    "office": [
+      "Oficina",
+      "Office"
+    ],
+    "utils": [
+      "Utilidades",
+      "Utilities"
+    ],
+    "ai": [
+      "AI"
+    ],
+    "comm": [
+      "Comunicación",
+      "Communication"
+    ],
+    "ent": [
+      "Entretenimiento",
+      "Entertainment"
+    ],
+    "gaming": [
+      "Juegos",
+      "Gaming"
+    ]
+  },
+  "apps": {
+    "1001": [
+      "Calculator",
+      "Calculadora"
+    ],
+    "1002": [
+      "Paint"
+    ],
+    "1003": [
+      "Windows Settings",
+      "Configuración de Windows"
+    ],
+    "1004": [
+      "File Explorer",
+      "Explorador de archivos"
+    ],
+    "1005": [
+      "System Info",
+      "Información del Sistema"
+    ],
+    "1006": [
+      "Task Manager",
+      "Administrador de tareas"
+    ],
+    "1007": [
+      "Installed Apps",
+      "Aplicaciones instaladas"
+    ],
+    "1008": [
+      "PowerShell (Admin)"
+    ],
+    "1009": [
+      "Command Prompt (Admin)",
+      "Símbolo del sistema (Admin)"
+    ],
+    "1010": [
+      "Network Settings",
+      "Configuración de Red"
+    ],
+    "1011": [
+      "Notepad",
+      "Bloc de notas"
+    ]
+  }
+}

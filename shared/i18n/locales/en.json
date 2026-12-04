@@ -1061,5 +1061,17 @@
   "power_demo": "Power action: {action}",
   "power_demo_forced": "Power action: {action} (FORCED)",
   "monitor_preview": "Monitor {number}",
-  "monitor_preview_primary": "{number} (Primary)"
+  "monitor_preview_primary": "{number} (Primary)",
+  "starter_app_1001": "Calculator",
+  "starter_app_1002": "Paint",
+  "starter_app_1003": "Windows Settings",
+  "starter_app_1004": "File Explorer",
+  "starter_app_1005": "System Info",
+  "starter_app_1006": "Task Manager",
+  "starter_app_1007": "Installed Apps",
+  "starter_app_1008": "PowerShell (Admin)",
+  "starter_app_1009": "Command Prompt (Admin)",
+  "starter_app_1010": "Network Settings",
+  "starter_app_1011": "Notepad",
+  "notif_config_load_failed": "Could not load your saved configuration. Saving is disabled to protect your data."
 }

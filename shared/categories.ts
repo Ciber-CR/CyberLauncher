@@ -1,4 +1,12 @@
-export type CategoryLang = 'es' | 'en';
+import { DEFAULT_LANGUAGE, LANGUAGE_CODES, type LanguageCode } from './i18n/languages';
+import { translations, type TranslationKey } from './i18n/catalogs';
+import legacyNames from './i18n/legacy-stock-names.json';
+
+export type CategoryLang = LanguageCode;
+
+function categoryNames(id: string): Record<CategoryLang, string> {
+  return Object.fromEntries(LANGUAGE_CODES.map((code) => [code, translations[code][`cat_${id}` as TranslationKey]])) as Record<CategoryLang, string>;
+}
 
 export interface CategoryRecord {
   id: string;
@@ -18,25 +26,25 @@ export const UNCATEGORIZED_ID = 'uncategorized';
 export const UNCATEGORIZED_COLOR = '#71717a';
 
 export const SYSTEM_CATEGORY_PRESETS: readonly PresetCategoryMeta[] = [
-  { id: ALL_CATEGORY_ID, color: '#a1a1aa', names: { es: 'Todo', en: 'All Items' }, aliases: ['Todas', 'All'] },
-  { id: UNCATEGORIZED_ID, color: UNCATEGORIZED_COLOR, names: { es: 'Sin Categoría', en: 'Uncategorized' } },
+  { id: ALL_CATEGORY_ID, color: '#a1a1aa', names: categoryNames(ALL_CATEGORY_ID), aliases: legacyNames.categories[ALL_CATEGORY_ID] },
+  { id: UNCATEGORIZED_ID, color: UNCATEGORIZED_COLOR, names: categoryNames(UNCATEGORIZED_ID), aliases: legacyNames.categories[UNCATEGORIZED_ID] },
 ];
 
 /** Five core starter categories for clean installations and onboarding. */
 export const BASIC_CATEGORY_PRESETS: readonly PresetCategoryMeta[] = [
-  { id: 'browsers', color: '#f97316', names: { es: 'Navegadores', en: 'Browsers' } },
-  { id: 'design', color: '#ef4444', names: { es: 'Diseño', en: 'Design' } },
-  { id: 'dev', color: '#38bdf8', names: { es: 'Desarrollo', en: 'Development' } },
-  { id: 'office', color: '#a78bfa', names: { es: 'Oficina', en: 'Office' }, aliases: ['Office'] },
-  { id: 'utils', color: '#60a5fa', names: { es: 'Utilidades', en: 'Utilities' } },
+  { id: 'browsers', color: '#f97316', names: categoryNames('browsers'), aliases: legacyNames.categories['browsers'] },
+  { id: 'design', color: '#ef4444', names: categoryNames('design'), aliases: legacyNames.categories['design'] },
+  { id: 'dev', color: '#38bdf8', names: categoryNames('dev'), aliases: legacyNames.categories['dev'] },
+  { id: 'office', color: '#a78bfa', names: categoryNames('office'), aliases: legacyNames.categories['office'] },
+  { id: 'utils', color: '#60a5fa', names: categoryNames('utils'), aliases: legacyNames.categories['utils'] },
 ];
 
 /** Legacy default presets kept so existing configs keep their localization and matching. */
 export const LEGACY_CATEGORY_PRESETS: readonly PresetCategoryMeta[] = [
-  { id: 'ai', color: '#34d399', names: { es: 'AI', en: 'AI' } },
-  { id: 'comm', color: '#6366f1', names: { es: 'Comunicación', en: 'Communication' } },
-  { id: 'ent', color: '#22c55e', names: { es: 'Entretenimiento', en: 'Entertainment' } },
-  { id: 'gaming', color: '#d4d4d8', names: { es: 'Juegos', en: 'Gaming' } },
+  { id: 'ai', color: '#34d399', names: categoryNames('ai'), aliases: legacyNames.categories['ai'] },
+  { id: 'comm', color: '#6366f1', names: categoryNames('comm'), aliases: legacyNames.categories['comm'] },
+  { id: 'ent', color: '#22c55e', names: categoryNames('ent'), aliases: legacyNames.categories['ent'] },
+  { id: 'gaming', color: '#d4d4d8', names: categoryNames('gaming'), aliases: legacyNames.categories['gaming'] },
 ];
 
 export const ALL_KNOWN_CATEGORY_PRESETS: readonly PresetCategoryMeta[] = [
@@ -51,19 +59,18 @@ const PRESET_BY_ID = new Map<string, PresetCategoryMeta>(
 
 const STOCK_NAME_TO_ID = new Map<string, string>();
 for (const preset of ALL_KNOWN_CATEGORY_PRESETS) {
-  STOCK_NAME_TO_ID.set(preset.names.es.toLowerCase(), preset.id);
-  STOCK_NAME_TO_ID.set(preset.names.en.toLowerCase(), preset.id);
+  for (const name of Object.values(preset.names)) STOCK_NAME_TO_ID.set(name.toLowerCase(), preset.id);
   for (const alias of preset.aliases ?? []) {
     STOCK_NAME_TO_ID.set(alias.toLowerCase(), preset.id);
   }
 }
 
-export function getPresetCategoryName(id: string, lang: CategoryLang = 'es'): string {
+export function getPresetCategoryName(id: string, lang: CategoryLang = DEFAULT_LANGUAGE): string {
   const preset = PRESET_BY_ID.get(id);
   return preset ? preset.names[lang] : id;
 }
 
-export function getDefaultCategories(lang: CategoryLang = 'es'): CategoryRecord[] {
+export function getDefaultCategories(lang: CategoryLang = DEFAULT_LANGUAGE): CategoryRecord[] {
   return [...SYSTEM_CATEGORY_PRESETS, ...BASIC_CATEGORY_PRESETS].map((preset) => ({
     id: preset.id,
     name: preset.names[lang],
@@ -73,7 +80,7 @@ export function getDefaultCategories(lang: CategoryLang = 'es'): CategoryRecord[
 
 export function ensureUncategorizedCategory(
   cats: CategoryRecord[],
-  lang: CategoryLang = 'es'
+  lang: CategoryLang = DEFAULT_LANGUAGE
 ): CategoryRecord[] {
   if (cats.some((c) => c.id === UNCATEGORIZED_ID)) return cats;
   const allIdx = cats.findIndex((c) => c.id === ALL_CATEGORY_ID);
@@ -100,34 +107,36 @@ export function isStockCategoryName(catId: string, catName: string): boolean {
   if (!preset) return false;
   const normalized = (catName || '').trim().toLowerCase();
   if (!normalized) return true;
-  if (normalized === preset.names.es.toLowerCase()) return true;
-  if (normalized === preset.names.en.toLowerCase()) return true;
+  if (Object.values(preset.names).some((name) => normalized === name.toLowerCase())) return true;
   return (preset.aliases ?? []).some((alias) => alias.toLowerCase() === normalized);
 }
 
 export function resolveCategoryDisplayName(
   cat: Pick<CategoryRecord, 'id' | 'name'>,
-  t: (key: any) => string
+  t: (key: any) => string,
+  categories?: readonly CategoryRecord[]
 ): string {
   if (
-    cat.id === ALL_CATEGORY_ID ||
-    cat.id === UNCATEGORIZED_ID ||
     isStockCategoryName(cat.id, cat.name)
   ) {
     const translationKey = `cat_${cat.id}`;
     const translated = t(translationKey);
-    if (translated && translated !== translationKey) return translated;
+    if (translated && translated !== translationKey
+      && !categories?.some((other) => other.id !== cat.id && other.id !== ALL_CATEGORY_ID && other.name === translated)) return translated;
   }
   return cat.name;
 }
 
 export function doesAppMatchCategory(
   appCategory: string,
-  cat: Pick<CategoryRecord, 'id' | 'name'>
+  cat: Pick<CategoryRecord, 'id' | 'name'>,
+  categories?: readonly CategoryRecord[]
 ): boolean {
   if (cat.id === ALL_CATEGORY_ID) return true;
   if (appCategory === cat.name) return true;
-  if (cat.id === UNCATEGORIZED_ID || isStockCategoryName(cat.id, cat.name)) {
+  // Exact custom ownership wins over a coincidentally identical stock alias.
+  if (categories?.some((other) => other.id !== ALL_CATEGORY_ID && other.id !== cat.id && other.name === appCategory)) return false;
+  if (isStockCategoryName(cat.id, cat.name)) {
     return resolveStockCategoryId(appCategory) === cat.id;
   }
   return false;
@@ -138,28 +147,23 @@ export function resolveAppCategoryDisplayName(
   categories: CategoryRecord[],
   t: (key: any) => string
 ): string {
-  const matched = categories.find(
-    (c) => c.id !== ALL_CATEGORY_ID && doesAppMatchCategory(rawCategoryName, c)
+  const matched = categories.find((c) => c.id !== ALL_CATEGORY_ID && c.name === rawCategoryName) ?? categories.find(
+    (c) => c.id !== ALL_CATEGORY_ID && doesAppMatchCategory(rawCategoryName, c, categories)
   );
   if (matched) {
-    return resolveCategoryDisplayName(matched, t);
+    return resolveCategoryDisplayName(matched, t, categories);
   }
-  const stockId = resolveStockCategoryId(rawCategoryName);
-  if (stockId) {
-    const translationKey = `cat_${stockId}`;
-    const translated = t(translationKey);
-    if (translated && translated !== translationKey) return translated;
-  }
+  // Without a real category owner an alias may be user-authored orphan data.
   return rawCategoryName;
 }
 
 export function resolveCategoryStorageValue(
   rawCategoryName: string,
   categories: CategoryRecord[],
-  fallbackLang: CategoryLang = 'es'
+  fallbackLang: CategoryLang = DEFAULT_LANGUAGE
 ): string {
-  const matched = categories.find(
-    (c) => c.id !== ALL_CATEGORY_ID && doesAppMatchCategory(rawCategoryName, c)
+  const matched = categories.find((c) => c.id !== ALL_CATEGORY_ID && c.name === rawCategoryName) ?? categories.find(
+    (c) => c.id !== ALL_CATEGORY_ID && doesAppMatchCategory(rawCategoryName, c, categories)
   );
   if (matched) return matched.name;
   const uncategorized = categories.find((c) => c.id === UNCATEGORIZED_ID);
@@ -175,27 +179,21 @@ export function localizeDefaultCategories<T extends { category: string }>(
   apps: T[],
   lang: CategoryLang
 ): { categories: CategoryRecord[]; apps: T[] } {
-  const renamedCustomIds = new Set(
-    categories
-      .filter((c) => PRESET_BY_ID.has(c.id) && !isStockCategoryName(c.id, c.name))
-      .map((c) => c.id)
-  );
-
   const nextCategories = categories.map((cat) => {
-    if (
-      cat.id === ALL_CATEGORY_ID ||
-      cat.id === UNCATEGORIZED_ID ||
-      isStockCategoryName(cat.id, cat.name)
-    ) {
-      return { ...cat, name: getPresetCategoryName(cat.id, lang) };
+    if (isStockCategoryName(cat.id, cat.name)) {
+      const name = getPresetCategoryName(cat.id, lang);
+      if (categories.some((other) => other.id !== cat.id && other.id !== ALL_CATEGORY_ID && other.name === name)) return cat;
+      return cat.name === name ? cat : { ...cat, name };
     }
     return cat;
   });
 
   const nextApps = apps.map((app) => {
-    const stockId = resolveStockCategoryId(app.category);
-    if (!stockId || renamedCustomIds.has(stockId)) return app;
-    const localizedName = getPresetCategoryName(stockId, lang);
+    const owner = categories.find((cat) => cat.id !== ALL_CATEGORY_ID && cat.name === app.category)
+      ?? categories.find((cat) => cat.id !== ALL_CATEGORY_ID && doesAppMatchCategory(app.category, cat, categories));
+    if (!owner || !isStockCategoryName(owner.id, owner.name)) return app;
+    // Keep category and references together when a translated name would collide.
+    const localizedName = nextCategories.find((cat) => cat.id === owner.id)!.name;
     return app.category === localizedName ? app : { ...app, category: localizedName };
   });
 

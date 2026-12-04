@@ -232,15 +232,16 @@ test('conditional keys, reviewed tables and direct catalog access fail when miss
   }
 });
 
-test('finite category and power families are derived from source IDs, not surviving catalogs', (t) => {
+test('finite category, power and starter families are derived from source IDs, not surviving catalogs', (t) => {
   const f = fixture(t);
   fs.writeFileSync(path.join(f.dir, 'shared/categories.ts'), `
     const ALL_CATEGORY_ID = 'all';
     const SYSTEM_CATEGORY_PRESETS = [{ id: ALL_CATEGORY_ID }, { id: 'custom' }];
   `);
   fs.writeFileSync(path.join(f.dir, 'src/power.ts'), "type PowerConfirmAction = 'shutdown' | 'sleep';");
+  fs.writeFileSync(path.join(f.dir, 'shared/defaultApps.ts'), "const apps = [{ id: 1001, name: 'Factory app' }];");
   const missing = f.audit().problems.filter(({ category }) => category === 'Missing referenced key');
-  for (const key of ['cat_all', 'cat_custom', 'power_action_shutdown', 'power_action_sleep']) {
+  for (const key of ['cat_all', 'cat_custom', 'power_action_shutdown', 'power_action_sleep', 'starter_app_1001']) {
     assert.ok(missing.some(({ detail }) => detail.endsWith(`.${key}`)), key);
   }
 });

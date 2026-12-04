@@ -117,6 +117,10 @@ export function sourceKeyFamilies(source) {
   }
   collect(source);
   function visit(node) {
+    if (source.fileName.replaceAll('\\', '/').endsWith('/shared/defaultApps.ts') && ts.isObjectLiteralExpression(node)) {
+      const id = node.properties.find((property) => ts.isPropertyAssignment(property) && property.name.text === 'id');
+      if (id && ts.isNumericLiteral(id.initializer)) keys.push({ key: `starter_app_${id.initializer.text}`, node: id.initializer });
+    }
     if (ts.isTypeAliasDeclaration(node) && node.name.text === 'PowerConfirmAction' && ts.isUnionTypeNode(node.type)) {
       for (const member of node.type.types) if (ts.isLiteralTypeNode(member) && ts.isStringLiteral(member.literal)) {
         keys.push({ key: `power_action_${member.literal.text}`, node: member.literal });

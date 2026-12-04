@@ -218,3 +218,27 @@ Review startup exposed an IPv4/IPv6 localhost collision with an unrelated CRM se
 The running window's accessibility tree confirmed the correct `http://127.0.0.1:3000/` renderer, Spanish settings and catalog-backed appearance text. Native screenshot capture failed with `window capture timed out`, and indexed clicks failed with `coordinate input geometry is unavailable`.
 
 Visual layout inspection and live bilingual/menu interaction were therefore not completed; automated bilingual rendering and existing shared text-menu tests passed. The normal-profile development instance was left open.
+
+## Stage 3 implementation record
+
+`shared/i18n/workspace.ts` now provides common preference extraction, language resolution, stock-data normalization and browser-cache hydration. Startup, disk reload, explicit language changes, onboarding, reset, import, native save and backup restoration use those helpers. Native tray and startup-alert language detection use the same resolver while their wording remains stage 4 work.
+
+Resolution prefers a valid disk/export choice, then a valid origin-cache choice, then a supported OS locale, then English. Exported preferences inside `settings` are accepted alongside flat native configuration. Root workspace arrays remain authoritative over nested preference fields. Explicit language switches keep nested and flat language values consistent.
+
+Initial apps, categories, favorites and taskbar references are read as one coherent cache snapshot. Intentionally empty arrays no longer trigger factory seeds on restart. Cache writes wait for initial native hydration; read failures keep automatic saving disabled and show a catalog-backed error. Existing invalid root configuration is rejected instead of becoming a replacement default snapshot.
+
+Category names and starter app names now come from the shipped catalogs. `legacy-stock-names.json` retains historical recognition data by category/app ID, without another language registry. Stock-name matching iterates the registry and preserves renamed items and edited destinations. Category matching gives exact custom ownership priority over stock aliases.
+
+When a translated factory category would collide with an existing name, that category and its app references keep their original names. Other factory categories can still localize normally. Custom system-category names and orphan category labels are retained. Stable IDs, favorites/taskbar ordering, paths, usage data and icon metadata are not remapped to a new storage schema.
+
+`tests/fixtures/workspace-legacy.json` contains flat Spanish and nested English backup fixtures. Eighteen workspace tests cover source/cache/OS precedence, invalid root payloads, regional codes, repeated switches, import/export/restart, immutable inputs, empty arrays, renamed categories/apps, alias collisions and historical names. They are included in both `npm test` and the smoke command; the localization group now has 67 tests.
+
+The six planned OS/backup locales have input fixtures. English and Spanish resolve to shipped catalogs; German, French, Italian and Brazilian Portuguese currently resolve to English. These are compatibility tests for unsupported inputs, not six-language UI verification. Stage 5 must update those expectations when complete catalogs are registered.
+
+The localization guard now derives starter-app key families from source IDs as well as category and power families. There are 1,075 keys per shipped catalog and 993 referenced keys across 93 source files. The existing 34 nonliteral-call and generated-HTML limitations still apply.
+
+Stage 3 verification passed: lint, the full test suite, the production build, localization validation and smoke checks. The localization group passed 67 tests; the smoke's dev-server/workspace group passed 19. The existing opt-in Store-app activation test remained skipped, and bundling retained its large-chunk warning.
+
+The exact `npm run dev` command reached the normal-profile window with the expected renderer URL and no configuration-load error. Comparing the persisted profile against the pre-launch projection confirmed all 78 apps, 12 categories, favorites and taskbar references were preserved. The development instance was left visible using the normal `%APPDATA%/CyberLauncher` profile.
+
+Import, reset and repeated language-switch preservation were verified with isolated fixtures, not destructive actions on the maintainer's live profile. No new editable field or context-menu implementation was introduced. Native wording and auxiliary-window lifecycle remain stage 4; registering the four additional catalogs remains stage 5.

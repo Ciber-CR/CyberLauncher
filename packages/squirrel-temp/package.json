@@ -1,0 +1,8 @@
+{
+  "name": "@cybergems/squirrel-temp",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.cjs",
+  "license": "GPL-3.0-only",
+  "engines": { "node": ">=22.12.0" }
+}

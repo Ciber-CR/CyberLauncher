@@ -21,7 +21,7 @@
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "test": "npm run test:dependencies && npm run test:dev-server && npm run test:i18n && npm run test:backup && npm run test:categories && npm run test:assets && npm run test:onboarding && npm run test:missing-shortcut && npm run test:release-notes && npm run test:cybermanager && npm run test:cyberbot && npm run test:toggle && npm run test:ui && npm run test:store-launcher && npm run test:hotspots && npm run test:tray-tooltip",
-    "test:dependencies": "node --test tests/dependency-compatibility.test.mjs",
+    "test:dependencies": "node --test tests/dependency-compatibility.test.mjs tests/squirrel-temp.test.mjs",
     "test:tray-tooltip": "node --import tsx --test tests/tray-tooltip.test.ts",
     "test:release-notes": "node --import tsx --test tests/release-notes.test.ts",
     "test:ui": "node --import tsx --test tests/ui-controls.test.ts",
@@ -76,6 +76,7 @@
     "sharp": "^0.35.5",
     "tailwindcss": "^4.1.14",
     "tar": "file:packages/tar-node-streams",
+    "temp": "file:packages/squirrel-temp",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
     "vite": "^6.4.6",
@@ -85,7 +86,8 @@
   "overrides": {
     "@electron/asar": "^4.3.4",
     "minimatch@>=7.0.0 <11.0.8": "^11.0.8",
-    "tar": "$tar"
+    "tar": "$tar",
+    "temp": "$temp"
   },
   "allowScripts": {
     "node-pty@1.1.0": true

@@ -41,11 +41,27 @@ Las regresiones del empaquetado se ejecutan con Node nativo en la batería compl
 empaquetador real. Las pruebas TypeScript conservan por separado su cargador TSX: aplicarlo a los checks
 del empaquetado cambia la interoperabilidad del espacio de nombres ESM de ASAR en el consumidor CommonJS de Universal.
 
-Quedan tres advertencias en `electron-builder-squirrel-windows → electron-winstaller → temp → rimraf → glob → inflight`.
-La versión publicada de temp aún necesita la API antigua de rimraf con callbacks. Rimraf moderno tiene
-otras exportaciones y una API de promesas, por lo que forzar directamente la versión mayor es incompatible.
-Esta rama requiere sustituir temp en origen o mantener por separado un cambio de compatibilidad; no se
-oculta ni se excluye de la instalación. CyberLauncher distribuye NSIS y portable, pero el builder también instala las herramientas de Squirrel.
+El mantenimiento de Squirrel sustituye `temp` por `packages/squirrel-temp`, un paquete privado de
+compatibilidad basado en Node. Implementa exactamente `track()` y `mkdir(prefix, callback)`, que consume
+electron-winstaller, y métodos de limpieza explícita para verificarlos. No sustituye de forma general
+las otras APIs de archivos y streams de node-temp. La cadena antigua de rimraf, glob e inflight se retira del lockfile.
+
+Los directorios se crean de forma exclusiva bajo la carpeta temporal canónica del sistema. Los prefijos
+no admiten componentes de ruta; la limpieza solo acepta directorios registrados internamente, elimina
+enlaces sin seguir sus destinos, reintenta errores transitorios y conserva las entradas fallidas para
+reintentarlas. Las salidas normales y por excepción limpian de forma síncrona; los errores se informan
+y convierten una salida exitosa en fallo. Una terminación forzada o un fallo de la máquina no ejecuta los hooks de salida de Node.
+
+`tests/squirrel-temp.test.mjs` prueba el helper real de Squirrel en procesos hijos aislados: creación
+concurrente, árboles con contenido, seguimiento, fallos de creación, enlaces, errores de limpieza y
+reintentos, y salida del proceso. CI de Windows también ejecuta `scripts/check-squirrel-packaging.mjs`:
+construye un instalador Squirrel de revisión, un paquete NuGet y RELEASES desde la app empaquetada, y
+comprueba la limpieza y la conservación de un directorio de control. Su configuración y carpeta temporal
+son exclusivas del check; los destinos distribuidos siguen siendo NSIS y portable.
+
+La revisión local de Squirrel sin firma con Node 24 también emitió DEP0187 en el reinicio de las
+herramientas de firma del SDK (`fs.existsSync` con la ruta de respaldo sin definir). El instalador y
+la limpieza terminaron correctamente; este aviso independiente se conserva en el registro de compilación.
 
 ## Verificación
 

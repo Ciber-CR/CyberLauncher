@@ -41,11 +41,26 @@ The packaging regressions run with native Node in both the full suite and smoke,
 packager. TypeScript tests keep their TSX loader separately: applying it to the packaging checks changes
 ASAR's ESM namespace interoperability in the CommonJS Universal consumer.
 
-Three warnings remain in `electron-builder-squirrel-windows → electron-winstaller → temp → rimraf → glob → inflight`.
-The published temp release still requires the old callback-based rimraf API. Modern rimraf has a different
-export and Promise API, so a direct major override is incompatible. This branch requires an upstream temp
-replacement or a separately maintained compatibility change; it is not hidden or excluded from installation.
-CyberLauncher ships NSIS and portable targets, but the builder installs its Squirrel tooling as well.
+The Squirrel follow-up replaces `temp` with `packages/squirrel-temp`, a private Node-only compatibility
+package. It implements the exact `track()` and callback `mkdir(prefix, callback)` surface consumed by
+electron-winstaller, plus explicit cleanup methods for verification. It is not a general replacement for
+the other file/stream APIs of node-temp. The old rimraf, glob and inflight chain is removed from the lockfile.
+
+Directories are created exclusively under the canonical OS temporary parent. Prefixes cannot contain
+path components; cleanup accepts only privately recorded directories, removes links without following
+their targets, retries transient filesystem failures and retains failed entries for retry. Normal and
+exception exits run synchronous cleanup; cleanup errors are reported and fail an otherwise successful process.
+Forced termination or a machine crash cannot run Node exit hooks.
+
+`tests/squirrel-temp.test.mjs` exercises the real Squirrel helper in isolated child processes, including
+concurrent creation, nonempty trees, tracking, creation failures, links, failed cleanup/retry and process exit.
+Windows CI also runs `scripts/check-squirrel-packaging.mjs`: it builds a real Squirrel review installer,
+NuGet package and RELEASES from the prepackaged app, then checks temporary cleanup and an untouched control
+directory. Its configuration and temp parent are private to that check; the shipped targets remain NSIS and portable.
+
+The unsigned local Squirrel review on Node 24 also emitted DEP0187 from the SDK's sign-tool reset
+(`fs.existsSync` with an unset backup path). The installer and cleanup completed successfully; this
+separate SDK warning is retained in the build log rather than suppressed.
 
 ## Verification
 

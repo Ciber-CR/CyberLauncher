@@ -12,6 +12,14 @@ export interface CategoryRecord {
   id: string;
   name: string;
   color: string;
+  nameCustomized?: boolean;
+}
+
+/** Remember an explicit rename even if it matches another stock translation. */
+export function updateCategoryName(cat: CategoryRecord, name: string, color: string): CategoryRecord {
+  const trimmedName = name.trim();
+  if (!trimmedName || cat.id === ALL_CATEGORY_ID || cat.id === UNCATEGORIZED_ID) return cat;
+  return { ...cat, name: trimmedName, color, ...(trimmedName !== cat.name ? { nameCustomized: true } : {}) };
 }
 
 interface PresetCategoryMeta {
@@ -102,7 +110,8 @@ export function resolveStockCategoryId(rawName: string): string | null {
   return STOCK_NAME_TO_ID.get(normalized) ?? null;
 }
 
-export function isStockCategoryName(catId: string, catName: string): boolean {
+export function isStockCategoryName(catId: string, catName: string, nameCustomized = false): boolean {
+  if (nameCustomized === true && catId !== ALL_CATEGORY_ID && catId !== UNCATEGORIZED_ID) return false;
   const preset = PRESET_BY_ID.get(catId);
   if (!preset) return false;
   const normalized = (catName || '').trim().toLowerCase();
@@ -112,12 +121,12 @@ export function isStockCategoryName(catId: string, catName: string): boolean {
 }
 
 export function resolveCategoryDisplayName(
-  cat: Pick<CategoryRecord, 'id' | 'name'>,
+  cat: Pick<CategoryRecord, 'id' | 'name' | 'nameCustomized'>,
   t: (key: any) => string,
   categories?: readonly CategoryRecord[]
 ): string {
   if (
-    isStockCategoryName(cat.id, cat.name)
+    isStockCategoryName(cat.id, cat.name, cat.nameCustomized)
   ) {
     const translationKey = `cat_${cat.id}`;
     const translated = t(translationKey);
@@ -129,14 +138,14 @@ export function resolveCategoryDisplayName(
 
 export function doesAppMatchCategory(
   appCategory: string,
-  cat: Pick<CategoryRecord, 'id' | 'name'>,
+  cat: Pick<CategoryRecord, 'id' | 'name' | 'nameCustomized'>,
   categories?: readonly CategoryRecord[]
 ): boolean {
   if (cat.id === ALL_CATEGORY_ID) return true;
   if (appCategory === cat.name) return true;
   // Exact custom ownership wins over a coincidentally identical stock alias.
   if (categories?.some((other) => other.id !== ALL_CATEGORY_ID && other.id !== cat.id && other.name === appCategory)) return false;
-  if (isStockCategoryName(cat.id, cat.name)) {
+  if (isStockCategoryName(cat.id, cat.name, cat.nameCustomized)) {
     return resolveStockCategoryId(appCategory) === cat.id;
   }
   return false;
@@ -180,7 +189,7 @@ export function localizeDefaultCategories<T extends { category: string }>(
   lang: CategoryLang
 ): { categories: CategoryRecord[]; apps: T[] } {
   const nextCategories = categories.map((cat) => {
-    if (isStockCategoryName(cat.id, cat.name)) {
+    if (isStockCategoryName(cat.id, cat.name, cat.nameCustomized)) {
       const name = getPresetCategoryName(cat.id, lang);
       if (categories.some((other) => other.id !== cat.id && other.id !== ALL_CATEGORY_ID && other.name === name)) return cat;
       return cat.name === name ? cat : { ...cat, name };
@@ -191,7 +200,7 @@ export function localizeDefaultCategories<T extends { category: string }>(
   const nextApps = apps.map((app) => {
     const owner = categories.find((cat) => cat.id !== ALL_CATEGORY_ID && cat.name === app.category)
       ?? categories.find((cat) => cat.id !== ALL_CATEGORY_ID && doesAppMatchCategory(app.category, cat, categories));
-    if (!owner || !isStockCategoryName(owner.id, owner.name)) return app;
+    if (!owner || !isStockCategoryName(owner.id, owner.name, owner.nameCustomized)) return app;
     // Keep category and references together when a translated name would collide.
     const localizedName = nextCategories.find((cat) => cat.id === owner.id)!.name;
     return app.category === localizedName ? app : { ...app, category: localizedName };

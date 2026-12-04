@@ -12,8 +12,67 @@ import {
   ALL_KNOWN_CATEGORY_PRESETS, doesAppMatchCategory, getDefaultCategories,
   localizeDefaultCategories, resolveAppCategoryDisplayName, resolveCategoryDisplayName,
   resolveCategoryStorageValue, resolveStockCategoryId,
+  updateCategoryName,
 } from '../shared/categories';
 import { getDefaultWindowsApps, localizeStockAppNames } from '../shared/defaultApps';
+
+for (const [index, onboardingLanguage] of LANGUAGE_CODES.entries()) {
+  test(`onboarding in ${onboardingLanguage} translates untouched categories but preserves explicit stock-alias renames`, () => {
+    const categories = getDefaultCategories(onboardingLanguage);
+    const utilities = categories.find(cat => cat.id === 'utils')!;
+    const chosenName = translations[LANGUAGE_CODES[(index + 1) % LANGUAGE_CODES.length]].cat_utils;
+    const renamed = updateCategoryName(utilities, chosenName, '#123456');
+    assert.equal(renamed.nameCustomized, true);
+    let config = {
+      language: onboardingLanguage,
+      categories: categories.map(cat => cat.id === 'utils' ? renamed : cat),
+      apps: [{ id: 1, name: 'My calculator', category: chosenName, path: 'C:\\Apps\\calc.exe' },
+        { id: 2, name: 'My browser', category: categories.find(cat => cat.id === 'browsers')!.name, path: 'C:\\Apps\\browser.exe' }],
+      favoriteIds: [1], taskbarAppIds: [2],
+    };
+    for (const language of [...LANGUAGE_CODES, ...LANGUAGE_CODES, onboardingLanguage]) {
+      config = changeWorkspaceLanguage(config, language);
+      config = normalizeWorkspaceConfig<typeof config>(JSON.parse(JSON.stringify(config)), language);
+      const t = (key: string) => translations[language][key as keyof typeof translations.en] ?? key;
+      const custom = config.categories.find(cat => cat.id === 'utils')!;
+      assert.equal(resolveCategoryDisplayName(custom, t, config.categories), chosenName);
+      assert.equal(custom.nameCustomized, true);
+      assert.equal(config.apps[0].category, chosenName);
+      assert.equal(config.apps[0].path, 'C:\\Apps\\calc.exe');
+      assert.equal(config.categories.find(cat => cat.id === 'browsers')!.name, translations[language].cat_browsers);
+      assert.equal(config.apps[1].category, translations[language].cat_browsers);
+      assert.deepEqual(memberships(config), [{ id: 1, categories: ['utils'] }, { id: 2, categories: ['browsers'] }]);
+      assert.deepEqual(config.favoriteIds, [1]);
+      assert.deepEqual(config.taskbarAppIds, [2]);
+    }
+  });
+}
+
+test('category color edits do not opt out of translation and existing manual renames stay explicit', () => {
+  const stock = getDefaultCategories('en').find(cat => cat.id === 'utils')!;
+  assert.equal(updateCategoryName(stock, stock.name, '#abcdef').nameCustomized, undefined);
+  const renamed = updateCategoryName(stock, 'Utilidades', '#abcdef');
+  assert.equal(updateCategoryName(renamed, 'Utilities', '#abcdef').nameCustomized, true);
+  for (const cat of getDefaultCategories('en').filter(cat => ['all', 'uncategorized'].includes(cat.id))) {
+    assert.equal(updateCategoryName(cat, 'My label', '#abcdef'), cat);
+  }
+});
+
+test('short All labels replace historical long labels without losing category recognition', () => {
+  const compact = { de: 'Alle', fr: 'Tout', it: 'Tutto', pt: 'Todos' };
+  const historical = ['Alle Elemente', 'Tous les éléments', 'Tutti gli elementi', 'Todos os itens'];
+  for (const language of LANGUAGE_CODES) {
+    if (!(language in compact)) continue;
+    assert.equal(translations[language].cat_all, compact[language as keyof typeof compact]);
+    assert.equal(translations[language].title_all_apps, translations[language].cat_all.toLocaleUpperCase());
+    assert.ok(translations[language].cat_all.length <= 5);
+    for (const name of historical) {
+      assert.equal(resolveStockCategoryId(name), 'all');
+      const result = normalizeWorkspaceConfig({ language, categories: [{ id: 'all', name, color: '#aaaaaa' }], apps: [] });
+      assert.equal(result.categories.find(cat => cat.id === 'all')!.name, translations[language].cat_all);
+    }
+  }
+});
 
 function freeze<T>(value: T): T {
   if (value && typeof value === 'object') {

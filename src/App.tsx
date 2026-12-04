@@ -24,6 +24,7 @@ import {
   resolveCategoryStorageValue,
   type CategoryLang,
   type CategoryRecord,
+  updateCategoryName,
 } from '../shared/categories';
 import Tooltip from './Tooltip';
 import { ToggleSwitch } from './components/ToggleSwitch';
@@ -3033,7 +3034,7 @@ export default function App() {
     const trimmedName = editCategoryForm.name.trim();
     if (!trimmedName) return;
     const oldName = editingCategory.name;
-    setCategories(cats => cats.map(c => c.id === editingCategory.id ? { ...c, name: trimmedName, color: editCategoryForm.color } : c));
+    setCategories(cats => cats.map(c => c.id === editingCategory.id ? updateCategoryName(c, trimmedName, editCategoryForm.color) : c));
     if (trimmedName !== oldName) {
       setApps(apps => apps.map(app => (
         doesAppMatchCategory(app.category, editingCategory, categories) || app.category === oldName
@@ -6197,7 +6198,7 @@ export default function App() {
     window.electronAPI!.getMonitors().then(setMonitors).catch(() => {});
   }, [isSettingsOpen]);
 
-  const getCatDisplayName = useCallback((cat: Pick<CategoryRecord, 'id' | 'name'>) => {
+  const getCatDisplayName = useCallback((cat: Pick<CategoryRecord, 'id' | 'name' | 'nameCustomized'>) => {
     return resolveCategoryDisplayName(cat, t, categories);
   }, [t, categories]);
 

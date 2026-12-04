@@ -1,3 +1,5 @@
+import { LANGUAGES } from '../../shared/i18n/languages';
+import { translations } from '../locales';
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Globe, Sparkles, Bot, BotOff, Layers } from 'lucide-react';
@@ -128,10 +130,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  {([
-                    { code: 'es' as const, title: 'Español', sub: 'Interfaz y categorías en español' },
-                    { code: 'en' as const, title: 'English', sub: 'English UI & starter categories' },
-                  ]).map((opt) => {
+                  {LANGUAGES.map((opt) => {
                     const active = language === opt.code;
                     return (
                       <button
@@ -147,7 +146,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className={`text-sm font-cyber font-bold ${active ? 'text-cyan-300' : 'text-slate-200'}`}>
-                            {opt.title}
+                            {opt.nativeName}
                           </span>
                           <span
                             className={`w-2.5 h-2.5 rounded-full border ${
@@ -157,7 +156,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                             }`}
                           />
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-1 leading-snug">{opt.sub}</p>
+                        <p className="text-[11px] text-slate-400 mt-1 leading-snug">{translations[opt.code].onboarding_language_description}</p>
                       </button>
                     );
                   })}
@@ -266,14 +265,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/10 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
               >
                 <span>{t('onboarding_skip')}</span>
-                <EscKeyBadge />
+                <EscKeyBadge label={t('key_escape')} />
               </button>
               <button
                 type="submit"
                 className="inline-flex items-center gap-2 px-5 py-2 rounded-xl border border-cyan-400/50 bg-cyan-500/20 hover:bg-cyan-500/30 text-xs font-cyber font-bold tracking-wider text-cyan-200 shadow-[0_0_16px_rgba(34,211,238,0.2)] transition-all cursor-pointer"
               >
                 <span>{t('onboarding_start')}</span>
-                <EnterKeyBadge variant="primary" />
+                <EnterKeyBadge label={t('key_enter')} variant="primary" />
               </button>
             </div>
           </motion.form>

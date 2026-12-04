@@ -17,7 +17,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "npm run test:i18n && npm run test:backup && npm run test:categories && npm run test:assets && npm run test:onboarding && npm run test:missing-shortcut && npm run test:release-notes && npm run test:cybermanager && npm run test:cyberbot && npm run test:toggle && npm run test:ui && npm run test:store-launcher && npm run test:hotspots && npm run test:tray-tooltip",
+    "test": "npm run test:dev-server && npm run test:i18n && npm run test:backup && npm run test:categories && npm run test:assets && npm run test:onboarding && npm run test:missing-shortcut && npm run test:release-notes && npm run test:cybermanager && npm run test:cyberbot && npm run test:toggle && npm run test:ui && npm run test:store-launcher && npm run test:hotspots && npm run test:tray-tooltip",
     "test:tray-tooltip": "node --import tsx --test tests/tray-tooltip.test.ts",
     "test:release-notes": "node --import tsx --test tests/release-notes.test.ts",
     "test:ui": "node --import tsx --test tests/ui-controls.test.ts",
@@ -40,7 +40,8 @@
     "shots": "node scripts/capture-shots.mjs",
     "demo": "node scripts/record-demo.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
-    "test:i18n": "node --import tsx --test tests/i18n.test.ts"
+    "test:i18n": "node --import tsx --test tests/i18n.test.ts",
+    "test:dev-server": "node --import tsx --test tests/dev-server-url.test.ts"
   },
   "build": {
     "appId": "com.cybergems.cyberlauncher",

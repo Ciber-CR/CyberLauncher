@@ -1,4 +1,4 @@
-import { githubStarLabels } from './useGitHubStar';
+import { DEFAULT_LANGUAGE, LANGUAGES, languageInfo } from '../shared/i18n/languages';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { translations, TranslationKey } from './locales';
@@ -115,7 +115,7 @@ export const CyberLogo = ({ className = "w-6 h-6", animated = false }: { classNa
     srcSet="./icon-16.png 16w, ./icon-24.png 24w, ./icon-32.png 32w, ./icon-48.png 48w, ./icon-256.png 256w, ./icon.png 1024w"
     sizes="(max-width: 30px) 16px, (max-width: 42px) 24px, (max-width: 60px) 32px, 256px"
     className={className} 
-    alt="CyberLauncher"
+    alt={translations[DEFAULT_LANGUAGE].app_brand}
     style={animated ? { animation: 'spin 10s linear infinite' } : undefined}
   />
 );
@@ -602,10 +602,11 @@ function ShortcutActionButton({ icon: Icon, label, disabled = false, onClick }: 
   );
 }
 
-const HeaderClock = React.memo(({ onClick, title, ariaLabel, activeTasksCount = 0 }: {
+const HeaderClock = React.memo(({ locale, onClick, title, ariaLabel, activeTasksCount = 0 }: {
   onClick: () => void;
   title: React.ReactNode;
   ariaLabel: string;
+  locale: string;
   activeTasksCount?: number;
 }) => {
   const [time, setTime] = useState(() => new Date());
@@ -628,9 +629,9 @@ const HeaderClock = React.memo(({ onClick, title, ariaLabel, activeTasksCount = 
         className="focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 rounded-md flex items-center gap-1.5 text-cyan-400 font-digits font-bold text-[13px] sm:text-[14px] xl:text-[16px] tracking-wider drop-shadow-[0_0_8px_rgba(34,211,238,0.4)] hover:drop-shadow-[0_0_12px_rgba(34,211,238,0.8)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer tabular-nums shrink-0 justify-start pl-0.5 pr-1 group"
       >
         <Clock aria-hidden="true" className="w-3.5 h-3.5 mb-0.5 shrink-0 transition-transform duration-300 group-hover:scale-115 group-hover:rotate-12" />
-        <span className="inline-flex shrink-0" aria-label={time.toLocaleTimeString('en-US', { hour12: false })}>
+        <span className="inline-flex shrink-0" aria-label={time.toLocaleTimeString(locale, { hour12: false })}>
           {/* Orbitron has proportional digits; reserve each slot independently of its glyph. */}
-          {time.toLocaleTimeString('en-US', { hour12: false }).split('').map((character, index) => (
+          {time.toLocaleTimeString(locale, { hour12: false }).split('').map((character, index) => (
             <span key={index} aria-hidden="true" className={`inline-block text-center shrink-0 ${character === ':' ? 'w-[0.5em]' : 'w-[1em]'}`}>
               {character}
             </span>
@@ -648,7 +649,7 @@ const HeaderClock = React.memo(({ onClick, title, ariaLabel, activeTasksCount = 
 });
 
 /** Footer date & time — live digital time alongside formatted calendar date. */
-const FooterDateTime = React.memo(({ title, onClick, activeTasksCount = 0 }: { title: string; onClick?: () => void; activeTasksCount?: number }) => {
+const FooterDateTime = React.memo(({ locale, title, onClick, activeTasksCount = 0 }: { locale: string; title: string; onClick?: () => void; activeTasksCount?: number }) => {
   const [now, setNow] = useState(() => new Date());
   const visible = useDocumentVisible();
 
@@ -659,8 +660,8 @@ const FooterDateTime = React.memo(({ title, onClick, activeTasksCount = 0 }: { t
     return () => clearInterval(timer);
   }, [visible]);
 
-  const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
-  const dateStr = now.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase().replace(/ DE (\d{4})$/, ', $1');
+  const timeStr = now.toLocaleTimeString(locale, { hour12: false });
+  const dateStr = now.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
 
   return (
     <Tooltip label={title} placement="top">
@@ -761,7 +762,8 @@ const QUICK_PRESETS = [
   { label: '2h', totalSecs: 7200 },
 ];
 
-const ClockHUD = ({ 
+const ClockHUD = ({
+  locale,
   isOpen, 
   onClose, 
   apps, 
@@ -779,6 +781,7 @@ const ClockHUD = ({
   setScheduledTasks: React.Dispatch<React.SetStateAction<Array<ScheduledTask>>>;
   preselectedAppId?: string;
   onClearPreselectedAppId?: () => void;
+  locale: string;
   getCategoryDisplayName: (catName: string) => string;
   t: (key: TranslationKey, variables?: Record<string, string>) => string;
 }) => {
@@ -894,9 +897,9 @@ const ClockHUD = ({
   const sortedApps = useMemo(
     () =>
       [...apps].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+        a.name.localeCompare(b.name, locale, { numeric: true, sensitivity: 'base' })
       ),
-    [apps]
+    [apps, locale]
   );
 
   const filteredDropdownApps = useMemo(() => {
@@ -1047,7 +1050,7 @@ const ClockHUD = ({
                 </div>
 
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-4">
-                  <CyberAnalogClock />
+                  <CyberAnalogClock locale={locale} />
 
                   <div className="text-left mt-8 pt-6 border-t border-cyan-500/10">
                     <div className="flex items-center justify-between mb-3">
@@ -1206,7 +1209,7 @@ const ClockHUD = ({
                     className="p-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none shrink-0 inline-flex items-center gap-1.5 cursor-pointer"
                     aria-label={t('tooltip_close')}
                   >
-                    <EscKeyBadge />
+                    <EscKeyBadge label={t('key_escape')} />
                     <X className="w-4 h-4" />
                   </button>
                 </Tooltip>
@@ -1493,7 +1496,7 @@ const ClockHUD = ({
                   >
                     <Plus className="w-4 h-4" />
                     <span>{t('hud_clock_schedule_btn')}</span>
-                    <EnterKeyBadge variant="primary" />
+                    <EnterKeyBadge label={t('key_enter')} variant="primary" />
                   </button>
                 </div>
               </div>
@@ -1549,7 +1552,7 @@ const SystemHUD = ({ isOpen, onClose, activationShortcut, dailyLaunchCount, show
 
   const memTotalGb = memPercent > 0 ? Math.round(memUsed / (memPercent / 100)) : 0;
   const platformLabel = typeof navigator !== 'undefined'
-    ? `${navigator.platform || 'Unknown'}${/\bwow64|win64|x64\b/i.test(navigator.userAgent) ? ' x64' : ''}`
+    ? `${navigator.platform || t('system_unknown')}${/\bwow64|win64|x64\b/i.test(navigator.userAgent) ? ' x64' : ''}`
     : '—';
 
   return (
@@ -1665,7 +1668,7 @@ const SystemHUD = ({ isOpen, onClose, activationShortcut, dailyLaunchCount, show
                 className="w-full py-2.5 rounded-xl text-[11px] font-cyber font-bold tracking-widest text-slate-400 hover:text-slate-200 bg-black/30 hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{t('tooltip_close').toUpperCase()}</span>
-                <EscKeyBadge />
+                <EscKeyBadge label={t('key_escape')} />
               </button>
             </div>
           </motion.div>
@@ -1785,7 +1788,7 @@ const StorageHUD = ({ isOpen, onClose, t }: { isOpen: boolean, onClose: () => vo
                 className="w-full py-2.5 rounded-xl text-[11px] font-cyber font-bold tracking-widest text-slate-400 hover:text-slate-200 bg-black/30 hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{t('tooltip_close').toUpperCase()}</span>
-                <EscKeyBadge />
+                <EscKeyBadge label={t('key_escape')} />
               </button>
             </div>
           </motion.div>
@@ -1821,6 +1824,9 @@ type SettingsTab = keyof typeof SETTINGS_TABS;
 const SETTINGS_TAB_IDS = Object.keys(SETTINGS_TABS) as SettingsTab[];
 
 export default function App() {
+  const [language, setLanguage] = useState<CategoryLang>(getInitialLanguage);
+  const intlLocale = languageInfo(language).intlLocale;
+  useEffect(() => { document.documentElement.lang = languageInfo(language).htmlLang; }, [language]);
 
   const [categories, setCategories] = useState<CategoryRecord[]>(() => {
     const initialLang = getInitialLanguage();
@@ -2059,7 +2065,7 @@ export default function App() {
     filtered.sort((a, b) => {
       const aName = searchBaseName(a.name);
       const bName = searchBaseName(b.name);
-      const cmp = aName.localeCompare(bName, undefined, { numeric: true, sensitivity: 'base' });
+      const cmp = aName.localeCompare(bName, intlLocale, { numeric: true, sensitivity: 'base' });
       if (cmp !== 0) {
         return searchSortOrder === 'asc' ? cmp : -cmp;
       }
@@ -2068,12 +2074,12 @@ export default function App() {
       if (tr !== 0) {
         return searchSortOrder === 'asc' ? tr : -tr;
       }
-      const pathCmp = a.path.localeCompare(b.path, undefined, { numeric: true, sensitivity: 'base' });
+      const pathCmp = a.path.localeCompare(b.path, intlLocale, { numeric: true, sensitivity: 'base' });
       return searchSortOrder === 'asc' ? pathCmp : -pathCmp;
     });
 
     return filtered;
-  }, [systemSearchResults, searchQuery, searchTypeFilter, searchSortOrder]);
+  }, [systemSearchResults, searchQuery, searchTypeFilter, searchSortOrder, intlLocale]);
 
   useEffect(() => {
     setSystemSearchSelectedIndex(0);
@@ -2247,10 +2253,10 @@ export default function App() {
 
   // Customization State
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [language, setLanguage] = useState<CategoryLang>(getInitialLanguage);
+
 
   const t = useCallback((key: TranslationKey, variables?: Record<string, string>) => {
-    let text = translations[language]?.[key] || translations['es']?.[key] || String(key);
+    let text = translations[language]?.[key] || translations[DEFAULT_LANGUAGE]?.[key] || String(key);
     if (variables) {
       Object.entries(variables).forEach(([k, v]) => {
         text = text.replace(`{${k}}`, v);
@@ -3115,11 +3121,11 @@ export default function App() {
     } else {
       console.log(`[POWER DEMO] Executed ${action} (force: ${force})`);
       setNotification({
-        message: `Power action: ${action.toUpperCase()} ${force ? '(FORCED)' : ''}`,
+        message: t(force ? 'power_demo_forced' : 'power_demo', { action: t(`power_action_${action}` as TranslationKey) }),
         type: 'info'
       });
     }
-  }, []);
+  }, [t]);
 
   // Reiniciar la elección de tiempo cada vez que se abre el modal de una acción.
   useEffect(() => {
@@ -5334,7 +5340,7 @@ export default function App() {
         });
       } else {
         setNotification({
-          message: res?.error || (language === 'es' ? 'No se pudo actualizar el icono' : 'Failed to update icon'),
+          message: res?.error || (t('notif_icon_update_failed')),
           type: 'error'
         });
       }
@@ -5373,7 +5379,7 @@ export default function App() {
         });
       } else {
         setNotification({
-          message: res?.error || (language === 'es' ? 'Error al actualizar iconos' : 'Error updating icons'),
+          message: res?.error || (t('notif_icons_update_failed')),
           type: 'error'
         });
       }
@@ -6022,7 +6028,7 @@ export default function App() {
         if (list) setBackupsList(list);
       } else {
         setNotification({
-          message: res?.error || (language === 'es' ? 'Error al crear respaldo' : 'Failed to create backup'),
+          message: res?.error || (t('notif_backup_create_failed')),
           type: 'error'
         });
       }
@@ -6099,7 +6105,7 @@ export default function App() {
         });
       } else {
         setNotification({
-          message: res?.error || (language === 'es' ? 'Error al restaurar respaldo' : 'Failed to restore backup'),
+          message: res?.error || (t('notif_backup_restore_failed')),
           type: 'error'
         });
       }
@@ -6126,7 +6132,7 @@ export default function App() {
         if (list) setBackupsList(list);
       } else {
         setNotification({
-          message: res?.error || (language === 'es' ? 'Error al eliminar respaldo' : 'Failed to delete backup'),
+          message: res?.error || (t('notif_backup_delete_failed')),
           type: 'error'
         });
       }
@@ -6152,7 +6158,7 @@ export default function App() {
     try {
       const d = new Date(iso);
       if (isNaN(d.getTime())) return t('backup_auto_last_never');
-      return d.toLocaleString(language === 'es' ? 'es-ES' : 'en-US', {
+      return d.toLocaleString(intlLocale, {
         dateStyle: 'medium',
         timeStyle: 'short',
       });
@@ -6203,9 +6209,9 @@ export default function App() {
         window.electronAPI!.setHotspots(hotspotCorners, hotspotDelay, hotspotsDisableInFullscreen);
       } else {
         const mockMonitors = [
-          { id: '1', label: '1 (Primario)', isPrimary: true },
-          { id: '2', label: 'Monitor 2', isPrimary: false },
-          { id: '3', label: 'Monitor 3', isPrimary: false },
+          { id: '1', label: '1', isPrimary: true },
+          { id: '2', label: '2', isPrimary: false },
+          { id: '3', label: '3', isPrimary: false },
         ];
         setMonitors(mockMonitors);
         const resolved = resolveMonitor(mockMonitors);
@@ -6266,7 +6272,7 @@ export default function App() {
   }, [categories, language]);
 
   const editableCategoryOptions = useMemo<CustomSelectOption[]>(() => {
-    const locale = language === 'es' ? 'es' : 'en';
+    const locale = intlLocale;
     return categories
       .filter(c => c.id !== ALL_CATEGORY_ID)
       .sort((a, b) => {
@@ -6308,7 +6314,7 @@ export default function App() {
   }, [addedStorePaths, resolvedUwpImportCategory]);
 
   const categoriesWithCount = useMemo(() => {
-    const locale = language === 'es' ? 'es' : 'en';
+    const locale = intlLocale;
 
     return categories.map(cat => ({
       ...cat,
@@ -6333,7 +6339,7 @@ export default function App() {
   }, [activeCategory, categoriesWithCount]);
 
   const filteredApps = useMemo(() => {
-    const locale = language === 'es' ? 'es' : 'en';
+    const locale = intlLocale;
     const selectedCategory = activeCategory === ALL_CATEGORY_ID ? null : categories.find(c => c.id === activeCategory);
     return apps.filter(app => {
       const matchesCategory = activeCategory === ALL_CATEGORY_ID || (selectedCategory ? doesAppMatchCategory(app.category, selectedCategory) : false);
@@ -8758,6 +8764,7 @@ export default function App() {
             {showHeaderClock && (
               <div className="flex items-center border-l border-white/10 pl-2">
                 <HeaderClock
+                  locale={intlLocale}
                   onClick={() => setIsClockHUDOpen(prev => !prev)}
                   title={withShortcut(t('hud_clock'), 'Ctrl+T')}
                   ariaLabel={t('hud_clock')}
@@ -9864,7 +9871,7 @@ export default function App() {
                       className="help-submenu-item group flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 focus:outline-none focus:bg-cyan-500/20 focus:text-white focus:ring-1 focus:ring-cyan-500/40 transition-colors text-left"
                     >
                       <Star className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                      <span>{githubStarLabels[language === 'es' ? 'es' : 'en'].idle}</span>
+                      <span>{t('github_star_idle')}</span>
                     </button>
                     <div className="h-px bg-white/10 my-1 mx-1.5" />
                     <button
@@ -10410,7 +10417,7 @@ export default function App() {
                 setFooterContextMenu({ x: e.clientX, y: e.clientY, target: 'datetime' });
               }}
             >
-              <FooterDateTime 
+              <FooterDateTime locale={intlLocale}
                 title={t('tooltip_datetime')} 
                 onClick={() => setIsClockHUDOpen(true)}
                 activeTasksCount={scheduledTasks.length}
@@ -11112,7 +11119,7 @@ export default function App() {
                          {isResolvingIcon ? (
                            <div className="w-5 h-5 border-2 border-cyan-500/25 border-t-cyan-400 rounded-full animate-spin" />
                          ) : (
-                           <img src={editForm.iconPath} alt="Preview" className="w-8 h-8 object-contain drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]" />
+                           <img src={editForm.iconPath} alt={t('icon_preview_alt')} className="w-8 h-8 object-contain drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]" />
                          )}
                       </div>
                       <div className="flex-1 flex gap-2 min-w-0">
@@ -11150,7 +11157,7 @@ export default function App() {
                                         });
                                       } else {
                                         setNotification({
-                                          message: res?.error || (language === 'es' ? 'No se pudo obtener el icono' : 'Failed to get icon'),
+                                          message: res?.error || (t('notif_icon_get_failed')),
                                           type: 'error'
                                         });
                                       }
@@ -11237,7 +11244,7 @@ export default function App() {
                   className="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 border border-white/5 hover:border-rose-500/30 transition-all cursor-pointer inline-flex items-center gap-2 active:scale-95"
                 >
                   <span>{t('app_cancel')}</span>
-                  <EscKeyBadge />
+                  <EscKeyBadge label={t('key_escape')} />
                 </button>
                 <button
                   type="button"
@@ -11246,7 +11253,7 @@ export default function App() {
                   className="px-4 py-2.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 rounded-xl font-cyber font-bold text-sm shadow-[0_0_15px_rgba(34,211,238,0.2)] transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:shadow-none disabled:hover:bg-cyan-500/20 disabled:active:scale-100"
                 >
                   <span>{isAddingApp ? t('app_add_submit') : t('app_edit_submit')}</span>
-                  <EnterKeyBadge variant="primary" />
+                  <EnterKeyBadge label={t('key_enter')} variant="primary" />
                 </button>
               </div>
             </div>
@@ -11256,6 +11263,7 @@ export default function App() {
       </AnimatePresence>
 
       <StoreImporterModal
+        locale={intlLocale}
         open={isStoreImporterOpen}
         onClose={closeStoreImporter}
         addedPaths={addedStorePaths}
@@ -11354,7 +11362,7 @@ export default function App() {
                       className="w-full py-2.5 rounded-xl text-[11px] font-cyber font-bold tracking-widest text-slate-400 hover:text-slate-200 bg-black/30 hover:bg-white/[0.04] border border-white/10 hover:border-white/15 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <span>{t('tooltip_close').toUpperCase()}</span>
-                      <EscKeyBadge />
+                      <EscKeyBadge label={t('key_escape')} />
                     </button>
                   </div>
                 </div>
@@ -11397,23 +11405,20 @@ export default function App() {
                     {t('general_language')}
                   </h3>
                   <div className="settings-choice-group">
-                    {[
-                      { code: 'es', name: 'ESPAÑOL' },
-                      { code: 'en', name: 'ENGLISH' }
-                    ].map(item => {
+                    {LANGUAGES.map(item => {
                       const isActive = language === item.code;
                       return (
                         <button
                           key={item.code}
                           onClick={() => {
-                            setLanguage(item.code as any);
+                            setLanguage(item.code);
                             localStorage.setItem('cyber_lang', item.code);
-                            setNotification({ message: item.code === 'es' ? 'Idioma cambiado a Español' : 'Language switched to English', type: 'success' });
+                            setNotification({ message: translations[item.code].notif_language_changed, type: 'success' });
                           }}
                           aria-pressed={isActive}
                           className="settings-option flex-1"
                         >
-                          {item.name}
+                          {item.nativeName.toUpperCase()}
                         </button>
                       );
                     })}
@@ -11530,7 +11535,7 @@ export default function App() {
                         aria-pressed={selectedMonitor === mon.id}
                         className="settings-option flex-1 min-w-[100px]"
                       >
-                        {mon.label}
+                        {isElectron ? mon.label : t(mon.isPrimary ? 'monitor_preview_primary' : 'monitor_preview', { number: mon.id })}
                       </button>
                     ))}
                   </div>
@@ -11890,7 +11895,7 @@ export default function App() {
                       <div className="space-y-3 pt-4 border-t border-white/5">
                         <div className="flex justify-between items-center">
                           <h3 className="settings-section-title">
-                            {language === 'es' ? 'INTENSIDAD DE CRISTAL (GLASS)' : 'GLASSMORPHISM BLUR LEVEL'}
+                            {t('appearance_glass_level')}
                           </h3>
                           <span className="text-xs text-cyan-400 font-mono">{glassIntensity}%</span>
                         </div>
@@ -11906,9 +11911,7 @@ export default function App() {
                           className="settings-slider w-full"
                         />
                         <p className="text-xs text-slate-500">
-                          {language === 'es' 
-                            ? 'Mueve a la izquierda para una imagen nítida (0% = sin desenfoque), a la derecha para intensificar el efecto de cristal.' 
-                            : 'Drag left for a sharp image (0% = no blur), drag right to intensify the frosted glass effect.'}
+                          {t('appearance_glass_hint')}
                         </p>
                       </div>
 
@@ -11929,9 +11932,7 @@ export default function App() {
                           className="settings-slider w-full"
                         />
                         <p className="text-xs text-slate-500">
-                          {language === 'es'
-                            ? 'Ajusta qué tan oscuro se ve la imagen de fondo antes de aplicar el efecto de cristal.'
-                            : 'Adjust how dark the background image displays under the glass backdrop layer.'}
+                          {t('appearance_opacity_hint')}
                         </p>
                       </div>
                     </div>
@@ -11941,7 +11942,7 @@ export default function App() {
                     <div className="space-y-3">
                       <h3 className="settings-section-title">
                         <Palette aria-hidden="true" />
-                        {language === 'es' ? 'GRADIENTES' : 'PRESET GRADIENTS'}
+                        {t('appearance_gradients')}
                       </h3>
                       <div className="grid grid-cols-2 gap-3">
                         {PRESET_GRADIENTS.map((grad, i) => (
@@ -11965,7 +11966,7 @@ export default function App() {
                     <div className="space-y-3">
                       <h3 className="settings-section-title">
                         <Droplets aria-hidden="true" />
-                        {language === 'es' ? 'COLORES SÓLIDOS' : 'SOLID COLORS'}
+                        {t('appearance_solid_colors')}
                       </h3>
                       <div className="flex flex-wrap gap-3">
                         {PRESET_SOLIDS.map((color, i) => (
@@ -13337,7 +13338,7 @@ export default function App() {
                               : 'bg-red-400'
                           }`} />
                           <span className="text-xs font-semibold text-slate-200 uppercase tracking-wider">
-                            {indexerStats.status === 'INDEXING' ? (language === 'es' ? 'INDEXANDO...' : 'INDEXING...') : indexerStats.status}
+                            {indexerStats.status === 'INDEXING' ? (t('idx_engine_indexing')) : indexerStats.status}
                           </span>
                         </div>
                       </div>
@@ -13345,7 +13346,7 @@ export default function App() {
                       <div className="settings-card flex flex-col items-start gap-1">
                         <span className="text-[9px] font-cyber font-bold text-slate-500 tracking-widest uppercase">{t('idx_status_registered')}</span>
                         <span className="text-lg font-mono font-semibold text-cyan-400/90 mt-0.5 tabular-nums tracking-normal">
-                          {indexerStats.totalFiles.toLocaleString(language === 'es' ? 'es-ES' : 'en-US')}
+                          {indexerStats.totalFiles.toLocaleString(intlLocale)}
                         </span>
                       </div>
                     </div>
@@ -13358,7 +13359,7 @@ export default function App() {
                           {t('idx_scan_depth')}
                         </h3>
                         <span className="text-xs font-cyber font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded">
-                          {language === 'es' ? 'NIVEL' : 'LEVEL'} {indexerSettings.maxDepth}
+                          {t('idx_level')} {indexerSettings.maxDepth}
                         </span>
                       </div>
                       <input
@@ -13461,7 +13462,7 @@ export default function App() {
                               }`}
                             >
                               <HardDrive className={`w-3.5 h-3.5 ${isIndexed ? 'animate-pulse text-cyan-400' : 'text-slate-500'}`} />
-                              <span>{language === 'es' ? 'DISCO' : 'DRIVE'} ({drive})</span>
+                              <span>{t('idx_drive')} ({drive})</span>
                             </button>
                           );
                         })}
@@ -13490,8 +13491,8 @@ export default function App() {
                       {indexerSettings.paths.length === 0 ? (
                         <div className="p-8 border border-dashed border-white/10 rounded-xl flex flex-col items-center justify-center text-slate-500 space-y-2 bg-black/10">
                           <FolderOpen className="w-7 h-7 text-slate-600" />
-                          <span className="text-xs font-cyber">{language === 'es' ? 'SIN CARPETAS CONFIGURADAS' : 'NO CONFIGURED DIRECTORIES'}</span>
-                          <span className="text-[9px] text-slate-600">{language === 'es' ? 'El buscador no rastreará directorios personalizados hasta agregar uno.' : 'The search engine will not scan custom directories until one is added.'}</span>
+                          <span className="text-xs font-cyber">{t('idx_no_folders')}</span>
+                          <span className="text-[9px] text-slate-600">{t('idx_no_folders_hint')}</span>
                         </div>
                       ) : (
                         <div className="border border-white/5 bg-black/20 rounded-xl divide-y divide-white/5 max-h-[180px] overflow-y-auto custom-scrollbar">
@@ -13503,8 +13504,10 @@ export default function App() {
                                   {folderPath}
                                 </span>
                               </div>
-                              <Tooltip label={language === 'es' ? "Eliminar de la indexación" : "Remove from indexing"} placement="left">
+                              <Tooltip label={t('idx_remove_folder')} placement="left">
                                 <button
+                                  type="button"
+                                  aria-label={t('idx_remove_folder')}
                                   onClick={() => handleRemoveFolder(folderPath)}
                                   disabled={!indexerSettings.enabled}
                                   className="opacity-0 group-hover:opacity-100 disabled:opacity-0 p-1 rounded hover:bg-red-500/10 text-slate-500 hover:text-red-400 transition-all cursor-pointer"
@@ -13579,7 +13582,7 @@ export default function App() {
 
               <form onSubmit={handleCreateCategory} className="p-6 space-y-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{t('app_field_name') || 'NOMBRE'}</label>
+                  <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{t('app_field_name')}</label>
                   <input 
                     type="text" 
                     autoFocus
@@ -13591,7 +13594,7 @@ export default function App() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{t('edit_cat_color') || 'COLOR'}</label>
+                  <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{t('edit_cat_color')}</label>
                   <div className="flex items-center gap-3">
                     <label className="relative w-10 h-10 rounded-full overflow-hidden cursor-pointer shadow-sm ring-1 ring-white/10">
                       <input 
@@ -13612,14 +13615,14 @@ export default function App() {
                     className="flex-1 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl font-medium text-sm border border-white/10 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
                   >
                     <span>{t('confirm_delete_category_btn_cancel')}</span>
-                    <EscKeyBadge />
+                    <EscKeyBadge label={t('key_escape')} />
                   </button>
                   <button 
                     type="submit"
                     className="flex-1 px-4 py-2.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 rounded-xl font-cyber font-bold text-sm border border-cyan-500/40 shadow-[0_0_15px_rgba(34,211,238,0.15)] transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span>{t('modal_add_category_btn_create')}</span>
-                    <EnterKeyBadge variant="primary" />
+                    <EnterKeyBadge label={t('key_enter')} variant="primary" />
                   </button>
                 </div>
               </form>
@@ -13665,7 +13668,7 @@ export default function App() {
 
               <div className="p-6 space-y-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{t('app_field_name') || 'NOMBRE'}</label>
+                  <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{t('app_field_name')}</label>
                   <input 
                     type="text" 
                     value={editCategoryForm.name}
@@ -13675,7 +13678,7 @@ export default function App() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{t('edit_cat_color') || 'COLOR'}</label>
+                  <label className="text-xs font-cyber font-bold text-slate-400 tracking-widest">{t('edit_cat_color')}</label>
                   <div className="flex items-center gap-3">
                     <label className="relative w-10 h-10 rounded-full overflow-hidden cursor-pointer shadow-sm ring-1 ring-white/10">
                       <input 
@@ -13705,7 +13708,7 @@ export default function App() {
                     className="flex-1 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl font-medium text-sm border border-white/10 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
                   >
                     <span>{t('confirm_delete_category_btn_cancel')}</span>
-                    <EscKeyBadge />
+                    <EscKeyBadge label={t('key_escape')} />
                   </button>
                   <button 
                     type="button"
@@ -13713,7 +13716,7 @@ export default function App() {
                     className="flex-1 px-4 py-2.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 rounded-xl font-cyber font-bold text-sm border border-cyan-500/40 shadow-[0_0_15px_rgba(34,211,238,0.15)] transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span>{t('edit_cat_btn_save')}</span>
-                    <EnterKeyBadge variant="primary" />
+                    <EnterKeyBadge label={t('key_enter')} variant="primary" />
                   </button>
                 </div>
               </div>
@@ -14722,7 +14725,7 @@ export default function App() {
         t={t}
       />
 
-      <ClockHUD 
+      <ClockHUD locale={intlLocale}
         isOpen={isClockHUDOpen}
         onClose={() => setIsClockHUDOpen(false)}
         apps={apps}
@@ -14735,6 +14738,7 @@ export default function App() {
       />
 
       <CommandPalette
+        t={t}
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
         commands={paletteCommands}

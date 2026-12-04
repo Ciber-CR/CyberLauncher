@@ -1,3 +1,4 @@
+import { languageInfo, type LanguageCode } from '../shared/i18n/languages';
 import { useMemo, useState } from 'react';
 import { ExternalLink, RefreshCw, Rocket, Sparkles, X } from 'lucide-react';
 import type { TranslationKey } from './locales';
@@ -12,7 +13,7 @@ interface UpdateNoticeProps {
   onDismiss: () => void;
   onSkip: (version: string) => void;
   onDownload: (version: string) => Promise<void>;
-  language: 'en' | 'es';
+  language: LanguageCode;
   t: (key: TranslationKey, variables?: Record<string, string>) => string;
 }
 
@@ -54,7 +55,7 @@ export default function UpdateNotice({
     if (!result?.success) throw new Error(result?.error || 'Could not open the update URL');
   };
 
-  const formatSize = (bytes: number) => new Intl.NumberFormat(locale, {
+  const formatSize = (bytes: number) => new Intl.NumberFormat(languageInfo(locale).intlLocale, {
     style: 'unit', unit: 'megabyte', maximumFractionDigits: 1,
   }).format(bytes / 1_000_000);
 

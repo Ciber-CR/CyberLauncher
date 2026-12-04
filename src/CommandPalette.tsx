@@ -3,6 +3,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import { EscKeyBadge } from './KeyBadge';
+import type { TranslationKey } from './locales';
 
 export interface CommandPaletteItem {
   id: string;
@@ -18,27 +19,29 @@ export interface CommandPaletteItem {
 }
 
 interface CommandPaletteProps {
+  t: (key: TranslationKey) => string;
   isOpen: boolean;
   onClose: () => void;
   commands: CommandPaletteItem[];
   label: string;
   placeholder: string;
   noResults: string;
-  navigateHint?: string;
-  executeHint?: string;
-  closeHint?: string;
+  navigateHint: string;
+  executeHint: string;
+  closeHint: string;
 }
 
 export function CommandPalette({
+  t,
   isOpen,
   onClose,
   commands,
   label,
   placeholder,
   noResults,
-  navigateHint = 'Navegar',
-  executeHint = 'Ejecutar',
-  closeHint = 'Cerrar',
+  navigateHint,
+  executeHint,
+  closeHint,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -174,13 +177,13 @@ export function CommandPalette({
                   type="button"
                   onClick={() => setQuery('')}
                   className="p-1 rounded-md text-slate-400 hover:text-white transition-colors cursor-pointer"
-                  aria-label="Clear query"
+                  aria-label={t('clear_search')}
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
               <div className="flex items-center gap-1.5 pl-2 border-l border-white/10">
-                <EscKeyBadge />
+                <EscKeyBadge label={t('key_escape')} />
               </div>
             </div>
 

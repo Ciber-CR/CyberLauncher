@@ -2,13 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
+import { literalTranslationKeys, rendererReferences, rendererUiLiterals, sourceKeyFamilies } from './lib/i18n-renderer.mjs';
 
 const SOURCE_DIRS = ['src', 'shared', 'electron'];
 const SOURCE_EXTENSION = /\.(?:[cm]?[jt]sx?)$/;
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const placeholders = (value) => [...new Set([...value.matchAll(/\{([\w]+)\}/g)].map((m) => m[1]))].sort().join(',');
 
-/** Read-only stage-one guard. Computed keys and inline UI text are later gates. */
+/** Read-only catalog, renderer UI and finite-key validation. */
 export function auditLocalization(root) {
   const problems = [];
   const report = (category, detail) => problems.push({ category, detail });
@@ -123,7 +124,9 @@ export function auditLocalization(root) {
   if (!sources.length) report('Empty source scan', 'No source files found.');
 
   const referencedKeys = new Set();
+  const staticCallKeys = new Set();
   let dynamicCalls = 0;
+  let uiFiles = 0;
   for (const file of sources) {
     let source;
     try {
@@ -135,29 +138,44 @@ export function auditLocalization(root) {
     for (const error of source.parseDiagnostics) {
       report('Invalid source', `${path.relative(root, file)}: ${ts.flattenDiagnosticMessageText(error.messageText, ' ')}`);
     }
+    function checkKey(key, node) {
+      referencedKeys.add(key);
+      for (const [code, catalog] of catalogs) {
+        if (!Object.hasOwn(catalog, key)) {
+          const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+          report('Missing referenced key', `${path.relative(root, file)}:${line}: ${code}.${key}`);
+        }
+      }
+    }
+    const renderer = path.relative(root, file).split(path.sep)[0] === 'src';
+    for (const { key, node } of sourceKeyFamilies(source)) checkKey(key, node);
+    if (renderer) {
+      uiFiles++;
+      const { keys, keyNodes } = rendererReferences(source);
+      for (const key of keys) checkKey(key.text, key);
+      for (const finding of rendererUiLiterals(source, keyNodes)) {
+        const line = source.getLineAndCharacterOfPosition(finding.node.getStart(source)).line + 1;
+        report('Untranslated renderer text', `${path.relative(root, file)}:${line}: ${finding.where}: ${JSON.stringify(finding.text)}`);
+      }
+    }
     function visit(node) {
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)
         && node.expression.text === 't' && node.arguments.length) {
         const arg = node.arguments[0];
-        if (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg)) {
-          referencedKeys.add(arg.text);
-          for (const [code, catalog] of catalogs) {
-            if (!Object.hasOwn(catalog, arg.text)) {
-              const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
-              report('Missing referenced key', `${path.relative(root, file)}:${line}: ${code}.${arg.text}`);
-            }
-          }
-        } else {
-          dynamicCalls++;
+        for (const literal of literalTranslationKeys(arg)) {
+          staticCallKeys.add(literal.text);
+          checkKey(literal.text, literal);
         }
+        if (!ts.isStringLiteral(arg) && !ts.isNoSubstitutionTemplateLiteral(arg)) dynamicCalls++;
       }
       ts.forEachChild(node, visit);
     }
     visit(source);
   }
-  if (!referencedKeys.size) report('Empty key scan', 'No static t() keys found; the scan cannot prove coverage.');
+  if (!staticCallKeys.size) report('Empty key scan', 'No static t() keys found; the scan cannot prove coverage.');
+  if (!uiFiles) report('Empty renderer scan', 'No renderer source files found.');
   return { problems, languages: languages.map(({ code }) => code), catalogKeyCount: Object.keys(reference ?? {}).length,
-    sourceFiles: sources.length, referencedKeys: referencedKeys.size, dynamicCalls };
+    sourceFiles: sources.length, referencedKeys: referencedKeys.size, dynamicCalls, uiFiles };
 }
 
 export function formatFailureSummary(problems) {
@@ -182,8 +200,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       process.exitCode = 1;
     } else {
       console.log(`Localization: ${result.languages.join(', ')}; ${result.catalogKeyCount} keys per catalog; `
-        + `${result.referencedKeys} static keys checked across ${result.sourceFiles} source files.`);
-      console.log(`Stage 1 scope: ${result.dynamicCalls} nonliteral t() calls reported, not resolved; inline UI text is not checked yet.`);
+        + `${result.referencedKeys} referenced keys checked across ${result.sourceFiles} source files.`);
+      console.log(`Renderer UI checked in ${result.uiFiles} files; conditional keys and reviewed key tables included. `
+        + `${result.dynamicCalls} nonliteral t() calls remain visible for review; arbitrary runtime data flow and generated HTML are not proven.`);
     }
   }
 }

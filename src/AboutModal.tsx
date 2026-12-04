@@ -1,3 +1,4 @@
+import type { LanguageCode } from '../shared/i18n/languages';
 import { useGitHubStar } from './useGitHubStar';
 import React, { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
@@ -26,7 +27,7 @@ export type AppVersions = {
 type CheckStatus = 'idle' | 'checking' | 'available' | 'latest' | 'error';
 
 type Props = {
-  language: 'es' | 'en';
+  language: LanguageCode;
   t: (key: TranslationKey, variables?: Record<string, string>) => string;
   onUpdateAvailable: (version: string) => void;
   onClose: () => void;
@@ -87,7 +88,7 @@ export default function AboutModal({
   const [versions, setVersions] = useState<AppVersions | null>(null);
   const [status, setStatus] = useState<CheckStatus>('idle');
   const [diagCopied, setDiagCopied] = useState(false);
-  const { giveStar, starState, starLabel } = useGitHubStar(() => window.electronAPI!.starRepository(), language === 'es');
+  const { giveStar, starState, starLabel } = useGitHubStar(() => window.electronAPI!.starRepository(), t);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastHandledSeqRef = useRef(0);
   const mainFade = useEdgeFades<HTMLDivElement>();
@@ -228,7 +229,7 @@ export default function AboutModal({
               className="p-1.5 px-2 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               aria-label={t('tooltip_close')}
             >
-              <EscKeyBadge />
+              <EscKeyBadge label={t('key_escape')} />
               <X className="w-4 h-4" />
             </button>
           </Tooltip>
@@ -246,7 +247,7 @@ export default function AboutModal({
               srcSet="./icon-16.png 16w, ./icon-24.png 24w, ./icon-32.png 32w, ./icon-48.png 48w, ./icon-256.png 256w, ./icon.png 1024w"
               sizes="72px"
               className="w-[72px] h-[72px] drop-shadow-[0_0_8px_rgba(34,211,238,0.28)]"
-              alt="CyberLauncher"
+              alt={t('app_brand')}
             />
           </div>
 

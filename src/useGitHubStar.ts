@@ -1,12 +1,13 @@
 import { useState } from 'react';
+import type { TranslationKey } from './locales';
 
-export const githubStarLabels = {
-  es: { idle: 'Dar una estrella en GitHub', busy: 'Enviando estrella…', starred: 'Estrella añadida, gracias', opened: 'Completa la estrella en GitHub', error: 'No se pudo abrir GitHub. Reintentar' },
-  en: { idle: 'Star on GitHub', busy: 'Starring…', starred: 'Starred, thank you', opened: 'Complete your star on GitHub', error: 'Could not open GitHub. Retry' },
-};
-type StarState = keyof typeof githubStarLabels.en;
+const githubStarKeys = {
+  idle: 'github_star_idle', busy: 'github_star_busy', starred: 'github_star_starred',
+  opened: 'github_star_opened', error: 'github_star_error',
+} satisfies Record<string, TranslationKey>;
+type StarState = keyof typeof githubStarKeys;
 
-export function useGitHubStar(request: () => Promise<string>, spanish: boolean) {
+export function useGitHubStar(request: () => Promise<string>, t: (key: TranslationKey) => string) {
   const [state, setState] = useState<StarState>('idle');
   const giveStar = async () => {
     if (state === 'busy') return;
@@ -14,5 +15,5 @@ export function useGitHubStar(request: () => Promise<string>, spanish: boolean) 
     try { setState(await request() === 'starred' ? 'starred' : 'opened'); }
     catch (error) { console.error(error); setState('error'); }
   };
-  return { giveStar, starState: state, starLabel: githubStarLabels[spanish ? 'es' : 'en'][state] };
+  return { giveStar, starState: state, starLabel: t(githubStarKeys[state]) };
 }

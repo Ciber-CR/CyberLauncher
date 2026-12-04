@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'path';
 import { defineConfig } from 'vite';
 import electron from 'vite-plugin-electron/simple';
+import { electronDevServerUrl } from './scripts/dev-server-url.mjs';
 
 const { version: appVersion } = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
@@ -36,6 +37,11 @@ export default defineConfig({
     electron({
       main: {
         entry: 'electron/main.ts',
+        onstart({ startup }) {
+          return startup(undefined, {
+            env: { ...process.env, VITE_DEV_SERVER_URL: electronDevServerUrl(process.env.VITE_DEV_SERVER_URL) },
+          });
+        },
         vite: {
           build: {
             rollupOptions: {

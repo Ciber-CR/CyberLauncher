@@ -27,6 +27,7 @@ export interface ConfirmBackupTarget {
 }
 
 interface ConfirmDialogFrameProps {
+  t: (key: TranslationKey) => string;
   zIndexClass: string;
   backdropClass?: string;
   maxWidthClass?: string;
@@ -48,6 +49,7 @@ interface ConfirmDialogFrameProps {
 }
 
 const ConfirmDialogFrame: React.FC<ConfirmDialogFrameProps> = ({
+  t,
   zIndexClass,
   backdropClass = 'bg-black/60 backdrop-blur-sm',
   maxWidthClass = 'max-w-sm',
@@ -112,7 +114,7 @@ const ConfirmDialogFrame: React.FC<ConfirmDialogFrameProps> = ({
             className="flex-1 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl font-medium text-sm border border-white/10 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
           >
             <span>{cancelLabel}</span>
-            <EscKeyBadge />
+            <EscKeyBadge label={t('key_escape')} />
           </button>
           <button
             type="button"
@@ -120,7 +122,7 @@ const ConfirmDialogFrame: React.FC<ConfirmDialogFrameProps> = ({
             className={`flex-1 px-4 py-2.5 rounded-xl font-cyber font-bold text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ${confirmButtonClass}`}
           >
             {confirmLabel}
-            {showConfirmEnterBadge && <EnterKeyBadge variant={confirmBadgeVariant} />}
+            {showConfirmEnterBadge && <EnterKeyBadge label={t('key_enter')} variant={confirmBadgeVariant} />}
           </button>
         </div>
       </div>
@@ -279,7 +281,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
     <>
       <AnimatePresence>
         {appToDelete && (
-          <ConfirmDialogFrame
+          <ConfirmDialogFrame t={t}
             zIndexClass="z-[120]"
             borderClass="border-red-500/30"
             shadowClass={MODAL_SHADOW_NEUTRAL}
@@ -311,7 +313,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
 
       <AnimatePresence>
         {categoryToDelete && (
-          <ConfirmDialogFrame
+          <ConfirmDialogFrame t={t}
             zIndexClass="z-[120]"
             borderClass="border-red-500/30"
             shadowClass={MODAL_SHADOW_NEUTRAL}
@@ -348,7 +350,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
 
       <AnimatePresence>
         {confirmResetType && (
-          <ConfirmDialogFrame
+          <ConfirmDialogFrame t={t}
             zIndexClass="z-[120]"
             borderClass="border-cyan-500/25"
             shadowClass={MODAL_SHADOW_CYAN}
@@ -378,7 +380,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
 
       <AnimatePresence>
         {backupToRestore && (
-          <ConfirmDialogFrame
+          <ConfirmDialogFrame t={t}
             zIndexClass="z-[150]"
             backdropClass="bg-black/80 backdrop-blur-md"
             borderClass="border-cyan-500/25"
@@ -403,7 +405,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
 
       <AnimatePresence>
         {backupToDelete && (
-          <ConfirmDialogFrame
+          <ConfirmDialogFrame t={t}
             zIndexClass="z-[150]"
             backdropClass="bg-black/80 backdrop-blur-md"
             borderClass="border-red-500/30"
@@ -429,7 +431,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
 
       <AnimatePresence>
         {isFactoryResetOpen && (
-          <ConfirmDialogFrame
+          <ConfirmDialogFrame t={t}
             zIndexClass="z-[155]"
             backdropClass="bg-black/80 backdrop-blur-md"
             maxWidthClass="max-w-lg"
@@ -598,7 +600,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
                   className="flex-1 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl font-medium text-sm border border-white/10 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
                 >
                   <span>{t('power_confirm_cancel')}</span>
-                  <EscKeyBadge />
+                  <EscKeyBadge label={t('key_escape')} />
                 </button>
                 <button
                   type="button"
@@ -615,7 +617,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
                           : String(powerScheduleChoice),
                       })}
                   </span>
-                  <EnterKeyBadge variant={powerStyle.badgeVariant} />
+                  <EnterKeyBadge label={t('key_enter')} variant={powerStyle.badgeVariant} />
                 </button>
               </div>
             </motion.div>

@@ -1,6 +1,8 @@
+import { DEFAULT_LANGUAGE, languageInfo } from '../../shared/i18n/languages';
 import React, { useEffect, useMemo, useState } from 'react';
 
 export interface CyberAnalogClockProps {
+  locale?: string;
   /** Pauses the 1s tick interval when the window is hidden. */
   visible?: boolean;
   /** Optional fixed date for deterministic testing. */
@@ -21,6 +23,7 @@ interface ClockTick {
  * into the dark dial behind clean, non-neon geometric hands and digital readout.
  */
 export const CyberAnalogClock: React.FC<CyberAnalogClockProps> = ({
+  locale = languageInfo(DEFAULT_LANGUAGE).intlLocale,
   visible = true,
   timeOverride,
 }) => {
@@ -54,7 +57,7 @@ export const CyberAnalogClock: React.FC<CyberAnalogClockProps> = ({
   const minDeg = (mins * 6) + (secs * 0.1);
   const secDeg = secs * 6;
 
-  const timeStr = activeTime.toLocaleTimeString('en-US', { hour12: false });
+  const timeStr = activeTime.toLocaleTimeString(locale, { hour12: false });
 
   const ticks = useMemo<ClockTick[]>(() => {
     const list: ClockTick[] = [];

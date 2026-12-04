@@ -139,7 +139,7 @@ export const UwpImportConfirmModal: React.FC<UwpImportConfirmModalProps> = ({
             className="flex-1 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-colors border border-slate-700 inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <span>{t('uwp_confirm_cancel')}</span>
-            <EscKeyBadge />
+            <EscKeyBadge label={t('key_escape')} />
           </button>
           <button
             type="button"
@@ -148,7 +148,7 @@ export const UwpImportConfirmModal: React.FC<UwpImportConfirmModalProps> = ({
             className="flex-1 px-4 py-2 bg-cyan-500/12 hover:bg-cyan-500/20 text-cyan-300 rounded-xl text-xs font-cyber font-bold transition-all border border-cyan-400/35 shadow-[0_0_6px_rgba(34,211,238,0.08)] inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <span>{t('uwp_confirm_ok')}</span>
-            <EnterKeyBadge variant="primary" />
+            <EnterKeyBadge label={t('key_enter')} variant="primary" />
           </button>
         </div>
       </motion.div>

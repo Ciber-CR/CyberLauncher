@@ -19,10 +19,11 @@ export const KeyBadge: React.FC<KeyBadgeProps> = ({
 };
 
 export const EnterKeyBadge: React.FC<{
+  label: string;
   variant?: 'primary' | 'danger' | 'secondary';
   className?: string;
-}> = ({ variant = 'primary', className = '' }) => (
-  <kbd className={`btn-kbd btn-kbd-${variant} ${className}`} aria-label="Enter">
+}> = ({ label, variant = 'primary', className = '' }) => (
+  <kbd className={`btn-kbd btn-kbd-${variant} ${className}`} aria-label={label}>
     <svg className="btn-kbd-icon" viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="none"
@@ -37,10 +38,11 @@ export const EnterKeyBadge: React.FC<{
 );
 
 export const EscKeyBadge: React.FC<{
+  label: string;
   variant?: 'primary' | 'danger' | 'secondary';
   className?: string;
-}> = ({ variant = 'secondary', className = '' }) => (
-  <kbd className={`btn-kbd btn-kbd-${variant} ${className}`} aria-label="Escape">
+}> = ({ label, variant = 'secondary', className = '' }) => (
+  <kbd className={`btn-kbd btn-kbd-${variant} ${className}`} aria-label={label}>
     Esc
   </kbd>
 );

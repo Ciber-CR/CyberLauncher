@@ -1,3 +1,5 @@
+import { translations } from '../../locales';
+import { DEFAULT_LANGUAGE } from '../../../shared/i18n/languages';
 import { CYBERBOT_TRAVEL_DURATION_MS, cyberBotMotionTilt } from './cyberBotMotion';
 import type { CyberBotFarewellState } from './cyberBotFarewell';
 import { useCyberBotReducedMotion } from './useCyberBotReducedMotion';
@@ -280,7 +282,7 @@ export const CyberBot: React.FC<CyberBotProps> = ({
   return (
     <motion.aside
       ref={controlRef}
-      aria-label="CyberBot"
+      aria-label={translations[DEFAULT_LANGUAGE].cyberbot_brand}
       aria-hidden={placement.hidden || idleAway || undefined}
       data-cyberbot-control
       data-cyberbot-farewell={farewellActive ? farewell?.departing ? 'departing' : 'speaking' : undefined}

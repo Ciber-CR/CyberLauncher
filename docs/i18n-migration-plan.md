@@ -194,3 +194,27 @@ The 30 nonliteral translation calls are reported but not resolved. Inline UI tex
 `npm run test:i18n` runs 27 tests, including isolated corruption fixtures and CLI exit/summary assertions, and is included in `npm test`. The PR test workflow runs `i18n:check`; the release workflow runs it and `test:i18n` before packaging. Runtime catalog bindings are checked against the registry by the test suite.
 
 Stage 1 verification passed: `npm run i18n:check`, `npm run lint`, `npm test`, `npm run build` and `node scripts/smoke.mjs`. The opt-in installed Store-app activation test remained skipped without a selected target. Production bundling emitted a large-chunk warning but completed successfully. This internal extraction changes no UI behavior; no dev instance or installer was launched.
+
+## Stage 2 implementation record
+
+Renderer prose now uses catalog keys for appearance controls, indexing states, fallback notifications, icon previews, keyboard accessibility labels, GitHub-star states and the CyberBot review controls. Settings and onboarding derive their language options from the registry. There are 1,063 keys in each shipped catalog, with the original entries retained.
+
+Dates, number formatting and collation use registry locale metadata; the clocks keep their fixed 24-hour presentation. The main document updates its language metadata on initial load and live language changes. Historical release-note parsing still recognizes Spanish sections in external content; this is a content-format compatibility rule, not bilingual UI wording.
+
+The AST guard checks JSX text, accessible/help attributes, custom UI labels, conditional/template strings, lexical caption initializers and application message properties across all renderer source files.
+
+It also checks conditional translation keys, direct catalog references, settings tables, key maps, phrase decks/named variants, and category/power families derived from source IDs. Its initial stage-two result is 981 referenced keys across 92 source files, including UI analysis in 68 renderer files.
+
+`scripts/lib/i18n-renderer.mjs` contains the narrow neutral-text exceptions: suite brands, CMD/PowerShell/UWP, the x64 architecture marker, conventional shortcut chips, numeric units, the version prefix and CyberGems copyright text. Styles and scripts inside JSX are code rather than prose. Catalog matches never exempt untranslated literal text. Accessible brand labels are read through the catalog.
+
+The guard still reports 35 nonliteral call sites. Reviewed finite tables and families are enumerated, but arbitrary runtime data flow and generated HTML remain outside the static proof. Startup/reset/import validators and stock-data migration remain stage 3; native tray/dialog/alert strings, backend errors and auxiliary-window payload lifecycle remain stage 4. No production source directory is excluded from renderer analysis.
+
+Localization tests now include corruption fixtures for inline text, attributes, defaults, lexical captions, template messages, conditional keys, direct catalog access, phrase variants and finite families. Server rendering verifies translated key-badge accessible names and GitHub action labels in each shipped locale. The smoke command invokes the localization guard as well.
+
+Local lint, localization validation, the full test suite, production build and smoke checks passed. The installed Store-app activation test remains opt-in and was skipped. Production bundling still reports a large chunk. No installer or release was generated.
+
+Review startup exposed an IPv4/IPv6 localhost collision with an unrelated CRM server. The dev-only Electron startup hook now resolves the plugin's localhost URL to the IPv4 Vite listener while preserving its actual port and path. A regression test, included in both the normal tests and smoke, checks that resolution. The exact `npm run dev` command and the normal user profile are preserved; the unrelated server was left running.
+
+The running window's accessibility tree confirmed the correct `http://127.0.0.1:3000/` renderer, Spanish settings and catalog-backed appearance text. Native screenshot capture failed with `window capture timed out`, and indexed clicks failed with `coordinate input geometry is unavailable`.
+
+Visual layout inspection and live bilingual/menu interaction were therefore not completed; automated bilingual rendering and existing shared text-menu tests passed. The normal-profile development instance was left open.

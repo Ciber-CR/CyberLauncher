@@ -5,6 +5,10 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test, type TestContext } from 'node:test';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { EnterKeyBadge, EscKeyBadge } from '../src/KeyBadge';
+import { useGitHubStar } from '../src/useGitHubStar';
 import registry from '../shared/i18n/languages.json';
 import { translations } from '../shared/i18n/catalogs';
 import { translations as facadeTranslations } from '../src/locales';
@@ -168,4 +172,110 @@ test('failure summary sorts categories by frequency and pads them to suite width
     { category: 'Empty value', detail: 'two' },
     { category: 'Missing key', detail: 'three' },
   ]), `Localization: 3 problem(s) found:\n  ${'Missing key'.padEnd(32)} 2\n  ${'Empty value'.padEnd(32)} 1`);
+});
+
+const inlineCases = [
+  '<button>Save</button>',
+  '<input aria-label="Search" />',
+  '<input placeholder={"Search"} />',
+  '<img alt={ok ? "Preview" : "Icon preview"} />',
+  '<button title={`Open ${name}`}/>',
+  '<span>{ok ? "Ready" : "Waiting"}</span>',
+  '<span>{t("goodbye") || "Goodbye"}</span>',
+  'const caption = "Save"; const ui = <button>{caption}</button>;',
+  'const copy = { save: "Save" }; const ui = <button>{copy.save}</button>;',
+  'const options = [{ label: "Spanish", value: "es" }];',
+  'const notice = { message: `Failed to open ${name}` };',
+  'function View({ label = "Save" }) { return <button>{label}</button>; }',
+  '<CustomSelect ariaLabel="Choose language" />',
+  '<span aria-description="Download progress" />',
+  '<span aria-valuetext="Half complete" />',
+];
+for (const [index, code] of inlineCases.entries()) {
+  test(`renderer guard rejects untranslated UI fixture ${index + 1}`, (t) => {
+    const f = fixture(t);
+    fs.writeFileSync(path.join(f.dir, 'src/inline.tsx'), code);
+    assert.ok(f.audit().problems.some(({ category }) => category === 'Untranslated renderer text'), code);
+  });
+}
+
+test('matching a catalog value does not exempt untranslated literal UI', (t) => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.dir, 'src/inline.tsx'), '<span>Goodbye</span>');
+  assert.ok(f.audit().problems.some(({ category }) => category === 'Untranslated renderer text'));
+});
+
+test('renderer guard accepts translated UI, catalog attributes, brands, units, shortcuts and CSS', (t) => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.dir, 'src/translated.tsx'), `
+    const view = <><span>{t('goodbye')}</span><input aria-label={t('welcome')}/>
+      <span>CyberLauncher</span><kbd>Ctrl+1</kbd><span>20 GB</span><span>&gt;_</span>
+      <style>{\`body { color: cyan; }\`}</style></>;
+  `);
+  assert.deepEqual(f.audit().problems, []);
+});
+
+test('conditional keys, reviewed tables and direct catalog access fail when missing in every language', (t) => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.dir, 'src/tables.tsx'), `
+    const actionKeys = { save: 'missing_table_key' };
+    const SETTINGS_TABS = { general: { label: 'missing_tab_key', description: 'goodbye' } };
+    const phrase = { titleKey: 'missing_title_key' };
+    t(ok ? 'goodbye' : 'missing_conditional_key');
+    translations[language].missing_direct_key;
+    const caption = translations[language][ok ? 'goodbye' : 'missing_indexed_key'];
+  `);
+  const missing = f.audit().problems.filter(({ category }) => category === 'Missing referenced key');
+  for (const key of ['missing_table_key', 'missing_tab_key', 'missing_title_key',
+    'missing_conditional_key', 'missing_direct_key', 'missing_indexed_key']) {
+    assert.ok(missing.some(({ detail }) => detail.endsWith(`.${key}`)), key);
+  }
+});
+
+test('finite category and power families are derived from source IDs, not surviving catalogs', (t) => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.dir, 'shared/categories.ts'), `
+    const ALL_CATEGORY_ID = 'all';
+    const SYSTEM_CATEGORY_PRESETS = [{ id: ALL_CATEGORY_ID }, { id: 'custom' }];
+  `);
+  fs.writeFileSync(path.join(f.dir, 'src/power.ts'), "type PowerConfirmAction = 'shutdown' | 'sleep';");
+  const missing = f.audit().problems.filter(({ category }) => category === 'Missing referenced key');
+  for (const key of ['cat_all', 'cat_custom', 'power_action_shutdown', 'power_action_sleep']) {
+    assert.ok(missing.some(({ detail }) => detail.endsWith(`.${key}`)), key);
+  }
+});
+
+test('reviewed key tables cannot disguise an empty t() scan', (t) => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.dir, 'src/screen.tsx'), "const actionKeys = { save: 'goodbye' }; t(actionKeys.save);");
+  assert.ok(f.audit().problems.some(({ category }) => category === 'Empty key scan'));
+});
+
+test('phrase decks and named variants are checked even without a literal t() consumer', (t) => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.dir, 'src/cyberBotPhrases.ts'), `
+    const cyberBotPhrases = { greeting: [{ key: 'missing_phrase', emotion: 'happy' }] };
+    function counted() { return 'cyberbot_missing_one'; }
+    const namedPhrases = { base: 'missing_named_phrase' };
+  `);
+  const missing = f.audit().problems.filter(({ category }) => category === 'Missing referenced key');
+  for (const key of ['missing_phrase', 'cyberbot_missing_one', 'missing_named_phrase']) {
+    assert.ok(missing.some(({ detail }) => detail.endsWith(`.${key}`)), key);
+  }
+});
+
+test('keyboard badges and the GitHub action consume translated accessible labels', () => {
+  function StarLabel({ code }: { code: typeof DEFAULT_LANGUAGE }) {
+    const { starLabel } = useGitHubStar(async () => 'opened', (key) => translations[code][key]);
+    return React.createElement('button', null, starLabel);
+  }
+  for (const code of LANGUAGE_CODES) {
+    const catalog = translations[code];
+    const enter = renderToStaticMarkup(React.createElement(EnterKeyBadge, { label: catalog.key_enter }));
+    const escape = renderToStaticMarkup(React.createElement(EscKeyBadge, { label: catalog.key_escape }));
+    assert.ok(enter.includes(`aria-label="${catalog.key_enter}"`));
+    assert.ok(escape.includes(`aria-label="${catalog.key_escape}"`));
+    const star = renderToStaticMarkup(React.createElement(StarLabel, { code }));
+    assert.ok(star.includes(catalog.github_star_idle));
+  }
 });

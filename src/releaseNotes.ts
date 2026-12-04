@@ -1,10 +1,11 @@
+import type { LanguageCode } from '../shared/i18n/languages';
 /**
  * Extracts language-specific release notes section from GitHub Markdown.
  * Mirrors CyberClock update parsing standard:
  * - When language is 'es', looks for explicit comments or <details>...Español...</summary>...
  * - When language is 'en', strips Spanish <details> block so English stays clean.
  */
-export function extractLanguageSection(markdown: string, language: 'es' | 'en' = 'en'): string {
+export function extractLanguageSection(markdown: string, language: LanguageCode = 'en'): string {
   if (!markdown) return '';
 
   // 1. Check for explicit comment tags: <!-- lang:es --> ... <!-- /lang:es -->
@@ -28,7 +29,7 @@ export function extractLanguageSection(markdown: string, language: 'es' | 'en' =
   return markdown.replace(/<details>[\s\S]*?<summary>[\s\S]*?(?:español|spanish)[\s\S]*?<\/summary>[\s\S]*?<\/details>/gi, '');
 }
 
-export function cleanMarkdownChangelog(raw: string, language: 'es' | 'en' = 'en'): string {
+export function cleanMarkdownChangelog(raw: string, language: LanguageCode = 'en'): string {
   const section = extractLanguageSection(raw, language);
   const lines = section
     .replace(/^\uFEFF/, '')
@@ -81,7 +82,7 @@ export function cleanMarkdownChangelog(raw: string, language: 'es' | 'en' = 'en'
   return filtered.join('\n').trim();
 }
 
-export function peekReleaseNotes(body: string | undefined, language: 'es' | 'en'): ReleaseListItem[] {
+export function peekReleaseNotes(body: string | undefined, language: LanguageCode): ReleaseListItem[] {
   if (!body) return [];
   const blocks = parseReleaseBlocks(cleanMarkdownChangelog(body, language));
   const clean = (text: string) => text

@@ -20,6 +20,7 @@ type Discovery =
   | { status: 'ready'; apps: UwpImportAppPreview[] };
 
 interface StoreImporterModalProps {
+  locale: string;
   open: boolean;
   onClose: () => void;
   addedPaths: ReadonlySet<string>;
@@ -71,6 +72,7 @@ function StoreDiscoveryStatus({ progress, t }: {
 }
 
 export function StoreImporterModal({
+  locale,
   open, onClose, addedPaths, category, categoryOptions, onCategoryChange, onImport, t,
 }: StoreImporterModalProps) {
   const [discovery, setDiscovery] = useState<Discovery>({ status: 'idle' });
@@ -89,10 +91,10 @@ export function StoreImporterModal({
     return discovery.apps
       .filter(app => app.name.toLocaleLowerCase().includes(filter))
       .sort((a, b) => {
-        const order = a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+        const order = a.name.localeCompare(b.name, locale, { numeric: true, sensitivity: 'base' });
         return ascending ? order : -order;
       });
-  }, [discovery, query, ascending]);
+  }, [discovery, query, ascending, locale]);
 
   useLayoutEffect(() => {
     if (!open) return;

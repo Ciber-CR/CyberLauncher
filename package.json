@@ -40,7 +40,7 @@
     "shots": "node scripts/capture-shots.mjs",
     "demo": "node scripts/record-demo.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
-    "test:i18n": "node --import tsx --test tests/i18n.test.ts tests/workspace-i18n.test.ts tests/native-i18n.test.ts tests/installer-i18n.test.ts tests/history-quiet-i18n.test.ts",
+    "test:i18n": "node --import tsx --test tests/i18n.test.ts tests/workspace-i18n.test.ts tests/native-i18n.test.ts tests/installer-i18n.test.ts tests/history-quiet-i18n.test.ts tests/settings-search.test.tsx",
     "test:dev-server": "node --import tsx --test tests/dev-server-url.test.ts",
     "installer:check": "node scripts/check-installer-langs.mjs"
   },
@@ -68,6 +68,7 @@
     "autoprefixer": "^10.6.2",
     "electron": "42.11.18",
     "electron-builder": "^26.18.0",
+    "happy-dom": "^21.0.4",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.23.15",

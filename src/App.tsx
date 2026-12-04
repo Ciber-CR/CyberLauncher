@@ -73,6 +73,7 @@ import { cyberBotNotificationEmotion } from './components/companion/cyberBotNoti
 import { CyberManagerRecommendation } from './components/CyberManagerRecommendation';
 import { isInQuietHours, useCyberBot } from './components/companion/useCyberBot';
 import { TextFieldContextMenu } from './components/TextFieldContextMenu';
+import { SettingsSearch } from './components/SettingsSearch';
 import { OnboardingModal } from './components/OnboardingModal';
 import { MissingShortcutModal } from './components/MissingShortcutModal';
 import { OverflowMarquee } from './components/OverflowMarquee';
@@ -2225,6 +2226,19 @@ export default function App() {
   }, [language]);
 
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
+  const [settingsSearchQuery, setSettingsSearchQuery] = useState('');
+  const [settingsSearchMatches, setSettingsSearchMatches] = useState<Record<string, number>>({});
+  const settingsContentRef = useRef<HTMLDivElement>(null);
+  const settingsSearchInputRef = useRef<HTMLInputElement>(null);
+  const settingsSearching = settingsSearchQuery.trim().length > 0;
+  const settingsSearchTabs = useMemo(() => SETTINGS_TAB_IDS.map(id => ({ id, label: t(SETTINGS_TABS[id].label) })), [t]);
+  const handleSettingsSearchMatches = useCallback((counts: Record<string, number>) => {
+    setSettingsSearchMatches(previous => Object.keys(counts).length === Object.keys(previous).length
+      && Object.keys(counts).every(key => counts[key] === previous[key]) ? previous : counts);
+  }, []);
+  useEffect(() => {
+    if (!isSettingsOpen) { setSettingsSearchQuery(''); setSettingsSearchMatches({}); }
+  }, [isSettingsOpen]);
   const { label: settingsTabLabel, description: settingsTabDescription, icon: SettingsTabIcon } = SETTINGS_TABS[settingsTab];
   const [settingsAppVersion, setSettingsAppVersion] = useState('');
   // Installed version for the update-notice header (independent of the
@@ -7621,7 +7635,10 @@ export default function App() {
         } else if (isStorageHUDOpen) {
           setIsStorageHUDOpen(false);
         } else if (isSettingsOpen) {
-          setIsSettingsOpen(false);
+          if (settingsSearchQuery) {
+            setSettingsSearchQuery('');
+            settingsSearchInputRef.current?.focus();
+          } else setIsSettingsOpen(false);
         } else if (isAboutOpen) {
           setIsAboutOpen(false);
         } else if (editingApp) {
@@ -7687,7 +7704,7 @@ export default function App() {
       if (altNumpadTimerRef.current) clearTimeout(altNumpadTimerRef.current);
     };
   }, [
-    isCommandPaletteOpen, isSettingsOpen, isStoreImporterOpen, isRecordingShortcut, isAboutOpen, editingApp, isAddingApp,
+    isCommandPaletteOpen, isSettingsOpen, settingsSearchQuery, isStoreImporterOpen, isRecordingShortcut, isAboutOpen, editingApp, isAddingApp,
     editingCategory, isAddingCategory, newCategoryForm, categoryToDelete, appToDelete, confirmResetType, isFactoryResetModalOpen,
     searchQuery, categoriesWithCount, isRecordingAppShortcut, isSystemHUDOpen, isStorageHUDOpen,
     contextMenu, systemContextMenu, categoryContextMenu, keyboardNav, isAnyModalOpen, isTerminalOpen, handleCyberKeyboardNav,
@@ -11273,11 +11290,15 @@ export default function App() {
                 </Tooltip>
               </div>
 
+              <SettingsSearch query={settingsSearchQuery} onQueryChange={setSettingsSearchQuery}
+                tabs={settingsSearchTabs} activeTab={settingsTab} onSelectTab={setSettingsTab}
+                captureFindShortcut={!isRecordingShortcut && !isRecordingCyberBotShortcut && !isRecordingAppShortcut}
+                onMatches={handleSettingsSearchMatches} contentRef={settingsContentRef} inputRef={settingsSearchInputRef} t={t} />
               <div className="flex flex-1 min-h-0">
                 {/* Left Sidebar Navigation */}
                 <div className="w-48 border-r border-white/5 bg-black/20 flex flex-col py-3 shrink-0 select-none">
                   <div className="flex flex-col flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-                    {SETTINGS_TAB_IDS.map(id => {
+                    {SETTINGS_TAB_IDS.filter(id => !settingsSearching || id === settingsTab || settingsSearchMatches[id] > 0).map(id => {
                       const { label, icon: IconComponent } = SETTINGS_TABS[id];
                       return (
                         <button
@@ -11323,7 +11344,7 @@ export default function App() {
                 </div>
 
                 {/* Right Scrollable Panel Content */}
-                <div key={settingsTab} className="p-6 custom-scrollbar flex-1 min-h-0 text-slate-300 overflow-y-auto space-y-6">
+                <div ref={settingsContentRef} key={settingsTab} className="p-6 custom-scrollbar flex-1 min-h-0 text-slate-300 overflow-y-auto space-y-6">
                   <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-white/5 pb-4">
                     <div className="min-w-0 flex-1 basis-64 space-y-2 text-left">
                       <h3 className="settings-section-title">
@@ -11332,7 +11353,8 @@ export default function App() {
                       </h3>
                       <p className="text-xs text-slate-500 leading-relaxed">{t(settingsTabDescription)}</p>
                     </div>
-                    {settingsTab === 'indexer' && (
+                    {(settingsSearching || settingsTab === 'indexer') && (
+                      <section data-settings-search-tab="indexer" hidden={settingsTab !== 'indexer'} className="shrink-0">
                       <div className="flex items-center gap-3 shrink-0">
                         <span
                           className={`px-2.5 py-1 rounded-lg text-[10px] font-cyber font-bold border tracking-wider ${
@@ -11349,10 +11371,11 @@ export default function App() {
                           ariaLabel={t('idx_title')}
                         />
                       </div>
+                      </section>
                     )}
                   </header>
 
-                {settingsTab === 'general' && (<>
+                {(settingsSearching || settingsTab === 'general') && (<section data-settings-search-tab="general" hidden={settingsTab !== 'general'} className="space-y-6">
                 {/* Language Selection Config */}
                 <div className="space-y-3">
                   <h3 className="settings-section-title">
@@ -11526,9 +11549,9 @@ export default function App() {
                   </div>
                 </div>
 
-                </>)}
+                </section>)}
 
-                {settingsTab === 'appearance' && (<>
+                {(settingsSearching || settingsTab === 'appearance') && (<section data-settings-search-tab="appearance" hidden={settingsTab !== 'appearance'} className="space-y-6">
                 <div className="space-y-4">
                   {/* Scale Selection */}
                   <div className="space-y-3">
@@ -11957,9 +11980,9 @@ export default function App() {
                   )}
                 </div>
 
-                </>)}
+                </section>)}
 
-                {settingsTab === 'general' && (<>
+                {(settingsSearching || settingsTab === 'general') && (<section data-settings-search-tab="general" hidden={settingsTab !== 'general'} className="space-y-6">
                 {/* Hotspots Section */}
                 <div className="space-y-4">
                   <h3 className="settings-section-title">
@@ -12045,9 +12068,9 @@ export default function App() {
                   </div>
                 </div>
 
-                </>)}
+                </section>)}
 
-                {settingsTab === 'system' && (<>
+                {(settingsSearching || settingsTab === 'system') && (<section data-settings-search-tab="system" hidden={settingsTab !== 'system'} className="space-y-6">
                 {/* Sistema Section */}
                 <div className="space-y-3 pb-2">
                   <div className="flex flex-col gap-2">
@@ -12424,9 +12447,9 @@ export default function App() {
                     </div>
                   </div>
 
-                </>)}
+                </section>)}
 
-                {settingsTab === 'cyberbot' && (<>
+                {(settingsSearching || settingsTab === 'cyberbot') && (<section data-settings-search-tab="cyberbot" hidden={settingsTab !== 'cyberbot'} className="space-y-6">
                 <div className="space-y-6 pb-2">
                   <section className="space-y-3" aria-labelledby="settings-integrated-cyberbot">
                     <h3 id="settings-integrated-cyberbot" className="settings-section-title">
@@ -12820,9 +12843,9 @@ export default function App() {
                     </section>
                   )}
                 </div>
-                </>)}
+                </section>)}
 
-                {settingsTab === 'backup' && (<>
+                {(settingsSearching || settingsTab === 'backup') && (<section data-settings-search-tab="backup" hidden={settingsTab !== 'backup'} className="space-y-6">
                   <div className="space-y-6">
                     {/* Sección 1: Copias de Seguridad */}
                     <div className="space-y-3">
@@ -13277,10 +13300,10 @@ export default function App() {
                       </div>
                     </div>
                   </div>
-                </>)}
+                </section>)}
 
-                {settingsTab === 'indexer' && (
-                  <div className="space-y-6">
+                {(settingsSearching || settingsTab === 'indexer') && (
+                  <div data-settings-search-tab="indexer" hidden={settingsTab !== 'indexer'} className="space-y-6">
                     {/* Stats Card */}
                     <div className="grid grid-cols-2 gap-4">
                       <div className="settings-card flex flex-col items-start gap-1">

@@ -12,6 +12,7 @@ import { useGitHubStar } from '../src/useGitHubStar';
 import registry from '../shared/i18n/languages.json';
 import { translations } from '../shared/i18n/catalogs';
 import { translations as facadeTranslations } from '../src/locales';
+import { trayMenuLabels } from '../shared/i18n/native';
 import {
   DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_CODES, isLanguageCode,
   languageInfo, normalizeLanguage, resolveLanguage,
@@ -20,6 +21,22 @@ import { auditLocalization, formatFailureSummary } from '../scripts/check-i18n.m
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const guard = path.join(root, 'scripts/check-i18n.mjs');
+
+test('Italian floating CyberBot terminology agrees across settings, search, tips and native tray', () => {
+  const keys = (Object.keys(translations.en) as Array<keyof typeof translations.en>)
+    .filter(key => /\bfloating\b/i.test(translations.en[key]));
+  assert.ok(keys.length >= 14, 'The complete floating feature family must be inspected');
+  for (const key of keys) {
+    assert.match(translations.it[key], /flottante/i, key);
+    assert.doesNotMatch(translations.it[key], /\bmobile\b/i, key);
+  }
+  assert.equal(translations.it.cyberbot_floating_title, 'CyberBot flottante');
+  assert.ok(translations.it.general_cyberbot_shortcut_desc.includes('ricerca flottante'));
+  assert.ok(translations.it.general_cyberbot_shortcut_desc.includes('Alt+Shift+B'));
+  const tray = trayMenuLabels('it');
+  assert.equal(tray.native_menu_floatingCyberBotOpen, 'Apri CyberBot flottante');
+  assert.equal(tray.native_menu_floatingCyberBotHide, 'Nascondi CyberBot flottante');
+});
 const referenceCode = registry.defaultLanguage;
 const otherCode = registry.languages.find(({ code }) => code !== referenceCode)!.code;
 

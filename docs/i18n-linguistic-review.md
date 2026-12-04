@@ -379,3 +379,13 @@ Corrective validation passed localization/installer guards, TypeScript, producti
 The exact `npm run dev` command opened the normal `%APPDATA%/CyberLauncher` profile. Accessibility confirmed
 startup; window capture timed out and indexed clicks reported unavailable geometry, so this does not
 establish visual approval of the revised labels or all six languages. The review instance remains open.
+
+## IT-02 terminology follow-up
+
+The Italian floating-feature family now consistently uses “CyberBot flottante” and “ricerca flottante”
+instead of “mobile”. Fourteen catalog entries cover settings, shortcuts, preload, remembered position,
+tips, hide actions and native tray commands. The shortcut and feature behavior are unchanged.
+The localization regression derives the family from the English source and checks the actual tray payload.
+
+IT-02 is technically addressed. This is a provisional editorial choice, not native-speaker approval;
+an Italian reviewer still needs to validate the terminology and its naturalness in each context.

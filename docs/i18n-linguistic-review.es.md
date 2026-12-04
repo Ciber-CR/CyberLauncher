@@ -381,3 +381,14 @@ la batería completa (289 aprobadas, una activación opcional de Store omitida y
 Accesibilidad confirmó el arranque; la captura agotó el tiempo y los clics por índice no tuvieron geometría
 disponible. Esto no acredita revisión visual de las nuevas etiquetas ni de los seis idiomas. La instancia
 de revisión permanece abierta.
+
+## Seguimiento de terminología de IT-02
+
+La familia italiana de la función flotante ahora usa de forma coherente «CyberBot flottante» y
+«ricerca flottante» en lugar de «mobile». Catorce entradas cubren ajustes, atajos, precarga, posición
+recordada, consejos, acciones de ocultar y comandos nativos de bandeja. El atajo y el funcionamiento
+de la función no cambian. La regresión deriva la familia de la fuente inglesa y comprueba los datos
+reales del menú de bandeja.
+
+IT-02 queda resuelto técnicamente. Es una elección editorial provisional, no aprobación de una persona
+nativa; un revisor italiano todavía debe validar la terminología y su naturalidad en cada contexto.

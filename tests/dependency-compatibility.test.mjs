@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+
+const require = createRequire(import.meta.url);
+const builderRequire = createRequire(require.resolve('app-builder-lib/package.json'));
+
+test('patched minimatch preserves builder inclusions, exclusions and directory traversal', async () => {
+  const { FileMatcher } = builderRequire('./out/fileMatcher.js');
+  const root = path.resolve('dependency-filter-fixture');
+  const filter = new FileMatcher(root, root, value => value,
+    ['dist/**/*', '!dist/**/*.map', 'public/**/*', '!public/private/**/*']).createFilter();
+  const fileStat = { isDirectory: () => false };
+  const directoryStat = { isDirectory: () => true };
+  for (const [file, expected] of [['dist/main.js', true], ['dist/main.js.map', false],
+    ['public/.asset', true], ['public/private/token.txt', false], ['src/main.ts', false]]) {
+    assert.equal(filter(path.join(root, file), fileStat), expected, file);
+  }
+  assert.equal(filter(path.join(root, 'dist'), directoryStat), true);
+  const universalRequire = createRequire(builderRequire.resolve('@electron/universal/package.json'));
+  assert.equal(universalRequire('minimatch').minimatch('lib/native.node', '*.node', { matchBase: true }), true);
+});
+
+test('patched tar preserves builder and node-gyp extraction with strip and entry filters', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'cyberlauncher-tar-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const source = path.join(root, 'source');
+  const output = path.join(root, 'output');
+  await mkdir(path.join(source, 'node', 'include'), { recursive: true });
+  await mkdir(output);
+  await writeFile(path.join(source, 'node', 'include', 'node.h'), 'header fixture\n');
+  await writeFile(path.join(source, 'node', 'ignored.txt'), 'excluded fixture\n');
+  const tar = builderRequire('tar');
+  const archive = path.join(root, 'headers.tar.gz');
+  await tar.create({ cwd: source, file: archive, gzip: true }, ['node']);
+  const nodeGypRequire = createRequire(builderRequire.resolve('@electron/rebuild'));
+  const gypRequire = createRequire(nodeGypRequire.resolve('node-gyp/package.json'));
+  await gypRequire('tar').extract({ file: archive, cwd: output, strip: 1,
+    filter: (name, entry) => entry.type === 'Directory' || name.endsWith('.h') });
+  assert.equal(await readFile(path.join(output, 'include', 'node.h'), 'utf8'), 'header fixture\n');
+  await assert.rejects(stat(path.join(output, 'ignored.txt')), { code: 'ENOENT' });
+});
+
+test('patched updater YAML parser preserves release manifest fields', () => {
+  const updaterRequire = createRequire(require.resolve('electron-updater/package.json'));
+  const manifest = updaterRequire('js-yaml').load('version: 1.2.3\nfiles:\n  - url: CyberLauncher Setup.exe\n    sha512: abc123\n    size: 1234\n');
+  assert.deepEqual(manifest, { version: '1.2.3', files: [{ url: 'CyberLauncher Setup.exe', sha512: 'abc123', size: 1234 }] });
+});
+
+test('patched cross-spawn preserves literal Windows batch arguments', { skip: process.platform !== 'win32' }, async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'cyberlauncher-spawn-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const script = path.join(root, 'args.cjs');
+  const batch = path.join(root, 'forward.cmd');
+  await writeFile(script, 'process.stdout.write(JSON.stringify(process.argv.slice(2)));');
+  await writeFile(batch, `@"${process.execPath}" "${script}" %*\r\n`);
+  const args = ['two words', '"quoted"', 'literal & value', '%CYBERLAUNCHER_LITERAL%', '!literal!', 'slash\\"quote'];
+  const spawn = createRequire(require.resolve('builder-util/package.json'))('cross-spawn');
+  const result = spawn.sync(batch, args, { encoding: 'utf8', env: { ...process.env, CYBERLAUNCHER_LITERAL: 'must-not-expand' } });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), args);
+});

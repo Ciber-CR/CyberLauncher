@@ -147,7 +147,6 @@ CyberLauncher streamlines app launching from the ground up: **type to search, ho
 - **Theming**: Preset or custom background images, gradients, solid colors, glass intensity, and opacity controls
 - **UI Scale**: Adjust the interface size to your preference
 - **Six-language UI & Text Menu**: English, Spanish, German, French, Italian, and Portuguese (Brazil), with an instant language switcher and custom themed right-click context menus across all editable text fields
-- **Translation review**: German, French, Italian, and Portuguese (Brazil) wording has not yet been reviewed by native speakers. The installer offers the same six languages; English is the fallback.
 - **Verification scope**: Automated catalog, locale, backup, native-window payload and installer checks pass. A complete visual review across all six languages, narrow windows and appearance presets remains pending. See the [integrated audit](docs/i18n-migration-plan.md#stage-6-integrated-audit-and-handoff).
 - **Language and backups**: The saved language survives restart and backup restoration. Switching languages preserves custom app/category names, IDs and references; legacy English/Spanish backups remain supported.
 

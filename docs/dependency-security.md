@@ -26,7 +26,8 @@ in upstream tar. This avoids modifying installed packages or bypassing native co
 ## Deprecated packaging dependencies
 
 The deprecation follow-up moves the ASAR consumers in builder, Universal and Squirrel to maintained
-ASAR through a scoped override. Its maintained glob dependency replaces the old ASAR branch of glob
+ASAR through a package override. The unqualified package key keeps npm 10 in CI and npm 11 locally
+on the same locked ASAR release. Its maintained glob dependency replaces the old ASAR branch of glob
 and inflight. The build requirement is now Node 22.12 or newer because ASAR is ESM-only; the regression
 loads the actual CommonJS consumers and exercises archive creation, hidden/Unicode files, unpacking,
 builder validation and Universal integrity metadata.

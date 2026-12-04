@@ -26,7 +26,8 @@ de rutas, los filtros y los avisos siguen en tar. Esto evita modificar paquetes 
 ## Dependencias obsoletas del empaquetado
 
 El mantenimiento de obsolescencia mueve los consumidores ASAR de builder, Universal y Squirrel a
-ASAR mantenido mediante un override limitado. Su dependencia glob mantenida sustituye la rama antigua
+ASAR mantenido mediante un override del paquete. La clave sin rango de versión mantiene npm 10 de CI
+y npm 11 local en la misma versión fijada por el lockfile. Su dependencia glob mantenida sustituye la rama antigua
 de glob e inflight de ASAR. La compilación requiere ahora Node 22.12 o posterior porque ASAR solo usa ESM;
 la regresión carga los consumidores CommonJS reales y comprueba creación de archivos, nombres ocultos y
 Unicode, desempaquetado, validación del builder y metadatos de integridad de Universal.

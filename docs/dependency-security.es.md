@@ -51,6 +51,8 @@ no admiten componentes de ruta; la limpieza solo acepta directorios registrados 
 enlaces sin seguir sus destinos, reintenta errores transitorios y conserva las entradas fallidas para
 reintentarlas. Las salidas normales y por excepción limpian de forma síncrona; los errores se informan
 y convierten una salida exitosa en fallo. Una terminación forzada o un fallo de la máquina no ejecuta los hooks de salida de Node.
+Las comprobaciones de pertenencia de las pruebas y del script de revisión usan rutas canónicas nativas,
+incluidos nombres 8.3 y alias de directorios de Windows, como la resolución nativa asíncrona del adaptador.
 
 `tests/squirrel-temp.test.mjs` prueba el helper real de Squirrel en procesos hijos aislados: creación
 concurrente, árboles con contenido, seguimiento, fallos de creación, enlaces, errores de limpieza y

@@ -19,7 +19,7 @@ async function runCase(t, body, expectedStatus = 0) {
     const fs = require('node:fs');
     const path = require('node:path');
     const { promisify } = require('node:util');
-    const base = fs.realpathSync(process.env.CYBERLAUNCHER_TEMP_TEST_BASE);
+    const base = path.resolve(fs.realpathSync.native(process.env.CYBERLAUNCHER_TEMP_TEST_BASE));
     const temp = require(process.env.CYBERLAUNCHER_TEMP_TEST_ADAPTER);
     const { createTempDir } = require(process.env.CYBERLAUNCHER_TEMP_TEST_HELPER);
     (async () => { ${body} })().catch(error => { console.error(error); process.exitCode = 1; });
@@ -115,6 +115,22 @@ test('cleanup surfaces access errors, retains ownership and succeeds on retry', 
     assert.equal(fs.existsSync(directory), true);
     assert.deepEqual(await temp.cleanup(), { files: 0, dirs: 1 });
     assert.equal(fs.existsSync(directory), false);
+  `);
+});
+
+test('temporary-parent aliases resolve to the same native directory for creation and cleanup', async t => {
+  await runCase(t, String.raw`
+    const actual = path.join(base, 'actual'); fs.mkdirSync(actual);
+    const alias = path.join(base, 'alias');
+    fs.symlinkSync(actual, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    process.env.TEMP = alias; process.env.TMP = alias; process.env.TMPDIR = alias;
+    const directory = await createTempDir('si-');
+    assert.equal(path.dirname(directory), path.resolve(fs.realpathSync.native(actual)));
+    fs.writeFileSync(path.join(directory, 'fixture.txt'), 'fixture');
+    assert.deepEqual(await temp.cleanup(), { files: 0, dirs: 1 });
+    assert.equal(fs.existsSync(directory), false);
+    assert.equal(fs.statSync(alias).isDirectory(), true);
+    assert.equal(fs.statSync(actual).isDirectory(), true);
   `);
 });
 

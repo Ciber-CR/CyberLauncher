@@ -51,6 +51,8 @@ path components; cleanup accepts only privately recorded directories, removes li
 their targets, retries transient filesystem failures and retains failed entries for retry. Normal and
 exception exits run synchronous cleanup; cleanup errors are reported and fail an otherwise successful process.
 Forced termination or a machine crash cannot run Node exit hooks.
+Containment checks in the test harness and review script use native canonical paths, including Windows
+8.3 names and directory aliases, matching the asynchronous native resolution used by the adapter.
 
 `tests/squirrel-temp.test.mjs` exercises the real Squirrel helper in isolated child processes, including
 concurrent creation, nonempty trees, tracking, creation failures, links, failed cleanup/retry and process exit.

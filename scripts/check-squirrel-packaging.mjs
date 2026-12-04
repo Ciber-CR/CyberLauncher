@@ -7,15 +7,15 @@ import path from 'node:path';
 
 if (process.platform !== 'win32') throw new Error('The Squirrel packaging review requires Windows.');
 const require = createRequire(import.meta.url);
-const release = fs.realpathSync(path.resolve('release'));
-const appDirectory = fs.realpathSync(path.resolve(process.argv[2] ?? 'release/win-unpacked'));
+const release = fs.realpathSync.native(path.resolve('release'));
+const appDirectory = fs.realpathSync.native(path.resolve(process.argv[2] ?? 'release/win-unpacked'));
 const relativeApp = path.relative(release, appDirectory);
 assert.ok(relativeApp && !relativeApp.startsWith('..') && !path.isAbsolute(relativeApp), 'Review input must be inside release.');
 assert.ok(fs.existsSync(path.join(appDirectory, 'CyberLauncher.exe')));
 assert.ok(fs.existsSync(path.join(appDirectory, 'resources', 'app.asar')));
 
-const scratch = fs.mkdtempSync(path.join(tmpdir(), 'cyberlauncher-squirrel-review-'));
-const scratchParent = path.resolve(tmpdir());
+const scratch = fs.realpathSync.native(fs.mkdtempSync(path.join(tmpdir(), 'cyberlauncher-squirrel-review-')));
+const scratchParent = path.resolve(fs.realpathSync.native(tmpdir()));
 assert.equal(path.dirname(scratch), scratchParent);
 const temporary = path.join(scratch, 'temporary');
 fs.mkdirSync(temporary);

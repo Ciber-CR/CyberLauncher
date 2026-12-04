@@ -9,7 +9,8 @@ function extract(options = {}, files) {
   if (options.file || options.input) return tar.extract(options, files);
   const input = new PassThrough();
   // Attaching the reader before accepting writes preserves backpressure.
-  const completion = tar.extract({ ...options, input }, files);
+  // Tar may stop at archive EOF before the HTTP/checksum stream reaches its own EOF.
+  const completion = tar.extract({ ...options, input: input.iterator({ destroyOnReturn: false }) }, files);
   const output = new Writable({
     write(chunk, encoding, callback) { input.write(chunk, encoding, callback); },
     final(callback) {
@@ -23,7 +24,8 @@ function extract(options = {}, files) {
     },
   });
   input.on('error', error => output.destroy(error));
-  completion.catch(error => output.destroy(error));
+  // Drain trailing archive padding so upstream checksums still see the complete download.
+  completion.then(() => input.resume(), error => output.destroy(error));
   return output;
 }
 

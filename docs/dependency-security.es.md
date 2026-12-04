@@ -23,6 +23,11 @@ streams web de tar. Las llamadas con archivos se reenvían; la extracción por s
 antes de anunciar su finalización y propaga errores y cancelación. El análisis de archivos, la seguridad
 de rutas, los filtros y los avisos siguen en tar. Esto evita modificar paquetes instalados u omitir la compilación nativa de Linux.
 
+Al llegar al final del archivo, el adaptador mantiene abierto el iterador de descarga y drena el relleno
+restante. Así, la verificación de checksum de node-gyp recibe la respuesta completa sin abortar una
+descarga válida cuando el parser termina antes. Una regresión reproduce el AbortError original con bytes
+finales demorados; los fallos de origen y los errores de extracción siguen propagándose.
+
 ## Dependencias obsoletas del empaquetado
 
 El mantenimiento de obsolescencia mueve los consumidores ASAR de builder, Universal y Squirrel a

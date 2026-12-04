@@ -23,6 +23,11 @@ web streams. File APIs are forwarded; stream extraction waits for archive comple
 finish and propagates errors and cancellation. Archive parsing, path safety, filters and warnings remain
 in upstream tar. This avoids modifying installed packages or bypassing native compilation on Linux.
 
+At archive EOF, the adapter keeps the download iterator open and drains remaining padding. This lets
+node-gyp's upstream checksum see the complete response instead of aborting a valid download when the
+parser finishes early. A regression reproduces the original AbortError with delayed trailing bytes;
+source failures and extraction errors still propagate.
+
 ## Deprecated packaging dependencies
 
 The deprecation follow-up moves the ASAR consumers in builder, Universal and Squirrel to maintained

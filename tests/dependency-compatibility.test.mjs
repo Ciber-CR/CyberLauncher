@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { Readable } from 'node:stream';
+import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import test from 'node:test';
 
@@ -93,6 +93,36 @@ test('tar stream adapter propagates extraction errors before pipeline completion
   const failure = new Error('fixture extraction failure');
   await assert.rejects(pipeline(tar.create({ cwd: root }, ['fixture.h']),
     tar.extract({ cwd: root, filter() { throw failure; } })), error => error === failure);
+});
+
+test('tar stream adapter drains download padding after archive EOF without aborting its checksum source', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'cyberlauncher-tar-padding-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const sourceDir = path.join(root, 'source');
+  const outputDir = path.join(root, 'output');
+  await mkdir(sourceDir);
+  await mkdir(outputDir);
+  await writeFile(path.join(sourceDir, 'node.h'), 'header fixture');
+  const tar = builderRequire('tar');
+  const file = path.join(root, 'headers.tar');
+  await tar.create({ file, cwd: sourceDir }, ['node.h']);
+  const archive = await readFile(file);
+  const padding = Buffer.alloc(256 * 1024);
+  let checkedBytes = 0;
+  let sourceFinished = false;
+  const source = Readable.from((async function* () {
+    yield archive;
+    await new Promise(resolve => setImmediate(resolve));
+    yield padding;
+    sourceFinished = true;
+  })());
+  const checksum = new Transform({ transform(chunk, encoding, callback) {
+    checkedBytes += chunk.length; callback(null, chunk);
+  } });
+  await pipeline(source, checksum, tar.extract({ cwd: outputDir }));
+  assert.equal(sourceFinished, true);
+  assert.equal(checkedBytes, archive.length + padding.length);
+  assert.equal(await readFile(path.join(outputDir, 'node.h'), 'utf8'), 'header fixture');
 });
 
 test('tar stream adapter cancels extraction when its download source fails', async t => {

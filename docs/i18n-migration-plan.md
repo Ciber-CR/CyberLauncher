@@ -337,7 +337,7 @@ backup fixtures now expect the new languages, and starter setup, native payloads
 updates are exercised across the registry. The localization group has 95 passing tests.
 
 Local lint, the full test suite, localization validation, installer validation, production build and smoke
-passed. The existing installed Store-app activation test remained opt-in and was skipped. Smoke runs 37
+passed. The existing installed Store-app activation test remained opt-in and was skipped. Smoke runs 38
 fast dev-server/workspace/native tests. Production bundling retains the known large-chunk warning.
 
 A local NSIS installer was generated under `release/i18n-stage5/` without publishing or changing the version.
@@ -347,8 +347,8 @@ Portuguese opened a Portuguese welcome page with localized navigation. The wizar
 installation step.
 
 The exact `npm run dev` command then opened the normal profile. The persisted 78 apps, 12 categories,
-custom names, paths and favorite/taskbar references matched the pre-launch projection. This single verified
-instance was left visible with `%APPDATA%/CyberLauncher`. Electron accessibility confirmed normal Spanish
+custom names, paths and favorite/taskbar references matched the pre-launch projection. This verified instance used
+`%APPDATA%/CyberLauncher`. Electron accessibility confirmed normal Spanish
 startup. After dismissing the pin tip, Settings exposed all six language choices. Window capture still
 timed out, and a manual six-language UI switch and full visual layout review are not claimed. Automated
 rendering and state/payload tests cover the six locales.
@@ -356,3 +356,10 @@ rendering and state/payload tests cover the six locales.
 Final review found a cached-caption edge case: monitor labels supplied by Electron retained the previous
 locale while Settings stayed open. Settings now formats monitor captions from their ordinal/primary
 metadata using the current renderer catalog. Native IDs and saved monitor selection are unchanged.
+
+A late local installer regeneration exposed a Vite watcher failure: it tried to watch a locked executable
+under `release/` and terminated the development process with `EBUSY`. Development watching now excludes
+that packaging output. A real headless Vite watcher test verifies that source files remain watched while
+installer files are excluded. The final installer and archived catalogs were successfully regenerated.
+The app ends closed because the two successful review launches (installer preview and development window)
+were already used. A further GUI startup was not attempted; the local command remains `npm run dev`.

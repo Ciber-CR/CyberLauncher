@@ -68,6 +68,8 @@ El menú Inicio nunca se pensó para encontrar cosas: busca en un subconjunto de
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberLauncher no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
 
+> 🌐 La interfaz admite varios idiomas. Consulta [Idiomas y localización](https://github.com/CyberGems/CyberLauncher/wiki/Languages-and-Localization-es) para ver la lista actual y cómo cambiarlos.
+
 ---
 
 ## 🖼️ Capturas

@@ -180,3 +180,17 @@ This plan is not authorization to start implementation. Once Carlos assigns a st
 Catalog and AST measurements above were executed against the initial snapshot. Baseline `npm run lint`, `npm test` and `node scripts/smoke.mjs` completed successfully. The existing opt-in installed Store-app activation test was skipped because no target app was selected; the rest of that test group passed. No checks were disabled or changed.
 
 The smoke result was `SMOKE PASS CyberLauncher (2 paths, 3 keywords)`, followed by the GitHub-star smoke success. These checks establish the starting baseline, not six-language readiness. No application launch, build, installer run or visual verification is claimed by this audit; documentation-only work requires no dev launch.
+
+## Stage 1 implementation record
+
+The shared foundation is implemented in `shared/i18n/languages.json`, `languages.ts`, `catalogs.ts` and `locales/en.json` / `locales/es.json`. `src/locales.ts` re-exports the existing API, with `TranslationKey` derived from English. A direct comparison against the pre-extraction committed module confirmed all 1,992 entries are unchanged.
+
+`languages.ts` provides exact stored-code validation, regional-tag normalization, metadata lookup and saved/system/default resolution. These helpers are available for later stages; existing startup, reset and import handlers have not yet been rewired. The application still ships only English and Spanish, with its existing selection and interpolation behavior.
+
+Run `npm run i18n:check` for registry and catalog validation, key parity, nonempty values, matching placeholders and static source references. The guard scans `src/`, `shared/` and `electron/`, fails on unreadable or empty inputs, and prints the suite failure summary with a nonzero exit on errors. Its initial result is 996 keys per catalog and 762 distinct static keys across 92 source files.
+
+The 30 nonliteral translation calls are reported but not resolved. Inline UI text, generated HTML, remaining bilingual tables and installer-language synchronization remain later-stage work. Unreferenced catalog entries are retained because the static scan cannot establish that they are unused.
+
+`npm run test:i18n` runs 27 tests, including isolated corruption fixtures and CLI exit/summary assertions, and is included in `npm test`. The PR test workflow runs `i18n:check`; the release workflow runs it and `test:i18n` before packaging. Runtime catalog bindings are checked against the registry by the test suite.
+
+Stage 1 verification passed: `npm run i18n:check`, `npm run lint`, `npm test`, `npm run build` and `node scripts/smoke.mjs`. The opt-in installed Store-app activation test remained skipped without a selected target. Production bundling emitted a large-chunk warning but completed successfully. This internal extraction changes no UI behavior; no dev instance or installer was launched.

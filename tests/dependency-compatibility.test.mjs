@@ -26,6 +26,37 @@ test('patched minimatch preserves builder inclusions, exclusions and directory t
   assert.equal(universalRequire('minimatch').minimatch('lib/native.node', '*.node', { matchBase: true }), true);
 });
 
+test('maintained ASAR preserves builder, Universal and Squirrel archive APIs', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'cyberlauncher-asar-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const source = path.join(root, 'source');
+  await mkdir(path.join(source, 'assets'), { recursive: true });
+  await mkdir(path.join(source, 'native'));
+  await writeFile(path.join(source, 'package.json'), JSON.stringify({ name: 'asar-fixture', main: 'main.js' }));
+  await writeFile(path.join(source, 'main.js'), 'module.exports = true;');
+  await writeFile(path.join(source, 'assets', '.hidden.txt'), 'hidden fixture');
+  await writeFile(path.join(source, 'assets', 'café.txt'), 'Unicode fixture');
+  await writeFile(path.join(source, 'native', 'fixture.node'), 'unpacked fixture');
+  const asar = builderRequire('@electron/asar');
+  const archive = path.join(root, 'app.asar');
+  await asar.createPackageWithOptions(source, archive, { dot: true, unpack: '*.node' });
+  assert.equal(asar.extractFile(archive, 'assets/.hidden.txt').toString(), 'hidden fixture');
+  assert.equal(asar.extractFile(archive, 'assets/café.txt').toString(), 'Unicode fixture');
+  assert.equal(asar.statFile(archive, 'native/fixture.node').unpacked, true);
+  assert.equal(await readFile(`${archive}.unpacked/native/fixture.node`, 'utf8'), 'unpacked fixture');
+  const { checkFileInArchive } = builderRequire('./out/asar/asarFileChecker.js');
+  assert.ok((await checkFileInArchive(archive, 'main.js', 'Fixture')).size > 0);
+  await assert.rejects(checkFileInArchive(archive, 'absent.js', 'Fixture'));
+  const universalRequire = createRequire(builderRequire.resolve('@electron/universal/package.json'));
+  const integrity = universalRequire('./dist/cjs/asar-utils.js').generateAsarIntegrity(archive);
+  assert.equal(integrity.algorithm, 'SHA256');
+  assert.match(integrity.hash, /^[a-f0-9]{64}$/);
+  const squirrelRequire = createRequire(builderRequire.resolve('electron-winstaller/package.json'));
+  assert.equal(typeof squirrelRequire('./lib/index.js').createWindowsInstaller, 'function');
+  assert.equal(JSON.parse(squirrelRequire('@electron/asar').extractFile(archive, 'package.json').toString()).name, 'asar-fixture');
+  asar.uncacheAll();
+});
+
 test('patched tar preserves builder and node-gyp extraction with strip and entry filters', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'cyberlauncher-tar-'));
   t.after(() => rm(root, { recursive: true, force: true }));

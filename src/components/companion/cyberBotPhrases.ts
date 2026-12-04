@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, languageInfo, type LanguageCode } from '../../../shared/i18n/languages';
 import type { TranslationKey } from '../../locales';
 import type { CyberBotEmotion } from './companionTypes';
 
@@ -142,10 +143,11 @@ export const cyberBotPhrases = {
 
 export type CyberBotTopic = keyof typeof cyberBotPhrases;
 
-export function cyberBotPhraseKeyForCount(key: CyberBotPhrase['key'], count?: string): CyberBotPhrase['key'] {
+export function cyberBotPhraseKeyForCount(key: CyberBotPhrase['key'], count?: string, language: LanguageCode = DEFAULT_LANGUAGE): CyberBotPhrase['key'] {
   if (key !== 'cyberbot_chat_click_2') return key;
   if (count === '0') return 'cyberbot_chat_click_2_zero';
-  if (count === '1') return 'cyberbot_chat_click_2_one';
+  const numericCount = Number(count);
+  if (Number.isFinite(numericCount) && new Intl.PluralRules(languageInfo(language).intlLocale).select(numericCount) === 'one') return 'cyberbot_chat_click_2_one';
   return key;
 }
 

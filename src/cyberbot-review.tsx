@@ -1,4 +1,4 @@
-import { LANGUAGES, isLanguageCode, type LanguageCode } from '../shared/i18n/languages';
+import { DEFAULT_LANGUAGE, LANGUAGES, isLanguageCode, type LanguageCode } from '../shared/i18n/languages';
 import { translations, type TranslationKey } from './locales';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -34,7 +34,7 @@ const reviewFaceKeys = {
 } satisfies Record<string, TranslationKey>;
 
 function Review() {
-  const [language, setLanguage] = useState<LanguageCode>('es');
+  const [language, setLanguage] = useState<LanguageCode>(DEFAULT_LANGUAGE);
   const [visible, setVisible] = useState(true);
   const [live, setLive] = useState(false);
   const [state, setState] = useState<CyberBotReviewState>({ face: 'launcher', marqueeMode: 'screen', speaking: false, motion: true });

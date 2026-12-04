@@ -242,3 +242,62 @@ Stage 3 verification passed: lint, the full test suite, the production build, lo
 The exact `npm run dev` command reached the normal-profile window with the expected renderer URL and no configuration-load error. Comparing the persisted profile against the pre-launch projection confirmed all 78 apps, 12 categories, favorites and taskbar references were preserved. The development instance was left visible using the normal `%APPDATA%/CyberLauncher` profile.
 
 Import, reset and repeated language-switch preservation were verified with isolated fixtures, not destructive actions on the maintainer's live profile. No new editable field or context-menu implementation was introduced. Native wording and auxiliary-window lifecycle remain stage 4; registering the four additional catalogs remains stage 5.
+
+## Stage 4 implementation record
+
+Native tray menus, suite descriptions, file/folder dialog captions and filters, avatar menus, disk/RAM alerts,
+startup failure text and app-authored IPC errors now use the shared catalogs. The existing missing-target
+result codes remain stable; their structured results also carry message keys and parameters. Raw OS, shell and
+network diagnostics remain raw details.
+
+`shared/i18n/translate.ts` interpolates plain text in one pass. `shared/i18n/native.ts` builds the localized
+tray, pin-tip and toast snapshots. Browser-side tray scripts no longer contain language tables or code
+whitelists. The pin tip acknowledges its localized layout before the native window is revealed; its close
+action receives a localized accessible name.
+
+Renderer catalog updates now refresh open floating CyberBot sessions without recreating their windows, update
+the tray and pin tip, and update the alert language. Resolved transient speech/notice snapshots are retired on
+a locale switch rather than replayed in the previous language. Active scheduled countdowns are republished
+through their existing renderer delivery path with the new catalog. Alert thresholds, cooldowns and scheduled
+actions remain unchanged.
+
+`Intl.PluralRules` selects the count phrase's grammatical singular for the active registry locale. The
+meaningful zero-specific message remains separate. Other counts use the existing plural phrase; the named
+phrase variants remain catalog-backed and enumerated by the guard. Additional grammatical forms must be
+reviewed when stage 5 registers new locales.
+
+The `cyberbot-review` page remains a development-only design surface, absent from the production build inputs.
+Its independent control-language selector uses the registry and English fallback; controls remain in the
+catalogs and within renderer validation. The embedded preview continues to own its application language
+independently.
+
+The guard now scans native UI properties, dialog errors, filter names and DOM text assignments, plus literal
+HTML text and accessible attributes in root/tray HTML and TypeScript/JavaScript-generated markup. It
+recognizes the native translator's key arguments and scans public tray scripts. Code inside script/style
+blocks, raw OS details and arbitrary runtime data flow are not treated as statically proven prose.
+
+Fourteen native tests exercise planned-locale payloads, interpolation, count grammar, disk tiers, sustained
+RAM samples, open-window refresh, browser-side tray/pin-tip updates, finite IPC label coverage and negative
+literal-text fixtures. A CLI integration fixture checks that native references and public/generated HTML
+participate in the same failing audit. Native tests run in both the normal localization group and smoke
+without opening windows or executing scheduled actions.
+
+The app still ships only English and Spanish, with 1,197 keys per catalog. All 1,075 prior entries were
+compared against the preceding commit and retained unchanged. Inputs for the four future locales resolve
+through the existing English fallback; those fixtures do not claim six-language UI coverage.
+
+Stage 4 verification passed: lint, the full test suite, the production build, localization validation and
+smoke. The localization group has 82 passing tests; smoke runs 33 dev-server/workspace/native tests. The
+existing installed Store-app activation check remains opt-in and was skipped. Bundling retains the known
+large-chunk warning.
+
+The exact `npm run dev` command reached the normal-profile window at `http://127.0.0.1:3000/`. Its
+accessibility tree confirmed Spanish UI and native-supplied monitor labels. A before/after comparison of the
+persisted profile confirmed all 78 apps, 12 categories, custom names, paths and favorite/taskbar references
+were preserved. The single development instance was left visible with `%APPDATA%/CyberLauncher`.
+
+Native screenshot capture again failed with `window capture timed out`; indexed clicking failed with
+`coordinate input geometry is unavailable`. The pin-tip accessibility tree was unavailable. Visual popup
+inspection and a manual live locale switch therefore remain unverified; deterministic window/controller and
+browser-script tests cover the locale propagation. No scheduled action, live backup restore or native health
+alert was triggered for QA.

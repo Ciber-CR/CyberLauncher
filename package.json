@@ -40,7 +40,7 @@
     "shots": "node scripts/capture-shots.mjs",
     "demo": "node scripts/record-demo.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
-    "test:i18n": "node --import tsx --test tests/i18n.test.ts tests/workspace-i18n.test.ts",
+    "test:i18n": "node --import tsx --test tests/i18n.test.ts tests/workspace-i18n.test.ts tests/native-i18n.test.ts",
     "test:dev-server": "node --import tsx --test tests/dev-server-url.test.ts"
   },
   "build": {

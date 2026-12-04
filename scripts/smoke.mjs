@@ -205,4 +205,4 @@ console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
 // Settings and renderer copy must remain wired to the shared catalogs.
 execFileSync(process.execPath, ['scripts/check-i18n.mjs'], { stdio: 'inherit' });
-execFileSync(process.execPath, ['--import', 'tsx', '--test', 'tests/dev-server-url.test.ts', 'tests/workspace-i18n.test.ts'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--import', 'tsx', '--test', 'tests/dev-server-url.test.ts', 'tests/workspace-i18n.test.ts', 'tests/native-i18n.test.ts'], { stdio: 'inherit' });

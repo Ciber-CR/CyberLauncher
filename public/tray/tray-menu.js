@@ -38,28 +38,7 @@ const flyoutRecentsEl = document.getElementById('flyoutRecents');
 const flyoutHelpEl = document.getElementById('flyoutHelp');
 const flyoutSuiteEl = document.getElementById('flyoutSuite');
 
-let currentState = {
-  version: '1.15.0',
-  lang: 'es',
-  isVisible: false,
-  shortcut: 'Alt+Shift+L',
-  showTrayRecents: true,
-  showSuiteRecommendations: true,
-  flyoutSide: 'left',
-  verticalAlign: 'bottom',
-  recents: [],
-  suiteApps: [
-    { slug: 'cyberclock', name: 'CyberClock', desc: 'Reloj de escritorio', site: 'https://cybergems.org/apps/cyberclock/' },
-    { slug: 'cyberfeeds', name: 'CyberFeeds', desc: 'Lector RSS', site: 'https://cybergems.org/apps/cyberfeeds/' },
-    { slug: 'cybermanager', name: 'CyberManager', desc: 'Administrador de tareas', site: 'https://cybergems.org/apps/cybermanager/' },
-    { slug: 'cybernotes', name: 'CyberNotes', desc: 'Notas', site: 'https://cybergems.org/apps/cybernotes/' },
-    { slug: 'cyberpaste', name: 'CyberPaste', desc: 'Portapapeles', site: 'https://cybergems.org/apps/cyberpaste/' },
-    { slug: 'cybersnap', name: 'CyberSnap', desc: 'Captura de pantalla', site: 'https://cybergems.org/apps/cybersnap/' },
-    { slug: 'cybertray', name: 'CyberTray', desc: 'Accesos directos', site: 'https://cybergems.org/apps/cybertray/' },
-    { slug: 'cyberviewer', name: 'CyberViewer', desc: 'Visor de imágenes', site: 'https://cybergems.org/apps/cyberviewer/' },
-    { slug: 'cyberwall', name: 'CyberWall', desc: 'Firewall', site: 'https://cybergems.org/apps/cyberwall/' },
-  ],
-};
+let currentState = { recents: [], suiteApps: [], labels: {} };
 let activeFlyout = null;
 let flyoutOpenTimer = null;
 let flyoutCloseTimer = null;
@@ -145,64 +124,10 @@ function closeFlyoutAndReturnFocus() {
   }
 }
 
-const I18N = {
-  es: {
-    back: 'Volver',
-    show: 'Mostrar Launcher',
-    hide: 'Ocultar Launcher',
-    newApp: 'Nuevo acceso...',
-    settings: 'Configuración...',
-    floatingCyberBotOpen: 'Abrir CyberBot flotante',
-    floatingCyberBotHide: 'Ocultar CyberBot flotante',
-    statusVisible: 'En pantalla · Visible',
-    statusHidden: 'En bandeja · Oculto',
-    recentsTitle: 'Accesos Recientes',
-    viewAllRecents: 'Ver todos los recientes ({count})',
-    noRecents: 'Sin accesos recientes',
-    help: 'Ayuda',
-    star: 'Dar una estrella en GitHub',
-    suite: 'Más de CyberGems',
-    quit: 'Salir',
-    pin: 'Fijar icono en la barra...',
-    faq: 'Preguntas frecuentes (FAQ)',
-    changelog: 'Registro de cambios',
-    website: 'Sitio web oficial',
-    donate: 'Donar',
-    about: 'Acerca de CyberLauncher...',
-    updates: 'Buscar actualizaciones...',
-    viewAllSuite: 'Más detalles online...',
-  },
-  en: {
-    back: 'Back',
-    show: 'Show Launcher',
-    hide: 'Hide Launcher',
-    newApp: 'New shortcut...',
-    settings: 'Settings...',
-    floatingCyberBotOpen: 'Open floating CyberBot',
-    floatingCyberBotHide: 'Hide floating CyberBot',
-    statusVisible: 'On screen · Visible',
-    statusHidden: 'In tray · Hidden',
-    recentsTitle: 'Recent Shortcuts',
-    viewAllRecents: 'View all recent ({count})',
-    noRecents: 'No recent shortcuts',
-    help: 'Help',
-    star: 'Star on GitHub',
-    suite: 'More from CyberGems',
-    quit: 'Exit',
-    pin: 'Pin icon to taskbar...',
-    faq: 'Frequently Asked Questions',
-    changelog: 'Changelog',
-    website: 'Official Website',
-    donate: 'Donate',
-    about: 'About CyberLauncher...',
-    updates: 'Check for updates...',
-    viewAllSuite: 'More details online...',
-  },
-};
+
 
 function t(key, vars = {}) {
-  const lang = (currentState && currentState.lang === 'en') ? 'en' : 'es';
-  let text = (I18N[lang] && I18N[lang][key]) || (I18N.es && I18N.es[key]) || key;
+  let text = currentState.labels[key] || '';
   for (const [k, v] of Object.entries(vars)) {
     text = text.replace(`{${k}}`, String(v));
   }
@@ -323,7 +248,7 @@ function makeItem(def) {
 function renderHead() {
   headEl.replaceChildren();
   headDividerEl.style.display = 'block';
-  const version = (currentState && currentState.version) || '1.15.0';
+  const version = currentState.version;
   headEl.className = 'head';
   headEl.setAttribute('role', 'button');
   headEl.setAttribute('tabindex', '0');
@@ -341,7 +266,7 @@ function renderHead() {
 
   headEl.appendChild(logo);
   headEl.appendChild(titleWrap);
-  headEl.dataset.tooltip = t('about');
+  headEl.dataset.tooltip = t('native_menu_about');
   headEl.onmouseenter = () => {
     scheduleFlyoutClose();
   };
@@ -402,7 +327,7 @@ function renderMainView() {
   statusRow.className = 'status-row';
   statusRow.innerHTML = `
     <span class="status-dot ${isVis ? 'active' : 'idle'}" aria-hidden="true"></span>
-    <span class="status-text">${isVis ? t('statusVisible') : t('statusHidden')}</span>
+    <span class="status-text">${isVis ? t('native_menu_statusVisible') : t('native_menu_statusHidden')}</span>
   `;
   statusRow.addEventListener('mouseenter', () => scheduleFlyoutClose());
   items.push(statusRow);
@@ -412,7 +337,7 @@ function renderMainView() {
     makeItem({
       action: isVis ? 'hide' : 'show',
       icon: 'window',
-      label: isVis ? t('hide') : t('show'),
+      label: isVis ? t('native_menu_hide') : t('native_menu_show'),
       shortcut: shortcut || undefined,
       inMainCard: true,
     })
@@ -423,7 +348,7 @@ function renderMainView() {
     makeItem({
       action: 'new-app',
       icon: 'plus',
-      label: t('newApp'),
+      label: t('native_menu_newApp'),
       inMainCard: true,
     })
   );
@@ -433,7 +358,7 @@ function renderMainView() {
     makeItem({
       action: 'settings',
       icon: 'settings',
-      label: t('settings'),
+      label: t('native_menu_settings'),
       inMainCard: true,
     })
   );
@@ -442,7 +367,7 @@ function renderMainView() {
     items.push(makeItem({
       action: 'toggle-floating-cyberbot',
       icon: 'bot',
-      label: t(currentState.floatingCyberBotOpen ? 'floatingCyberBotHide' : 'floatingCyberBotOpen'),
+      label: t(currentState.floatingCyberBotOpen ? 'native_menu_floatingCyberBotHide' : 'native_menu_floatingCyberBotOpen'),
       shortcut: currentState.floatingCyberBotShortcut,
       inMainCard: true,
     }));
@@ -454,7 +379,7 @@ function renderMainView() {
 
     const labelRow = document.createElement('div');
     labelRow.className = 'section-label';
-    labelRow.textContent = t('recentsTitle');
+    labelRow.textContent = t('native_menu_recentsTitle');
     items.push(labelRow);
 
     if (recents.length > 0) {
@@ -482,7 +407,7 @@ function renderMainView() {
           makeItem({
             localAction: 'recents',
             icon: 'recent',
-            label: t('viewAllRecents', { count: Math.min(recents.length, 10) }),
+            label: t('native_menu_viewAllRecents', { count: Math.min(recents.length, 10) }),
             trailingIcon: 'chevron',
           })
         );
@@ -490,7 +415,7 @@ function renderMainView() {
     } else {
       const emptyRow = document.createElement('div');
       emptyRow.className = 'item item-empty';
-      emptyRow.innerHTML = `<span class="item-ico">${ICONS.clock}</span><span class="item-label item-empty-label">${t('noRecents')}</span>`;
+      emptyRow.innerHTML = `<span class="item-ico">${ICONS.clock}</span><span class="item-label item-empty-label">${t('native_menu_noRecents')}</span>`;
       items.push(emptyRow);
     }
   }
@@ -501,7 +426,7 @@ function renderMainView() {
     makeItem({
       localAction: 'help',
       icon: 'help',
-      label: t('help'),
+      label: t('native_menu_help'),
       trailingIcon: 'chevron',
     })
   );
@@ -511,7 +436,7 @@ function renderMainView() {
       makeItem({
         localAction: 'suite',
         icon: 'diamond',
-        label: t('suite'),
+        label: t('native_menu_suite'),
         trailingIcon: 'chevron',
       })
     );
@@ -526,7 +451,7 @@ function renderMainView() {
     makeItem({
       action: 'quit',
       icon: 'quit',
-      label: t('quit'),
+      label: t('native_menu_quit'),
       danger: true,
       inMainCard: true,
     })
@@ -538,20 +463,20 @@ function renderHelpFlyout() {
   const group = document.createElement('div');
   group.className = 'group group-bottom';
   group.replaceChildren(
-    makeItem({ action: 'help-star', icon: 'star', label: t('star') }),
+    makeItem({ action: 'help-star', icon: 'star', label: t('native_menu_star') }),
     makeSeparator(),
-    makeItem({ action: 'help-pin', icon: 'pin', label: t('pin') }),
+    makeItem({ action: 'help-pin', icon: 'pin', label: t('native_menu_pin') }),
     makeSeparator(),
-    makeItem({ action: 'help-faq', icon: 'faq', label: t('faq') }),
-    makeItem({ action: 'help-changelog', icon: 'tag', label: t('changelog') }),
-    makeItem({ action: 'help-website', icon: 'diamond', label: t('website') }),
-    makeItem({ action: 'help-donate', icon: 'heart', label: t('donate'), donate: true }),
+    makeItem({ action: 'help-faq', icon: 'faq', label: t('native_menu_faq') }),
+    makeItem({ action: 'help-changelog', icon: 'tag', label: t('native_menu_changelog') }),
+    makeItem({ action: 'help-website', icon: 'diamond', label: t('native_menu_website') }),
+    makeItem({ action: 'help-donate', icon: 'heart', label: t('native_menu_donate'), donate: true }),
     makeSeparator(),
-    makeItem({ action: 'about-modal', icon: 'about', label: t('about') }),
-    makeItem({ action: 'check-updates', icon: 'update', label: t('updates') })
+    makeItem({ action: 'about-modal', icon: 'about', label: t('native_menu_about') }),
+    makeItem({ action: 'check-updates', icon: 'update', label: t('native_menu_updates') })
   );
   flyoutHelpEl.replaceChildren(
-    makeFlyoutHead('help', t('help')),
+    makeFlyoutHead('help', t('native_menu_help')),
     makeFlyoutDivider(),
     group
   );
@@ -590,7 +515,7 @@ function renderSuiteFlyout() {
     makeItem({
       action: 'suite-view-all',
       icon: 'arrowRight',
-      label: t('viewAllSuite'),
+      label: t('native_menu_viewAllSuite'),
     })
   );
 
@@ -599,7 +524,7 @@ function renderSuiteFlyout() {
   group.replaceChildren(...items);
 
   flyoutSuiteEl.replaceChildren(
-    makeFlyoutHead('diamond', t('suite'), brandBtn),
+    makeFlyoutHead('diamond', t('native_menu_suite'), brandBtn),
     makeFlyoutDivider(),
     group
   );
@@ -614,7 +539,7 @@ function renderRecentsFlyout() {
   if (recents.length === 0) {
     const emptyRow = document.createElement('div');
     emptyRow.className = 'item item-empty';
-    emptyRow.innerHTML = `<span class="item-ico">${ICONS.clock}</span><span class="item-label item-empty-label">${t('noRecents')}</span>`;
+    emptyRow.innerHTML = `<span class="item-ico">${ICONS.clock}</span><span class="item-label item-empty-label">${t('native_menu_noRecents')}</span>`;
     group.replaceChildren(emptyRow);
   } else {
     const items = recents.map((r, i) => {
@@ -638,7 +563,7 @@ function renderRecentsFlyout() {
   }
 
   flyoutRecentsEl.replaceChildren(
-    makeFlyoutHead('recent', t('recentsTitle')),
+    makeFlyoutHead('recent', t('native_menu_recentsTitle')),
     makeFlyoutDivider(),
     group
   );
@@ -840,6 +765,8 @@ function initIpc() {
     api.onState((state) => {
       console.log('[TRAY-ON-STATE] received state. recents:', state?.recents?.length);
       if (state) {
+        document.documentElement.lang = state.htmlLang;
+        document.title = state.windowTitle;
         currentState = { ...currentState, ...state };
         if (state.resetView) {
           cancelFlyoutTimers();

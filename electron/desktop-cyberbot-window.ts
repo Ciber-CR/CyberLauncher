@@ -1,3 +1,4 @@
+import { translate } from '../shared/i18n/translate';
 import { app, BrowserWindow, ipcMain, Menu, screen } from 'electron';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -260,7 +261,7 @@ export function createDesktopCyberBotWindow(options: DesktopCyberBotOptions) {
     const session = getSession(event, 'avatar');
     if (!session?.requested || !session.avatarWindow.isVisible()) return;
     Menu.buildFromTemplate([{
-      label: session.catalog.language === 'es' ? 'Ocultar CyberBot flotante' : 'Hide floating CyberBot',
+      label: translate(session.catalog.language, 'native_hide_floating_cyberbot'),
       click: () => { if (active === session) hide(); },
     }]).popup({ window: session.avatarWindow });
   });
@@ -471,6 +472,13 @@ export function createDesktopCyberBotWindow(options: DesktopCyberBotOptions) {
     showWhenReady(session);
   };
 
+  const refreshCatalog = () => {
+    if (!active) return;
+    active.catalog = options.getCatalog();
+    active.avatarWindow.webContents.send('desktop-cyberbot:language', active.catalog.language);
+    active.bubbleWindow.webContents.send('desktop-cyberbot:catalog', active.catalog);
+  };
+
   const isRequested = () => openSearchWhenHidden || active?.requested === true;
   const toggle = () => {
     if (isRequested()) hide();
@@ -488,5 +496,5 @@ export function createDesktopCyberBotWindow(options: DesktopCyberBotOptions) {
     if (active.bubbleVisible) bounds.push(active.bubbleWindow.getBounds());
     return bounds;
   };
-  return { toggle, openSearch, isRequested, setPreloadEnabled, destroy, getVisibleBounds, setLauncherVisible };
+  return { refreshCatalog, toggle, openSearch, isRequested, setPreloadEnabled, destroy, getVisibleBounds, setLauncherVisible };
 }

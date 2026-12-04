@@ -1,5 +1,7 @@
+import { translate } from '../shared/i18n/translate';
+import { nativeTrayLabels, trayMenuLabels, trayPinLabels, suiteDescriptions, desktopToastLocale } from '../shared/i18n/native';
 import { normalizeWorkspaceConfig, resolveWorkspaceLanguage, workspaceSettings } from '../shared/i18n/workspace';
-import type { LanguageCode } from '../shared/i18n/languages';
+import { resolveLanguage, languageInfo, type LanguageCode } from '../shared/i18n/languages';
 import { createGitHubStarAction } from './github-star';
 import { app, BrowserWindow, ipcMain, shell, Tray, Menu, globalShortcut, screen, nativeImage, dialog, protocol, net, powerMonitor, Notification } from 'electron';
 
@@ -439,14 +441,14 @@ function getAutoBackupConfig(): { enabled: boolean; hours: number; keep: number;
 }
 
 async function runAutoBackup(reason: 'schedule' | 'startup' | 'manual'): Promise<{ ok: boolean; file?: string; error?: string }> {
-  if (autoBackupRunning) return { ok: false, error: 'Backup already in progress' };
+  if (autoBackupRunning) return { ok: false, error: nativeText('native_error_backup_busy') };
   autoBackupRunning = true;
   try {
-    if (!fs.existsSync(CONFIG_FILE)) return { ok: false, error: 'Config file does not exist' };
+    if (!fs.existsSync(CONFIG_FILE)) return { ok: false, error: nativeText('native_error_config_missing') };
     const rawConfig = await fs.promises.readFile(CONFIG_FILE, 'utf-8');
     const parsedConfig = parseValidBackupJson(rawConfig);
     if (!parsedConfig) {
-      return { ok: false, error: 'Config file is empty or invalid JSON' };
+      return { ok: false, error: nativeText('native_error_config_invalid') };
     }
 
     const targetDir = getActiveBackupsDir();
@@ -1094,44 +1096,32 @@ function createWindow() {
 // =====================================
 // SYSTEM TRAY (Bandeja del sistema)
 // =====================================
-// MENU CONTEXTUAL DEL TRAY (BILINGÜE)
+// CATALOG-BACKED NATIVE TRAY MENU
 // =====================================
-const TRAY_I18N = {
-  es: {
-    showHide: 'Mostrar / Ocultar',
-    newApp: 'Nuevo acceso...',
-    settings: 'Configuración...',
-    pinTrayIcon: 'Fijar icono en la barra...',
-    help: 'Ayuda',
-    faq: 'Preguntas frecuentes',
-    changelog: 'Changelog',
-    homepage: 'Sitio web',
-    donate: 'Donar',
-    about: 'Acerca de...',
-    checkUpdates: 'Buscar actualizaciones...',
-    mostRecent: 'Más recientes',
-    noRecents: 'Ningún acceso reciente',
-    quit: 'Salir',
-  },
-  en: {
-    showHide: 'Show / Hide',
-    newApp: 'New shortcut...',
-    settings: 'Settings...',
-    pinTrayIcon: 'Pin icon to taskbar...',
-    help: 'Help',
-    faq: 'Frequently Asked Questions',
-    changelog: 'Changelog',
-    homepage: 'Website',
-    donate: 'Donate',
-    about: 'About...',
-    checkUpdates: 'Check for Update...',
-    mostRecent: 'Most recent',
-    noRecents: 'No recent shortcuts',
-    quit: 'Exit',
-  },
-} as const;
+
+function nativeText(key: Parameters<typeof translate>[1], params?: Record<string, string | number>) {
+  return translate(getTrayLanguage(), key, params);
+}
+
+let runtimeLanguage: LanguageCode | undefined;
+function refreshNativeLanguage(language: LanguageCode) {
+  const changed = runtimeLanguage !== language;
+  runtimeLanguage = language;
+  updateSystemAlertsConfig({ language });
+  updateCustomTrayMenuState();
+  if (trayPinTipWin && !trayPinTipWin.isDestroyed()) {
+    trayPinTipWin.webContents.send('tray-pin-tip-data', {
+      refresh: true, lang: language, htmlLang: languageInfo(language).htmlLang,
+      windowTitle: 'CyberLauncher', labels: trayPinLabels(language),
+    });
+  }
+  // A resolved speech snapshot cannot be translated safely without its original key.
+  // Retire it; countdowns are republished by the renderer in the new language.
+  if (changed && latestToastPayload) hideDesktopToastInternal();
+}
 
 function getTrayLanguage(): LanguageCode {
+  if (runtimeLanguage) return runtimeLanguage;
   try {
     if (fs.existsSync(CONFIG_FILE)) {
       const config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
@@ -1362,11 +1352,10 @@ function openTaskbarIconSettings() {
 
 function getTrayMenuTemplate(): Electron.MenuItemConstructorOptions[] {
   const lang = getTrayLanguage();
-  const t = TRAY_I18N[lang];
+  const t = nativeTrayLabels(lang);
   const version = app.getVersion();
   const isVisible = !!(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
-  const parts = t.showHide.split(' / ');
-  const dynamicLabel = isVisible ? (parts[1] || 'Hide') : (parts[0] || 'Show');
+  const dynamicLabel = nativeText(isVisible ? 'native_hide' : 'native_show');
   const iconBrand = loadMenuIcon('brand.png');
   const iconShow = loadMenuIcon('show-hide.png');
   const iconAdd = loadMenuIcon('add.png');
@@ -1428,7 +1417,7 @@ function getTrayMenuTemplate(): Electron.MenuItemConstructorOptions[] {
       label: t.help,
       ...(iconHelp ? { icon: iconHelp } : {}),
       submenu: [
-        { label: lang === 'es' ? 'Dar una estrella en GitHub' : 'Star on GitHub', click: () => { void starRepository().catch(console.error); } },
+        { label: nativeText('native_star_on_github'), click: () => { void starRepository().catch(console.error); } },
         { type: 'separator' },
         {
           label: t.pinTrayIcon,
@@ -1492,20 +1481,9 @@ function getTrayMenuTemplate(): Electron.MenuItemConstructorOptions[] {
 // =====================================
 // CUSTOM TRAY MENU WINDOW (SUITE STANDARD)
 // =====================================
-const SUITE_SHORT_DESCS: Record<string, { es: string; en: string }> = {
-  cyberclock: { es: 'Reloj de escritorio', en: 'Desktop Clock' },
-  cyberfeeds: { es: 'Lector RSS', en: 'RSS Reader' },
-  cyberlauncher: { es: 'Lanzador de apps', en: 'App Launcher' },
-  cybermanager: { es: 'Administrador de tareas', en: 'Task Manager' },
-  cybernotes: { es: 'Notas', en: 'Note Taking' },
-  cyberpaste: { es: 'Portapapeles', en: 'Clipboard Manager' },
-  cybersnap: { es: 'Captura de pantalla', en: 'Screen Capture' },
-  cybertray: { es: 'Accesos directos', en: 'Shortcut Manager' },
-  cyberviewer: { es: 'Visor de imágenes', en: 'Image Viewer' },
-  cyberwall: { es: 'Firewall', en: 'Firewall' },
-};
 
-function getSuiteAppsList(lang: 'es' | 'en') {
+function getSuiteAppsList(lang: LanguageCode) {
+  const descriptions = suiteDescriptions(lang);
   try {
     const candidates = [
       path.join(__dirname, '../public/assets/suite/suite.json'),
@@ -1519,17 +1497,17 @@ function getSuiteAppsList(lang: 'es' | 'en') {
         return data.apps.map((a: any) => ({
           slug: a.slug,
           name: a.name,
-          desc: (SUITE_SHORT_DESCS[a.slug] && SUITE_SHORT_DESCS[a.slug][lang]) || (a.tagline && a.tagline[lang]) || a.name,
+          desc: descriptions[a.slug] || a.name,
           site: a.site || `https://cybergems.org/apps/${a.slug}/`,
         }));
       }
     }
   } catch { /* fallback */ }
 
-  return Object.entries(SUITE_SHORT_DESCS).map(([slug, descObj]) => ({
+  return Object.entries(descriptions).map(([slug, desc]) => ({
     slug,
     name: slug.charAt(0).toUpperCase() + slug.slice(1),
-    desc: descObj[lang] || descObj.en,
+    desc,
     site: `https://cybergems.org/apps/${slug}/`,
   }));
 }
@@ -1588,6 +1566,9 @@ function buildTrayMenuState(resetView = false) {
   return {
     version: app.getVersion(),
     lang,
+    htmlLang: languageInfo(lang).htmlLang,
+    windowTitle: 'CyberLauncher',
+    labels: trayMenuLabels(lang),
     isVisible,
     shortcut: currentShortcut,
     floatingCyberBotEnabled,
@@ -2134,14 +2115,15 @@ function showTrayPinTip(customAnchor?: any) {
   const geo = trayPinTipGeometry(anchor);
 
   w.setBounds({ x: geo.x, y: geo.y, width: geo.width, height: geo.height });
-  if (!w.isVisible()) w.show();
-  w.focus();
-
-  const lang = getTrayLanguage();
+  // Reveal only after the renderer acknowledges its localized layout.
   const sendData = () => {
+    const lang = getTrayLanguage();
     if (w && !w.isDestroyed()) {
       w.webContents.send('tray-pin-tip-data', {
         lang,
+        htmlLang: languageInfo(lang).htmlLang,
+        windowTitle: 'CyberLauncher',
+        labels: trayPinLabels(lang),
         edge: geo.edge,
         tailOffset: geo.tailOffset,
       });
@@ -2272,6 +2254,7 @@ function ensureDesktopToastWin(): BrowserWindow {
 }
 
 function showDesktopToastInternal(payload: any) {
+  payload = { ...payload, ...desktopToastLocale(getTrayLanguage()) };
   const launcherVisible = isLauncherWindowVisible();
   if (payload.action === 'open-update' && (
     launcherVisible || latestToastPayload?.type === 'imminent' || latestToastPayload?.source === 'system-alert'
@@ -2631,7 +2614,8 @@ ipcMain.handle('tray:update-settings', (_event, settings) => {
 });
 
 ipcMain.on('tray-pin-tip-ready', (_event, size) => {
-  if (trayPinTipWin && !trayPinTipWin.isDestroyed() && size && size.height) {
+  if (trayPinTipWin && !trayPinTipWin.isDestroyed() && _event.sender === trayPinTipWin.webContents && size && size.height) {
+    if (!trayPinTipWin.isVisible()) { trayPinTipWin.show(); trayPinTipWin.focus(); }
     const cur = trayPinTipWin.getBounds();
     const h = Math.min(Math.max(size.height, 180), 440);
     const w = Math.min(Math.max(size.width, 340), 450);
@@ -3821,7 +3805,7 @@ function finishSuccessfulLaunch(keepWindowOpen?: boolean): LaunchResult {
 }
 
 async function launchAppInternal(appPath: string, isAdmin?: boolean, keepWindowOpen?: boolean): Promise<LaunchResult> {
-  if (!appPath) return { success: false, error: 'No path provided', code: 'not-found' };
+  if (!appPath) return { success: false, error: nativeText('native_error_path_missing'), messageKey: 'native_error_path_missing', code: 'not-found' };
 
   try {
     const trimmedPath = normalizeAppTarget(appPath);
@@ -3834,9 +3818,9 @@ async function launchAppInternal(appPath: string, isAdmin?: boolean, keepWindowO
 
     const isUwp = trimmedPath.includes('!') && trimmedPath.includes('_');
     if (isUwp) {
-      const helperPath = resolveStoreAppLauncher(app.isPackaged, process.resourcesPath, app.getAppPath(), __dirname);
+      const helperPath = resolveStoreAppLauncher(app.isPackaged, process.resourcesPath, app.getAppPath(), __dirname, getTrayLanguage());
       try {
-        const processId = await activateStoreApp(trimmedPath, helperPath);
+        const processId = await activateStoreApp(trimmedPath, helperPath, getTrayLanguage());
         console.log(`[LAUNCH] Microsoft Store app activated: ${trimmedPath} (PID ${processId})`);
         return finishSuccessfulLaunch(keepWindowOpen);
       } catch (uwpErr: any) {
@@ -3851,7 +3835,7 @@ async function launchAppInternal(appPath: string, isAdmin?: boolean, keepWindowO
 
     const targetPath = resolveAppFileTarget(trimmedPath);
     if (!targetPath) {
-      return { success: false, error: `Ruta no encontrada: ${trimmedPath}`, code: 'not-found' };
+      return { success: false, error: nativeText('native_error_path_not_found', { path: trimmedPath }), messageKey: 'native_error_path_not_found', messageParams: { path: trimmedPath }, code: 'not-found' };
     }
 
     // A .lnk can exist while its destination has been moved or removed.
@@ -3867,7 +3851,7 @@ async function launchAppInternal(appPath: string, isAdmin?: boolean, keepWindowO
           ? path.normalize(shortcutTarget)
           : path.resolve(shortcut.cwd || path.dirname(targetPath), shortcutTarget);
         if (!fs.existsSync(resolvedShortcutTarget)) {
-          return { success: false, error: `Ruta no encontrada: ${resolvedShortcutTarget}`, code: 'not-found' };
+          return { success: false, error: nativeText('native_error_path_not_found', { path: resolvedShortcutTarget }), messageKey: 'native_error_path_not_found', messageParams: { path: resolvedShortcutTarget }, code: 'not-found' };
         }
       }
     }
@@ -3913,7 +3897,7 @@ async function launchAppInternal(appPath: string, isAdmin?: boolean, keepWindowO
     }
     return finishSuccessfulLaunch(keepWindowOpen);
   } catch (err: any) {
-    return { success: false, error: err.message || 'Error desconocido al lanzar la aplicación', code: 'launch-failed' };
+    return { success: false, error: err.message || nativeText('native_error_launch_unknown'), code: 'launch-failed' };
   }
 }
 
@@ -3923,13 +3907,17 @@ function setupIpcHandlers() {
     if (!window || window.isDestroyed() || !window.isVisible() || event.sender !== window.webContents) return false;
     return new Promise<boolean>(resolve => {
       Menu.buildFromTemplate([{
-        label: getTrayLanguage() === 'es' ? 'Ocultar CyberBot' : 'Hide CyberBot',
+        label: nativeText('native_hide_cyberbot'),
         click: () => resolve(true),
       }]).popup({ window, callback: () => resolve(false) });
     });
   });
   ipcMain.on('desktop-cyberbot:set-catalog', (event, catalog: DesktopCyberBotCatalog) => {
-    if (event.sender === mainWindow?.webContents) desktopCyberBotCatalog = catalog;
+    if (event.sender !== mainWindow?.webContents || !catalog || !Array.isArray(catalog.apps)) return;
+      const language = resolveLanguage(catalog.language);
+      desktopCyberBotCatalog = { ...catalog, language };
+      refreshNativeLanguage(language);
+      desktopCyberBot?.refreshCatalog();
   });
   ipcMain.on('desktop-cyberbot:set-preload', (event, enabled: boolean) => {
     if (event.sender !== mainWindow?.webContents || typeof enabled !== 'boolean') return;
@@ -4000,10 +3988,10 @@ function setupIpcHandlers() {
   ipcMain.handle('select-indexer-folder', async () => {
     if (!mainWindow) return null;
     isDialogOpen = true;
-    const isEn = getTrayLanguage() === 'en';
+
     const result = await dialog.showOpenDialog(mainWindow, {
       properties: ['openDirectory'],
-      title: isEn ? 'Select folder to index' : 'Seleccionar carpeta para indexar'
+      title: nativeText('native_select_folder_to_index')
     });
     isDialogOpen = false;
     showMainWindow();
@@ -4209,12 +4197,12 @@ function setupIpcHandlers() {
   ipcMain.handle('select-file', async (_event, options?: { filters?: Electron.FileFilter[] }) => {
     if (!mainWindow) return null;
     isDialogOpen = true;
-    const isEn = getTrayLanguage() === 'en';
+
     const result = await dialog.showOpenDialog(mainWindow, {
       properties: ['openFile'],
       filters: options?.filters || [
-        { name: isEn ? 'All Files' : 'Todos los archivos', extensions: ['*'] },
-        { name: isEn ? 'Executables' : 'Ejecutables', extensions: ['exe', 'lnk', 'bat', 'cmd', 'ps1'] },
+        { name: nativeText('native_all_files'), extensions: ['*'] },
+        { name: nativeText('native_executables'), extensions: ['exe', 'lnk', 'bat', 'cmd', 'ps1'] },
       ],
     });
     isDialogOpen = false;
@@ -4231,10 +4219,10 @@ function setupIpcHandlers() {
   ipcMain.handle('select-folder', async () => {
     if (!mainWindow) return null;
     isDialogOpen = true;
-    const isEn = getTrayLanguage() === 'en';
+
     const result = await dialog.showOpenDialog(mainWindow, {
       properties: ['openDirectory'],
-      title: isEn ? 'Select Folder' : 'Seleccionar carpeta',
+      title: nativeText('native_select_folder'),
     });
     isDialogOpen = false;
     showMainWindow();
@@ -4249,7 +4237,7 @@ function setupIpcHandlers() {
   ipcMain.handle('locate-app-path', async (_event, previousPath?: string) => {
     if (!mainWindow) return null;
     isDialogOpen = true;
-    const isEn = getTrayLanguage() === 'en';
+
     try {
       const previousDirectory = previousPath ? path.dirname(previousPath) : '';
       // Windows no permite combinar selección de archivos y carpetas en un mismo
@@ -4257,10 +4245,10 @@ function setupIpcHandlers() {
       const isFileTarget = !!previousPath && path.extname(previousPath) !== '';
       const result = await dialog.showOpenDialog(mainWindow, {
         properties: isFileTarget ? ['openFile'] : ['openDirectory'],
-        title: isEn ? 'Find the app or shortcut in its new location' : 'Busca el acceso en su nueva ubicación',
+        title: nativeText('native_find_the_app_or_shortcut_in_its_new_location'),
         ...(previousDirectory && fs.existsSync(previousDirectory) ? { defaultPath: previousDirectory } : {}),
         filters: [
-          { name: isEn ? 'All files' : 'Todos los archivos', extensions: ['*'] },
+          { name: nativeText('native_all_files_variant'), extensions: ['*'] },
         ],
       });
       if (result.canceled || result.filePaths.length === 0) return null;
@@ -4275,11 +4263,11 @@ function setupIpcHandlers() {
   ipcMain.handle('select-image', async () => {
     if (!mainWindow) return null;
     isDialogOpen = true;
-    const isEn = getTrayLanguage() === 'en';
+
     const result = await dialog.showOpenDialog(mainWindow, {
       properties: ['openFile'],
       filters: [
-        { name: isEn ? 'Images' : 'Imágenes', extensions: ['jpg', 'png', 'gif', 'webp', 'ico'] },
+        { name: nativeText('native_images'), extensions: ['jpg', 'png', 'gif', 'webp', 'ico'] },
       ],
     });
     isDialogOpen = false;
@@ -4517,7 +4505,7 @@ ConvertTo-Json -InputObject \$uwpApps
 
           try {
             const apps = JSON.parse(stdout.trim());
-            if (!Array.isArray(apps)) throw new Error('Expected a list of installed apps.');
+            if (!Array.isArray(apps)) throw new Error(nativeText('native_error_apps_invalid'));
             resolve(apps);
           } catch (e) {
             reject(e);
@@ -4553,7 +4541,7 @@ ConvertTo-Json -InputObject \$uwpApps
     const primary = screen.getPrimaryDisplay();
     return displays.map((d, index) => ({
       id: d.id.toString(),
-      label: d.id === primary.id ? `${index + 1} (Primario)` : `Monitor ${index + 1}`,
+      label: nativeText(d.id === primary.id ? 'native_monitor_primary' : 'native_monitor', { number: index + 1 }),
       isPrimary: d.id === primary.id,
       bounds: d.workArea,
       size: d.workAreaSize,
@@ -4736,7 +4724,7 @@ foreach ($f in $wanted) {
       console.error('Error en get-system-info:', e);
       return {
         memory: { total: 16, used: 8, percent: 50 },
-        cpu: { model: 'Error', cores: 0 },
+        cpu: { model: nativeText('native_hardware_unavailable'), cores: 0 },
         uptime: 0
       };
     }
@@ -4791,13 +4779,13 @@ foreach ($f in $wanted) {
   // --- Refresco individual de icono ---
   ipcMain.handle('refresh-app-icon', async (_event, appPath: string) => {
     try {
-      if (!appPath) return { success: false, error: 'Path is required' };
+      if (!appPath) return { success: false, error: nativeText('native_error_path_missing') };
       const { resolvedPath, shortcutIcon, uwpAumid } = resolvePathAndTarget(appPath);
       const { iconPath } = await extractAndCacheIcon(resolvedPath, true, shortcutIcon, uwpAumid);
       if (iconPath) {
         return { success: true, iconPath, resolvedPath: uwpAumid || resolvedPath };
       }
-      return { success: false, error: 'Could not extract icon' };
+      return { success: false, error: nativeText('native_error_icon_failed') };
     } catch (e: any) {
       console.error('[ICON] Error refreshing app icon:', e);
       return { success: false, error: e?.message || String(e) };
@@ -5022,12 +5010,12 @@ foreach ($f in $wanted) {
   ipcMain.handle('backup:selectFolder', async () => {
     if (!mainWindow) return null;
     isDialogOpen = true;
-    const isEn = getTrayLanguage() === 'en';
+
     try {
       const active = getActiveBackupsDir();
       const result = await dialog.showOpenDialog(mainWindow, {
         properties: ['openDirectory', 'createDirectory'],
-        title: isEn ? 'Select Backups Folder' : 'Seleccionar carpeta de respaldos',
+        title: nativeText('native_select_backups_folder'),
         defaultPath: fs.existsSync(active) ? active : undefined,
       });
       if (result.canceled || result.filePaths.length === 0) return null;
@@ -5045,12 +5033,12 @@ foreach ($f in $wanted) {
       const safeFile = path.basename(fileName);
       const backupPath = path.join(targetDir, safeFile);
       if (!fs.existsSync(backupPath) || !isBackupFile(safeFile)) {
-        return { success: false, error: 'Backup file not found' };
+        return { success: false, error: nativeText('native_error_backup_missing') };
       }
       const rawContent = await fs.promises.readFile(backupPath, 'utf-8');
       const restoredJson = await restoreBackupPayload(rawContent);
       if (!restoredJson) {
-        return { success: false, error: 'Backup file is empty or corrupted' };
+        return { success: false, error: nativeText('native_error_backup_invalid') };
       }
       await writeFileAtomic(CONFIG_FILE, restoredJson);
       const parsedRestored = parseValidBackupJson(restoredJson);
@@ -5080,7 +5068,7 @@ foreach ($f in $wanted) {
         await fs.promises.unlink(backupPath);
         return { success: true };
       }
-      return { success: false, error: 'Backup file not found' };
+      return { success: false, error: nativeText('native_error_backup_missing') };
     } catch (err: any) {
       return { success: false, error: err?.message || String(err) };
     }
@@ -5139,7 +5127,7 @@ foreach ($f in $wanted) {
         exec(`shutdown /s ${flag} /t 0`.trim());
         return { success: true };
       }
-      return { success: false, error: 'Unknown power action' };
+      return { success: false, error: nativeText('native_error_power_invalid') };
     } catch (err: any) {
       console.error('[POWER] Error executing power action:', err);
       return { success: false, error: err?.message || String(err) };
@@ -5149,15 +5137,15 @@ foreach ($f in $wanted) {
   // --- Menú contextual nativo de edición de texto ---
   ipcMain.handle('show-text-context-menu', (_event, { x, y }: { x: number, y: number }) => {
     const webContents = _event.sender;
-    const isEn = getTrayLanguage() === 'en';
+
     const contextMenu = Menu.buildFromTemplate([
-      { label: isEn ? 'Cut' : 'Cortar', accelerator: 'CmdOrCtrl+X', click: () => webContents.cut() },
-      { label: isEn ? 'Copy' : 'Copiar', accelerator: 'CmdOrCtrl+C', click: () => webContents.copy() },
-      { label: isEn ? 'Paste' : 'Pegar', accelerator: 'CmdOrCtrl+V', click: () => webContents.paste() },
+      { label: nativeText('native_cut'), accelerator: 'CmdOrCtrl+X', click: () => webContents.cut() },
+      { label: nativeText('native_copy'), accelerator: 'CmdOrCtrl+C', click: () => webContents.copy() },
+      { label: nativeText('native_paste'), accelerator: 'CmdOrCtrl+V', click: () => webContents.paste() },
       { type: 'separator' },
-      { label: isEn ? 'Delete' : 'Eliminar', click: () => webContents.delete() },
+      { label: nativeText('native_delete'), click: () => webContents.delete() },
       { type: 'separator' },
-      { label: isEn ? 'Select All' : 'Seleccionar todo', accelerator: 'CmdOrCtrl+A', click: () => webContents.selectAll() },
+      { label: nativeText('native_select_all'), accelerator: 'CmdOrCtrl+A', click: () => webContents.selectAll() },
     ]);
     contextMenu.popup({ x, y });
   });
@@ -5255,10 +5243,10 @@ foreach ($f in $wanted) {
   });
 
   ipcMain.handle('terminal-start', (event, options: { id?: string; shell?: string; cwd?: string; cols?: number; rows?: number }) => {
-    if (!terminalSender(event)) return { success: false, error: 'Invalid terminal window' };
+    if (!terminalSender(event)) return { success: false, error: nativeText('native_error_terminal_window') };
     if (!options || typeof options.id !== 'string' || !/^[\w-]{1,80}$/.test(options.id) ||
         (options.shell !== 'powershell' && options.shell !== 'cmd')) {
-      return { success: false, error: 'Invalid terminal options' };
+      return { success: false, error: nativeText('native_error_terminal_options') };
     }
     const isDirectory = (candidate: unknown): candidate is string => {
       if (typeof candidate !== 'string') return false;
@@ -5339,7 +5327,7 @@ foreach ($f in $wanted) {
         consoleCwd = driveRoot;
         return { handled: true, success: true, newCwd: consoleCwd, output: `${consoleCwd}\n` };
       } else {
-        return { handled: true, success: false, error: `Unidad no disponible: ${driveMatch[0].toUpperCase()}` };
+        return { handled: true, success: false, error: nativeText('native_error_drive_unavailable', { path: driveMatch[0].toUpperCase() }) };
       }
     }
 
@@ -5396,13 +5384,13 @@ foreach ($f in $wanted) {
           consoleCwd = resolved;
           return { handled: true, success: true, newCwd: consoleCwd };
         } else {
-          return { handled: true, success: false, error: `El elemento no es un directorio: ${target}` };
+          return { handled: true, success: false, error: nativeText('native_error_not_directory', { path: target }) };
         }
       } else {
-        return { handled: true, success: false, error: `El sistema no puede encontrar la ruta especificada: ${target}` };
+        return { handled: true, success: false, error: nativeText('native_error_path_not_found', { path: target }) };
       }
     } catch (err: any) {
-      return { handled: true, success: false, error: err?.message || `Error al acceder a: ${target}` };
+      return { handled: true, success: false, error: err?.message || nativeText('native_error_access_failed', { path: target }) };
     }
   }
 
@@ -5410,7 +5398,7 @@ foreach ($f in $wanted) {
     try {
       return await shell.openPath(targetPath);
     } catch (e: any) {
-      return e?.message || 'Error opening path';
+      return e?.message || nativeText('native_error_open_path');
     }
   });
 
@@ -5428,7 +5416,7 @@ foreach ($f in $wanted) {
         }
       } catch {}
     }
-    return { success: false, error: 'Invalid directory', cwd: consoleCwd };
+    return { success: false, error: nativeText('native_error_directory_invalid'), cwd: consoleCwd };
   });
 
   ipcMain.handle('open-external-terminal', async (_event, targetPath?: string) => {
@@ -5648,6 +5636,8 @@ foreach ($f in $wanted) {
         });
         startAutoBackupWatcher();
       }
+      refreshNativeLanguage(config.language);
+      desktopCyberBot?.refreshCatalog();
       rebuildTrayMenu();
       if (!wasOnboarded && config?.onboardingCompleted === true && !hasSeenTrayPinTip()) {
         scheduleTrayPinTip(1500);
@@ -5924,7 +5914,7 @@ app.whenReady().then(() => {
       if (typeof config.autoUpdate === 'boolean') bootAutoUpdate = config.autoUpdate;
     }
   } catch { /* keep default */ }
-  initUpdater({ autoUpdate: bootAutoUpdate });
+  initUpdater({ autoUpdate: bootAutoUpdate, getLanguage: getTrayLanguage });
 
   // Monitorización de salud de sistema (Disco y Memoria RAM en segundo plano)
   let bootAlertsConfig: Parameters<typeof initSystemAlerts>[3] = { language: resolveWorkspaceLanguage({}, app.getLocale()) };
@@ -6023,7 +6013,7 @@ app.whenReady().then(() => {
   // mensaje. La causa se muestra al usuario.
   const text = error instanceof Error ? error.stack || error.message : String(error);
   console.error('[MAIN] startup failed:', text);
-  dialog.showErrorBox('CyberLauncher', `CyberLauncher no pudo iniciarse / CyberLauncher could not start:\n\n${text.slice(0, 600)}`);
+  dialog.showErrorBox('CyberLauncher', nativeText('native_startup_failed', { detail: text.slice(0, 600) }));
   app.exit(1);
 });
 

@@ -1,3 +1,4 @@
+import { desktopToastLocale } from '../shared/i18n/native';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -394,10 +395,11 @@ test('floating CyberBot keeps scheduled actions and release links usable', () =>
   const actions: Array<[string, unknown]> = [];
   let receive: (data: Record<string, unknown>) => void = () => {};
   runInNewContext(source, {
-    document: { getElementById: element },
+    document: { getElementById: element, documentElement: { lang: 'en' }, title: '' },
     CustomEvent: class { constructor(public type: string, public options: { detail: unknown }) {} },
     window: { dispatchEvent: (event: { options: { detail: Announcement | null } }) => { const state = event.options.detail; if (state?.animateText && state.speechKey !== previousSpeechKey) speechRestarts++; previousSpeechKey = state?.speechKey ?? null; avatarStates.push(state); }, desktopToast: {
-      onData: (callback: typeof receive) => { receive = callback; },
+      // The native host supplies the shared locale envelope before presentation.
+      onData: (callback: typeof receive) => { receive = data => callback({ ...desktopToastLocale('en'), ...data }); },
       action: (name: string, payload: unknown) => actions.push([name, payload]),
       hide: () => {},
     } },

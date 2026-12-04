@@ -3204,7 +3204,7 @@ export default function App() {
     }
   });
 
-  const cyberBot = useCyberBot({ t, dailyLaunchCount, playCyberBeep, ready: isConfigLoaded });
+  const cyberBot = useCyberBot({ t, language, dailyLaunchCount, playCyberBeep, ready: isConfigLoaded });
   const openCyberBotPrompt = useCallback(() => {
     setIsCyberBotAvatarHidden(false);
     cyberBot.dismissMessage();
@@ -3600,8 +3600,18 @@ export default function App() {
         { version: updateNotice.pending.release.version })
     : null;
 
+  const toastLanguageRef = useRef(language);
+
   // A single delivery path chooses speech in the launcher or a floating presentation outside it.
   useEffect(() => {
+    if (toastLanguageRef.current !== language) {
+      toastLanguageRef.current = language;
+      setNotification(null);
+      if (!imminentTask) {
+        if (isElectron) void window.electronAPI?.hideDesktopToast?.();
+        return;
+      }
+    }
     const deliverySettings = {
       botEnabled: cyberBot.enabled,
       bannersEnabled: cyberBot.bannersEnabled,
@@ -3754,7 +3764,7 @@ export default function App() {
     }
 
     if (isElectron) void window.electronAPI?.hideDesktopToast?.();
-  }, [imminentTask, notification, desktopUpdateStage, desktopUpdateTitle, t, cyberBot.enabled, cyberBot.bannersEnabled, cyberBot.chatterLevel, cyberBot.quietHours, cyberBot.say, isWindowVisible, isCyberBotSpeechVisible, handleLaunchImminentNow, handleCancelImminentTask, openStoreSearchAction]);
+  }, [language, imminentTask, notification, desktopUpdateStage, desktopUpdateTitle, t, cyberBot.enabled, cyberBot.bannersEnabled, cyberBot.chatterLevel, cyberBot.quietHours, cyberBot.say, isWindowVisible, isCyberBotSpeechVisible, handleLaunchImminentNow, handleCancelImminentTask, openStoreSearchAction]);
 
   // Register desktop toast IPC action listeners (Cancel, Launch now, Open HUD)
   useEffect(() => {

@@ -280,3 +280,21 @@ test('keyboard badges and the GitHub action consume translated accessible labels
     assert.ok(star.includes(catalog.github_star_idle));
   }
 });
+
+test('native catalog references, public surfaces and generated HTML participate in the CLI audit', (t) => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.dir, 'electron/menu.ts'), "const labels = { title: nativeText('missing_native') }; const html = `<button>${escape(label)}Untranslated</button>`;");
+  let result = f.audit();
+  assert.ok(result.problems.some(p => p.category === 'Missing referenced key' && p.detail.includes('missing_native')));
+  assert.ok(result.problems.some(p => p.category === 'Untranslated native/HTML text'));
+  fs.writeFileSync(path.join(f.dir, 'electron/menu.ts'), "const labels = { title: translate(language, 'welcome') }; const html = `<button>${escape(label)}</button>`;");
+  fs.mkdirSync(path.join(f.dir, 'public/tray'), { recursive: true });
+  fs.writeFileSync(path.join(f.dir, 'public/tray/menu.js'), "button.textContent = 'Untranslated';");
+  fs.writeFileSync(path.join(f.dir, 'public/tray/menu.html'), '<button aria-label="Untranslated"></button>');
+  result = f.audit();
+  assert.ok(result.problems.some(p => p.detail.includes('menu.js') && p.category === 'Untranslated native/HTML text'));
+  assert.ok(result.problems.some(p => p.detail.includes('menu.html') && p.category === 'Untranslated native/HTML text'));
+  fs.writeFileSync(path.join(f.dir, 'public/tray/menu.js'), 'button.textContent = data.label;');
+  fs.writeFileSync(path.join(f.dir, 'public/tray/menu.html'), '<button></button>');
+  assert.deepEqual(f.audit().problems, []);
+});

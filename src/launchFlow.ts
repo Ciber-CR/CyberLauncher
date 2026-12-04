@@ -1,8 +1,11 @@
+import type { TranslationKey } from './locales';
 import { isNotificationQuietTime, type NotificationDeliverySettings } from './notificationRouting';
 
 export interface LaunchResult {
   success: boolean;
   error?: string;
+  messageKey?: TranslationKey;
+  messageParams?: Record<string, string | number>;
   code?: 'not-found' | 'launch-failed' | 'uwp-not-found';
   windowHidden?: boolean;
   pinned?: boolean;

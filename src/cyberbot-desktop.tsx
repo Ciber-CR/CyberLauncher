@@ -1,3 +1,4 @@
+import { languageInfo } from '../shared/i18n/languages';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -119,7 +120,7 @@ function DesktopAvatarWindow({ context }: { context: Extract<DesktopCyberBotSurf
     return () => window.clearTimeout(timer);
   }, [present, sleeping, held, expression, expressionPicker]);
 
-  useLayoutEffect(() => { document.documentElement.lang = language; }, [language]);
+  useLayoutEffect(() => { document.documentElement.lang = languageInfo(language).htmlLang; }, [language]);
 
   const startGesture = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0 || !event.isPrimary) return;
@@ -199,7 +200,7 @@ function DesktopBubbleWindow({ context }: { context: Extract<DesktopCyberBotSurf
   useCloseOnEscape();
 
   useLayoutEffect(() => {
-    document.documentElement.lang = catalog.language;
+    document.documentElement.lang = languageInfo(catalog.language).htmlLang;
     document.body.dataset.tooltipsEnabled = String(catalog.enableTooltips);
   }, [catalog.language, catalog.enableTooltips]);
 
@@ -310,7 +311,7 @@ function DesktopBubbleWindow({ context }: { context: Extract<DesktopCyberBotSurf
 if (api) {
   void api.getContext().then(context => {
     if (!context) return;
-    document.documentElement.lang = context.kind === 'avatar' ? context.language : context.catalog.language;
+    document.documentElement.lang = languageInfo(context.kind === 'avatar' ? context.language : context.catalog.language).htmlLang;
     if (context.kind === 'bubble') {
       document.body.setAttribute('data-tooltips-enabled', String(context.catalog.enableTooltips));
       document.body.dataset.cyberbotBubble = 'folded';

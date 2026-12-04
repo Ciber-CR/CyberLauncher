@@ -101,9 +101,13 @@ if (window.desktopToast) {
     imminentCard.classList.remove('exiting');
     standardCard.classList.remove('exiting');
     cyberbotCard.classList.remove('exiting');
+    document.documentElement.lang = data.htmlLang;
+    document.title = data.windowTitle;
+    document.getElementById('timerLabel').textContent = data.timerLabel;
     currentTaskId = data.taskId || null;
     currentActionTarget = data.action || null;
     currentReleaseUrl = data.releaseUrl || null;
+    data.dismissLabel = data.dismissLabel || data.labels.dismiss;
     if (data.dismissLabel) {
       dismissToastBtn.setAttribute('aria-label', data.dismissLabel);
       cyberbotDismissBtn.setAttribute('aria-label', data.dismissLabel);
@@ -173,7 +177,7 @@ if (window.desktopToast) {
       imminentDetail.textContent = data.detail || '';
 
       if (imminentBrandTag) {
-        imminentBrandTag.textContent = data.brandTag || 'TIMER';
+        imminentBrandTag.textContent = data.brandTag || data.labels.timer;
       }
 
       if (data.actionLabelLaunch) launchNowLabel.textContent = data.actionLabelLaunch;
@@ -225,13 +229,13 @@ if (window.desktopToast) {
         if (data.brandTag) {
           brandMetaTag.textContent = data.brandTag;
         } else if (data.action === 'open-hud-clock') {
-          brandMetaTag.textContent = 'PROGRAMADOR';
+          brandMetaTag.textContent = data.labels.scheduler;
         } else if (data.action === 'open-hud-storage') {
-          brandMetaTag.textContent = 'DISCO';
+          brandMetaTag.textContent = data.labels.storage;
         } else if (data.action === 'open-hud-system') {
-          brandMetaTag.textContent = 'MEMORIA';
+          brandMetaTag.textContent = data.labels.memory;
         } else {
-          brandMetaTag.textContent = 'SISTEMA';
+          brandMetaTag.textContent = data.labels.system;
         }
       }
     }

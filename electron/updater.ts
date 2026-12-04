@@ -1,3 +1,5 @@
+import { translate } from '../shared/i18n/translate';
+import { resolveLanguage, type LanguageCode } from '../shared/i18n/languages';
 import electronUpdater from 'electron-updater';
 import { CancellationToken } from 'builder-util-runtime';
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
@@ -119,7 +121,7 @@ function connectDownloadCancellation(): void {
   };
 }
 
-export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
+export function initUpdater({ autoUpdate, getLanguage = () => resolveLanguage(undefined, app.getLocale()) }: { autoUpdate: boolean; getLanguage?: () => LanguageCode }): void {
   autoUpdateEnabled = autoUpdate;
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;
@@ -144,7 +146,7 @@ export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
       return await Promise.race([
         checkForUpdates(),
         new Promise<UpdateCheckResult>(resolve => {
-          timeout = setTimeout(() => resolve({ ok: false, error: 'Update check timed out' }), 20000);
+          timeout = setTimeout(() => resolve({ ok: false, error: translate(getLanguage(), 'native_update_timeout') }), 20000);
         }),
       ]);
     } finally {
@@ -215,7 +217,7 @@ export function initUpdater({ autoUpdate }: { autoUpdate: boolean }): void {
       await shell.openExternal(url);
       return { success: true };
     }
-    return { success: false, error: 'Invalid URL' };
+    return { success: false, error: translate(getLanguage(), 'native_invalid_url') };
   });
 
   ipcMain.handle('set-auto-update', (_event, enabled: boolean) => {

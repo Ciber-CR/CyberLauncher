@@ -1,3 +1,4 @@
+import { nativeUiLiterals, htmlUiLiterals, generatedHtmlLiterals } from './lib/i18n-native.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -121,6 +122,7 @@ export function auditLocalization(root) {
     }
   }
   for (const dir of SOURCE_DIRS) walk(path.join(root, dir));
+  if (fs.existsSync(path.join(root, 'public/tray'))) walk(path.join(root, 'public/tray'));
   if (!sources.length) report('Empty source scan', 'No source files found.');
 
   const referencedKeys = new Set();
@@ -148,6 +150,11 @@ export function auditLocalization(root) {
       }
     }
     const renderer = path.relative(root, file).split(path.sep)[0] === 'src';
+    const native = path.relative(root, file).startsWith('electron') || path.relative(root, file).startsWith('public');
+    for (const finding of [...(native ? nativeUiLiterals(source) : []), ...generatedHtmlLiterals(source)]) {
+      const line = source.getLineAndCharacterOfPosition(finding.node.getStart(source)).line + 1;
+      report('Untranslated native/HTML text', `${path.relative(root, file)}:${line}: ${finding.where}: ${JSON.stringify(finding.text)}`);
+    }
     for (const { key, node } of sourceKeyFamilies(source)) checkKey(key, node);
     if (renderer) {
       uiFiles++;
@@ -160,8 +167,9 @@ export function auditLocalization(root) {
     }
     function visit(node) {
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)
-        && node.expression.text === 't' && node.arguments.length) {
-        const arg = node.arguments[0];
+        && ['t', 'nativeText', 'translate'].includes(node.expression.text) && node.arguments.length) {
+        const arg = node.arguments[node.expression.text === 'translate' ? 1 : 0];
+        if (!arg) { report('Invalid translation call', `${path.relative(root, file)}: missing translation key`); return; }
         for (const literal of literalTranslationKeys(arg)) {
           staticCallKeys.add(literal.text);
           checkKey(literal.text, literal);
@@ -172,6 +180,22 @@ export function auditLocalization(root) {
     }
     visit(source);
   }
+  function auditHtmlDirectory(dir) {
+    let entries;
+    try { entries = fs.readdirSync(dir); }
+    catch (error) { report('Unreadable HTML sources', `${path.relative(root, dir)}: ${error.message}`); return; }
+    for (const name of entries) if (name.endsWith('.html')) {
+      const file = path.join(dir, name);
+      try {
+        for (const finding of htmlUiLiterals(fs.readFileSync(file, 'utf8'))) {
+          report('Untranslated native/HTML text', `${path.relative(root, file)}: ${finding.where}: ${JSON.stringify(finding.text)}`);
+        }
+      } catch (error) { report('Unreadable HTML sources', `${path.relative(root, file)}: ${error.message}`); }
+    }
+  }
+  auditHtmlDirectory(root);
+  const trayDir = path.join(root, 'public/tray');
+  if (fs.existsSync(trayDir)) auditHtmlDirectory(trayDir);
   if (!staticCallKeys.size) report('Empty key scan', 'No static t() keys found; the scan cannot prove coverage.');
   if (!uiFiles) report('Empty renderer scan', 'No renderer source files found.');
   return { problems, languages: languages.map(({ code }) => code), catalogKeyCount: Object.keys(reference ?? {}).length,
@@ -202,7 +226,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       console.log(`Localization: ${result.languages.join(', ')}; ${result.catalogKeyCount} keys per catalog; `
         + `${result.referencedKeys} referenced keys checked across ${result.sourceFiles} source files.`);
       console.log(`Renderer UI checked in ${result.uiFiles} files; conditional keys and reviewed key tables included. `
-        + `${result.dynamicCalls} nonliteral t() calls remain visible for review; arbitrary runtime data flow and generated HTML are not proven.`);
+        + `${result.dynamicCalls} nonliteral t() calls remain visible for review; literal/generated HTML is checked; arbitrary runtime data flow is not proven.`);
     }
   }
 }

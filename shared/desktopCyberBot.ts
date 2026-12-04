@@ -1,3 +1,4 @@
+import type { LanguageCode } from './i18n/languages';
 import type { LauncherApp } from './defaultApps';
 
 export const DESKTOP_CYBERBOT_LAYOUT = {
@@ -32,7 +33,7 @@ export type DesktopCyberBotShortcut = Pick<LauncherApp, 'id' | 'name' | 'categor
 };
 
 export interface DesktopCyberBotCatalog {
-  language: 'es' | 'en';
+  language: LanguageCode;
   apps: DesktopCyberBotShortcut[];
   favoriteIds: number[];
   enableTooltips: boolean;

@@ -282,7 +282,9 @@ test('Collapsible favorites, scheduler inline shortcut search, and tray pin popu
   assert.ok(appSource.includes('setAppSearchQuery'));
   assert.ok(appSource.includes("t('hud_clock_no_matching_apps')"));
 
-  assert.ok(trayTipJs.includes('<span class="overflow-inline">'));
+  assert.ok(trayTipJs.includes("inline.className = 'overflow-inline'"));
+  assert.ok(trayTipJs.includes('bodyEl.replaceChildren'));
+  assert.ok(trayTipJs.includes('inline.append(glyph, document.createTextNode(t.bodyPunct))'));
   assert.ok(trayTipCss.includes('.overflow-inline'));
   assert.ok(trayTipCss.includes('white-space: nowrap'));
   assert.ok(trayTipHtml.includes('class="checkbox-shell"'));

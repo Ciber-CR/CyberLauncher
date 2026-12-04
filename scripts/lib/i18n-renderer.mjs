@@ -33,7 +33,7 @@ function binding(name, from) {
   }
 }
 
-function uiStrings(node, seen = new Set()) {
+export function uiStrings(node, seen = new Set()) {
   node = unwrap(node);
   if (!node || seen.has(node)) return [];
   seen = new Set(seen).add(node);
@@ -59,7 +59,7 @@ function uiStrings(node, seen = new Set()) {
   return [];
 }
 
-function neutral(text, attribute) {
+export function neutral(text, attribute) {
   const value = text.replace(/&(?:#\d+|#x[\da-f]+|\w+);/gi, '').trim();
   if (!/\p{L}/u.test(value)) return true;
   if (SHORTCUT.test(value)) return true;

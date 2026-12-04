@@ -1,3 +1,5 @@
+import { translate } from '../shared/i18n/translate';
+import { DEFAULT_LANGUAGE, type LanguageCode } from '../shared/i18n/languages';
 import { Notification, BrowserWindow } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,7 +10,7 @@ export interface SystemAlertsConfig {
   ramAlertsEnabled: boolean;
   ramThresholdPercent: number; // 75, 80, 85, 90
   ramLowAbsoluteAlertEnabled: boolean;
-  language?: 'es' | 'en';
+  language?: LanguageCode;
 }
 
 const DEFAULT_CONFIG: SystemAlertsConfig = {
@@ -17,7 +19,7 @@ const DEFAULT_CONFIG: SystemAlertsConfig = {
   ramAlertsEnabled: true,
   ramThresholdPercent: 80,
   ramLowAbsoluteAlertEnabled: true,
-  language: 'es',
+  language: DEFAULT_LANGUAGE,
 };
 
 let currentConfig: SystemAlertsConfig = { ...DEFAULT_CONFIG };
@@ -37,6 +39,10 @@ let lastDiskAlertTime = 0;
 let lastRamAlertTime = 0;
 let ramHighConsecutiveCount = 0;
 
+function nativeText(key: Parameters<typeof translate>[1], params?: Record<string, string | number>) {
+  return translate(currentConfig.language ?? DEFAULT_LANGUAGE, key, params);
+}
+
 function getSystemDriveLetter(): string {
   if (process.platform === 'win32') {
     const rawDrive = process.env.SystemDrive || 'C:';
@@ -51,7 +57,6 @@ async function sendAlertNotification(options: {
   type: 'disk' | 'ram';
   level: 'warning' | 'critical';
 }) {
-  const isEs = currentConfig.language !== 'en';
 
   try {
     const delivered = await showDesktopToastFn?.({
@@ -61,12 +66,12 @@ async function sendAlertNotification(options: {
       detail: options.body,
       action: options.type === 'disk' ? 'open-hud-storage' : 'open-hud-system',
       actionLabel: options.type === 'disk'
-        ? (isEs ? 'Ver almacenamiento' : 'View storage')
-        : (isEs ? 'Ver sistema' : 'View system'),
+        ? nativeText('native_view_storage')
+        : nativeText('native_view_system'),
       brandTag: options.type === 'disk'
-        ? (isEs ? 'DISCO' : 'STORAGE')
-        : (isEs ? 'MEMORIA' : 'MEMORY'),
-      dismissLabel: isEs ? 'Cerrar aviso' : 'Dismiss notice',
+        ? nativeText('native_storage')
+        : nativeText('native_memory'),
+      dismissLabel: nativeText('native_dismiss_notice'),
     });
     if (delivered) return;
   } catch (err) {
@@ -145,8 +150,6 @@ function checkDiskHealth() {
       if (isWorseTier || isReminder) {
         lastDiskTier = currentTier;
         lastDiskAlertTime = now;
-
-        const isEs = currentConfig.language !== 'en';
         const formattedFree = freeGb.toFixed(1);
 
         let title = '';
@@ -154,26 +157,18 @@ function checkDiskHealth() {
         const level: 'warning' | 'critical' = currentTier <= 5 ? 'critical' : 'warning';
 
         if (currentTier === 1) {
-          title = isEs ? `CyberLauncher: ¡Espacio en disco crítico! (${driveLetter})` : `CyberLauncher: Critical disk space! (${driveLetter})`;
-          body = isEs
-            ? `¡Alerta urgente! Quedan solo ${formattedFree} GB libres en la unidad de sistema.`
-            : `Urgent alert! Only ${formattedFree} GB free remaining on the system drive.`;
+          title = nativeText('native_cyberlauncher_critical_disk_space', { drive: driveLetter });
+          body = nativeText('native_urgent_alert_only_gb_free_remaining_on_the_system_drive', { freeGb: formattedFree });
         } else if (currentTier === 5) {
-          title = isEs ? `CyberLauncher: ¡Espacio en disco crítico! (${driveLetter})` : `CyberLauncher: Critical disk space! (${driveLetter})`;
-          body = isEs
-            ? `Quedan solo ${formattedFree} GB libres en la unidad de sistema. Se recomienda liberar espacio.`
-            : `Only ${formattedFree} GB free remaining on the system drive. Freeing up space is recommended.`;
+          title = nativeText('native_cyberlauncher_critical_disk_space', { drive: driveLetter });
+          body = nativeText('native_only_gb_free_remaining_on_the_system_drive_freeing_up_space_is_recommended', { freeGb: formattedFree });
         } else if (currentTier === 10) {
-          title = isEs ? `CyberLauncher: Poco espacio en disco (${driveLetter})` : `CyberLauncher: Low disk space (${driveLetter})`;
-          body = isEs
-            ? `Advertencia de almacenamiento: quedan ${formattedFree} GB libres en la unidad de sistema.`
-            : `Storage warning: ${formattedFree} GB free remaining on the system drive.`;
+          title = nativeText('native_cyberlauncher_low_disk_space', { drive: driveLetter });
+          body = nativeText('native_storage_warning_gb_free_remaining_on_the_system_drive', { freeGb: formattedFree });
         } else {
           // 20 GB
-          title = isEs ? `CyberLauncher: Aviso de espacio en disco (${driveLetter})` : `CyberLauncher: Low disk space notice (${driveLetter})`;
-          body = isEs
-            ? `Quedan ${formattedFree} GB libres en la unidad de sistema. Considera limpiar archivos temporales.`
-            : `${formattedFree} GB free remaining on the system drive. Consider cleaning temporary files.`;
+          title = nativeText('native_cyberlauncher_low_disk_space_notice', { drive: driveLetter });
+          body = nativeText('native_gb_free_remaining_on_the_system_drive_consider_cleaning_temporary_files', { freeGb: formattedFree });
         }
 
         console.log(`[SYSTEM-ALERTS] Disk alert triggered for tier ${currentTier}GB (${formattedFree}GB free)`);
@@ -235,23 +230,17 @@ function checkRamHealth() {
     // Condition must be sustained across at least 2 consecutive checks (~60s apart)
     if (ramHighConsecutiveCount >= 2 && (lastRamAlertTime === 0 || timeSinceLastAlert >= cooldownMs)) {
       lastRamAlertTime = now;
-
-      const isEs = currentConfig.language !== 'en';
       const level: 'warning' | 'critical' = (percent >= 90 || freeGb < 1.5) ? 'critical' : 'warning';
 
       let title = '';
       let body = '';
 
       if (isLowAbsolute && !isHighPercent) {
-        title = isEs ? 'CyberLauncher: Memoria RAM baja' : 'CyberLauncher: Low available RAM';
-        body = isEs
-          ? `Quedan solo ${freeGb.toFixed(1)} GB de memoria libre (${usedGb.toFixed(1)} GB de ${totalGb.toFixed(1)} GB en uso).`
-          : `Only ${freeGb.toFixed(1)} GB free memory remaining (${usedGb.toFixed(1)} GB of ${totalGb.toFixed(1)} GB in use).`;
+        title = nativeText('native_cyberlauncher_low_available_ram');
+        body = nativeText('native_only_gb_free_memory_remaining_gb_of_gb_in_use', { freeGb: freeGb.toFixed(1), usedGb: usedGb.toFixed(1), totalGb: totalGb.toFixed(1) });
       } else {
-        title = isEs ? `CyberLauncher: Alto consumo de RAM (${percent}%)` : `CyberLauncher: High RAM usage (${percent}%)`;
-        body = isEs
-          ? `El uso de memoria se mantiene en ${percent}% (${usedGb.toFixed(1)} GB de ${totalGb.toFixed(1)} GB en uso).`
-          : `Memory usage remains sustained at ${percent}% (${usedGb.toFixed(1)} GB of ${totalGb.toFixed(1)} GB in use).`;
+        title = nativeText('native_cyberlauncher_high_ram_usage', { percent: percent });
+        body = nativeText('native_memory_usage_remains_sustained_at_gb_of_gb_in_use', { percent: percent, usedGb: usedGb.toFixed(1), totalGb: totalGb.toFixed(1) });
       }
 
       console.log(`[SYSTEM-ALERTS] RAM alert triggered: ${percent}% used, ${freeGb}GB free`);

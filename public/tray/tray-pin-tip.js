@@ -1,29 +1,6 @@
 'use strict';
 
-const I18N = {
-  es: {
-    title: 'Mantén CyberLauncher visible en la bandeja',
-    bodyPrefix: 'Windows oculta los iconos nuevos detrás de ',
-    bodyGlueWord: 'la flecha',
-    bodyPunct: '.',
-    bodySuffix: ' Arrastra CyberLauncher a la barra de tareas visible, o fíjalo en Configuración de Windows.',
-    dontShow: 'No mostrar más',
-    gotIt: 'Entendido',
-    openSettings: 'Abrir Configuración de Windows',
-    dismiss: 'Cerrar',
-  },
-  en: {
-    title: 'Keep CyberLauncher visible in the tray',
-    bodyPrefix: 'Windows hides new tray icons behind the overflow ',
-    bodyGlueWord: 'arrow',
-    bodyPunct: '.',
-    bodySuffix: ' Drag CyberLauncher onto the visible taskbar, or pin it in Windows Settings.',
-    dontShow: "Don't show again",
-    gotIt: 'Got it',
-    openSettings: 'Open Windows Settings',
-    dismiss: 'Dismiss',
-  },
-};
+
 
 const CHEVRON_SVG = '<span class="overflow-badge"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></span>';
 
@@ -52,18 +29,26 @@ if (headIcon) {
   }, { once: true });
 }
 
-let currentLang = 'es';
+let latestData;
 
-function updateUI(lang, edge, tailOffsetPx) {
-  currentLang = lang === 'en' ? 'en' : 'es';
-  const t = I18N[currentLang];
+function updateUI(data) {
+  latestData = data;
+  const { labels: t, edge, tailOffset: tailOffsetPx, htmlLang, windowTitle } = data;
+  document.documentElement.lang = htmlLang;
+  document.title = windowTitle;
 
   titleEl.textContent = t.title;
-  bodyEl.innerHTML = `${t.bodyPrefix}<span class="overflow-inline">${t.bodyGlueWord} ${CHEVRON_SVG}${t.bodyPunct}</span>${t.bodySuffix}`;
+  const inline = document.createElement('span');
+  inline.className = 'overflow-inline';
+  inline.textContent = t.bodyGlueWord + ' ';
+  const glyph = document.createElement('span');
+  glyph.innerHTML = CHEVRON_SVG;
+  inline.append(glyph, document.createTextNode(t.bodyPunct));
+  bodyEl.replaceChildren(document.createTextNode(t.bodyPrefix), inline, document.createTextNode(t.bodySuffix));
   dontShowLabel.textContent = t.dontShow;
   gotItBtn.textContent = t.gotIt;
   settingsBtnLabel.textContent = t.openSettings;
-  closeBtn.title = t.dismiss;
+  closeBtn.setAttribute('aria-label', t.dismiss);
 
   if (edge === 'top') {
     cardWrapEl.className = 'card-wrap edge-top';
@@ -133,7 +118,7 @@ window.addEventListener('keydown', (e) => {
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // Initialize with default language
-updateUI('es', 'bottom', 0);
+// The native host supplies the first localized snapshot before reveal.
 
 // Subscribe to IPC data
 function initIpc() {
@@ -141,7 +126,7 @@ function initIpc() {
   if (!api || !api.onData) return false;
   api.onData((data) => {
     if (data) {
-      updateUI(data.lang, data.edge, data.tailOffset);
+      updateUI(data.refresh && latestData ? { ...latestData, ...data } : data);
     }
   });
   return true;

@@ -355,3 +355,29 @@ Se contrastaron las claves y las citas con los JSON actuales, el caso de un día
 El texto propio de NSIS proviene de electron-builder/NSIS y no está en los 1.198 mensajes de la app. Debe revisarse por separado en el instalador compilado, con especial atención a la variante brasileña. En esta tarea no se abrió la app, no se instaló nada y no se contactó con revisores.
 
 No se afirma revisión visual completa de los seis idiomas. El aviso de revisión lingüística se retiró del README en ambos idiomas por petición de Carlos; este expediente conserva explícitos los límites de validación.
+
+## Seguimiento de implementación: historial y acción de horario silencioso
+
+Las citas y los hashes anteriores describen el punto de partida de la revisión. Una corrección posterior
+autorizada añade `hud_history_days_ago_one` en los seis catálogos y la selecciona entre las 24 horas y
+las 48 horas sin incluir este último límite. Los periodos mayores conservan el plural. El inglés y el
+español ahora usan la palabra día completa de forma coherente. DE-01, FR-01, IT-01 y PT-01 quedan
+resueltos técnicamente; sigue pendiente la aprobación nativa.
+
+La acción ahora activa o desactiva explícitamente el horario silencioso configurado en los seis idiomas.
+La etiqueta completa, la abreviada y la descripción ya no prometen activar sonido. Las alertas críticas y
+las cuentas regresivas de tareas programadas siguen activas, y alternar conserva el intervalo configurado.
+Esto resuelve la ambigüedad de fuente/acción de S-01 y esa parte de FR-06. El nombre francés de la función
+y todos los textos revisados siguen requiriendo revisión nativa; no se introdujo un control de audio.
+
+`tests/history-quiet-i18n.test.ts` cubre los límites de minutos, horas y días, todo el intervalo de un día,
+el plural y ambos estados de la acción con horarios diurnos y nocturnos en todos los idiomas del registro.
+Estas regresiones también se ejecutan en la batería de localización y smoke. La selección original no
+acredita aprobación del nuevo catálogo, que ahora tiene 1.199 claves por idioma.
+
+La validación de la corrección pasó los controles de localización e instalador, TypeScript, compilación,
+la batería completa (289 aprobadas, una activación opcional de Store omitida y ningún fallo) y smoke
+(56 aprobadas). El comando exacto `npm run dev` abrió el perfil normal `%APPDATA%/CyberLauncher`.
+Accesibilidad confirmó el arranque; la captura agotó el tiempo y los clics por índice no tuvieron geometría
+disponible. Esto no acredita revisión visual de las nuevas etiquetas ni de los seis idiomas. La instancia
+de revisión permanece abierta.

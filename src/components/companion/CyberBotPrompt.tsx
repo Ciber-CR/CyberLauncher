@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import type { TranslationKey } from '../../locales';
 import type { CyberBotQuietHoursConfig } from './companionTypes';
+import { createQuietHoursAction } from './quietHoursAction';
 import Tooltip from '../../Tooltip';
 import {
   CYBERBOT_BUBBLE_SURFACE,
@@ -150,7 +151,7 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
   const listRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const isQuietHoursActive = !!quietHours?.enabled;
+  const isQuietHoursEnabled = !!quietHours?.enabled;
   const isDesktop = desktop !== undefined;
   const isLaunching = desktop?.launching ?? false;
 
@@ -338,16 +339,13 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
       run: onTogglePin,
     }] : []),
 
-    // 15. Alternar Modo Silencio
+    // 15. Enable or disable the configured quiet-hours schedule.
     ...(onToggleQuietHours ? [{
       id: 'action-quiet',
       type: 'action' as const,
-      label: isQuietHoursActive ? t('cyberbot_prompt_action_quiet_disable') : t('cyberbot_prompt_action_quiet_enable'),
-      shortLabel: isQuietHoursActive ? t('cyberbot_prompt_action_quiet_disable_short') : t('cyberbot_prompt_action_quiet_enable_short'),
-      description: t('cyberbot_prompt_action_quiet_desc'),
+      ...createQuietHoursAction(t, isQuietHoursEnabled, onToggleQuietHours),
       keywords: 'silencio quiet mute callar modo horas silenciosas sonido notificaciones dormir no molestar',
-      icon: isQuietHoursActive ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />,
-      run: onToggleQuietHours,
+      icon: isQuietHoursEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />,
     }] : []),
 
     // 16. Opciones de Energía
@@ -361,7 +359,7 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
       run: onOpenPowerMenu,
     }] : []),
   ], [
-    t, isDesktop, isQuietHoursActive, isPinned, onOpenSettings, onOpenStoreImporter, onOpenSystemHUD, onOpenStorageHUD, onOpenTerminal,
+    t, isDesktop, isQuietHoursEnabled, isPinned, onOpenSettings, onOpenStoreImporter, onOpenSystemHUD, onOpenStorageHUD, onOpenTerminal,
     onOpenClockHUD, onBackupNow, onOpenCommandPalette, onAddNewApp, onAddNewCategory,
     onRefreshIcons, onOpenAbout, onTogglePin, onToggleQuietHours, onOpenPowerMenu,
   ]);

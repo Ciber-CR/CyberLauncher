@@ -3,6 +3,7 @@ import { DEFAULT_LANGUAGE, LANGUAGES, languageInfo, resolveLanguage } from '../s
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { translations, TranslationKey } from './locales';
+import { formatRelativeTime } from './historyRelativeTime';
 import {
   DEFAULT_BG_IMAGE,
   PRESET_IMAGES,
@@ -1792,17 +1793,6 @@ const StorageHUD = ({ isOpen, onClose, t }: { isOpen: boolean, onClose: () => vo
       )}
     </AnimatePresence>
   );
-};
-
-const formatRelativeTime = (timestamp: number, t: any) => {
-  const diffMs = Date.now() - timestamp;
-  const diffMins = Math.floor(diffMs / 60000);
-  if (diffMins < 1) return t('hud_history_just_now');
-  if (diffMins < 60) return t('hud_history_mins_ago', { mins: diffMins.toString() });
-  const diffHours = Math.floor(diffMins / 60);
-  if (diffHours < 24) return t('hud_history_hours_ago', { hours: diffHours.toString() });
-  const diffDays = Math.floor(diffHours / 24);
-  return t('hud_history_days_ago', { days: diffDays.toString() });
 };
 
 let globalAudioCtx: AudioContext | null = null;

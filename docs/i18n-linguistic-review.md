@@ -355,3 +355,27 @@ Keys and excerpts were checked against current JSON, the one-day case against fo
 NSIS-owned copy comes from electron-builder/NSIS and is outside the 1,198 app messages. Review it separately in the compiled installer, especially the Brazilian variant. This task did not launch the app, install anything or contact reviewers.
 
 No complete six-language visual review is claimed. The linguistic-review notice was removed from both READMEs at Carlos’s request; this review packet retains the validation limits explicitly.
+
+## Implementation follow-up: history and quiet-hours action
+
+The original excerpts and hashes above describe the review baseline. A subsequent authorized correction
+adds `hud_history_days_ago_one` in all six catalogs and selects it for elapsed times from 24 hours up to,
+but not including, 48 hours. Longer periods retain the plural message. English and Spanish now use full
+day words consistently. DE-01, FR-01, IT-01 and PT-01 are technically addressed; native approval remains pending.
+
+The action now explicitly enables or disables the configured quiet-hours schedule in all six languages.
+Its full label, short label and description no longer promise to enable sound. Critical alerts and
+scheduled-task countdowns remain active, and toggling retains the configured interval. This resolves the
+source/action ambiguity in S-01 and that part of FR-06. The French feature name and all revised wording
+still need native review; no audio-control behavior was introduced.
+
+`tests/history-quiet-i18n.test.ts` covers the minute/hour/day boundaries, the complete one-day interval,
+plural days and both action states with daytime and overnight schedules across the registry. These
+regressions also run in the normal localization suite and smoke checks. The original shortlist is not
+an approval ledger for the new catalog snapshot; it now has 1,199 keys per locale.
+
+Corrective validation passed localization/installer guards, TypeScript, production build, the full suite
+(289 passed, one existing opt-in Store activation skipped, zero failed) and smoke (56 passed).
+The exact `npm run dev` command opened the normal `%APPDATA%/CyberLauncher` profile. Accessibility confirmed
+startup; window capture timed out and indexed clicks reported unavailable geometry, so this does not
+establish visual approval of the revised labels or all six languages. The review instance remains open.

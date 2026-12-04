@@ -2,7 +2,7 @@
 
 Audit date: 2026-12-03. Source snapshot: commit `7c65bc4`, with no local changes at the start of the audit.
 
-This is a planning deliverable. No runtime code, catalogs, settings, installer configuration or workflows were changed. The target is English, Spanish, German, French, Italian and Portuguese (Brazil), with English as the reference and fallback.
+The initial audit was a planning deliverable and changed no runtime files. The implementation records below track the subsequently authorized stages. The target is English, Spanish, German, French, Italian and Portuguese (Brazil), with English as the reference and fallback. See the final integrated audit for current verification limits; the initial measurements below describe the original snapshot.
 
 The migration is feasible without splitting the entire application component. Its size raises review and integration risk, but the concrete blockers are duplicated bilingual catalogs, two-language validation and storage assumptions, and missing localization checks. Keep unrelated component extraction outside this migration.
 
@@ -158,7 +158,7 @@ Acceptance: implementation, verification and documentation agree; linguistic rev
 | Grammar and layout | Counts 0/1/2 and representative locale categories; interpolation; long German/French labels; narrow windows; appearance presets | No missing keys, exposed placeholders, clipped actions or inaccessible controls |
 | Distribution | Production build includes auxiliary entries and catalogs; installed/portable loading; six installer choices and selector | Windows packaging/installer review without changing updater or artifact naming |
 
-The standard automated suite for the completed migration is `npm run i18n:check`, `npm run lint`, `npm test`, `npm run build` and `node scripts/smoke.mjs`. Add focused migration tests to the normal test entry point. A production build is needed later to check bundling; it is not part of this documentation-only task.
+The standard automated suite for the completed migration is `npm run i18n:check`, `npm run installer:check`, `npm run lint`, `npm test`, `npm run build` and `node scripts/smoke.mjs`. Focused migration tests belong in the normal test entry point. Production packaging also runs `scripts/check-packaged-i18n.mjs` against the actual `app.asar`.
 
 Future UI verification must follow the repository's single-instance, startup-cleanup and two-successful-launch rules. Run exactly `npm run dev` from the root, reuse the same review instance across languages, and leave the last verified instance visible on Carlos's normal profile.
 
@@ -363,3 +363,74 @@ that packaging output. A real headless Vite watcher test verifies that source fi
 installer files are excluded. The final installer and archived catalogs were successfully regenerated.
 The app ends closed because the two successful review launches (installer preview and development window)
 were already used. A further GUI startup was not attempted; the local command remains `npm run dev`.
+
+## Stage 6 integrated audit and handoff
+
+Audit date: 2026-12-04. This stage changes documentation and the local suite status only.
+Carlos explicitly requested closure with verified evidence and outstanding work recorded, without claiming
+a complete visual review of all six languages. The technical implementation and automated audit are
+complete; the manual acceptance items below remain open. This is not a new release or linguistic approval.
+
+### Verification results
+
+| Area | Verified evidence | Remaining limit |
+| --- | --- | --- |
+| Catalogs and guard | Six catalogs, 1,198 keys each. The guard checks 1,116 referenced keys across 98 source files, including 68 renderer files. Negative fixtures reject missing, extra, empty, malformed and placeholder-incompatible values, invalid registries, empty scans and inline UI/accessibility literals. | These are coverage measurements, not a dead-key count or proof of translation quality. The 39 nonliteral calls remain visible for review; finite families are enumerated, arbitrary runtime data flow is not proven. |
+| Locale lifecycle | Resolver tests cover the six locales, regional/underscore tags, invalid/absent/saved settings, cache precedence, startup/reset contracts and Brazilian formatting. | Live switching through every visible Windows surface is not manually verified. |
+| Stored data | Fixtures cycle through the registry, export/import and restart legacy EN/ES workspaces. Custom and renamed app/category names, IDs, memberships, destinations, metadata and favorite/taskbar references survive. The stage 5 normal-profile projection retained 78 apps and 12 categories. | Fixture coverage and that profile comparison do not establish every external backup's compatibility. |
+| Main interface | Onboarding is rendered for every registered language. Source guards cover UI copy and accessible attributes; catalog/facade and key-family tests pass. Stage 5 Windows accessibility exposed all six Settings options on the normal Spanish profile. | Per-language visual review of onboarding, settings, search, import, drawers, confirmations, HUDs, backups, terminal and updates is pending. |
+| Secondary surfaces | Native payloads, translated alerts, generated markup, public tray/pin-tip updates and an already open floating session are tested across the registry. | Full Windows interaction and visual review of native/custom tray, recents, recommendations, CyberBot, toast/scheduled alerts and dialogs is pending. |
+| Editing and accessibility | Shared text-menu tests cover editable input types, all seven commands' catalog labels, selection/read-only/clipboard/history disabled states. Accessible keyboard labels and document-language/template contracts are tested. | Physical right-click routing, focus, clipboard behavior and keyboard/screen-reader interaction on every surface and locale are not manually established. |
+| Grammar and layout | Interpolation and plural tests cover 0/1/2, all reachable locale categories and representative large counts, including millions. Exact English-identical values require reviewed technical/brand/cognate exceptions. | German, French, Italian and Portuguese have no native reviewer. Narrow-window layouts, long labels, clipping, reachable actions and every appearance preset still need visual review in all six languages. |
+| Distribution | Production build passes. The actual stage 5 NSIS archive again passes `check-packaged-i18n.mjs` for all six complete native and renderer catalogs. Effective installer configuration and generated NSIS mappings pass. Stage 5 Windows review observed six selector choices and a Brazilian Portuguese welcome page, then canceled setup. | No installation was completed. Installed/portable distribution startup, full wizard flows in every language and reinstalls remain unverified manually. A valid configuration does not prove those interactions. |
+
+All commands below returned exit code 0 in the integrated audit:
+
+- `npm run i18n:check`: catalog, source-key, renderer/native/generated HTML and identical-value validation.
+- `npm run installer:check`: the effective configuration, registry mappings and NSIS selector contracts.
+- `npm run lint`: TypeScript compilation checks.
+- `npm test`: 272 tests, 271 passed, zero failed, one skipped. The skipped test is the existing opt-in
+  activation of a selected installed Microsoft Store app, not a localization test. All 95 localization
+  tests and five onboarding/text-menu tests passed.
+- `npm run build`: all configured production entries built. The existing large-chunk warning remains.
+- `node scripts/smoke.mjs`: source/domain checks, GitHub action smoke, localization/installer guards and
+  38 dev-server/workspace/native tests passed.
+- `node scripts/check-packaged-i18n.mjs release/i18n-stage5/win-unpacked/resources/app.asar`:
+  all six complete native and renderer catalogs matched their current source catalogs.
+
+Command output was retained in the system temporary directory under `cyberlauncher-stage6-*.log`.
+These local diagnostic files are not repository deliverables. The archived package comes from stage 5;
+stage 6 did not rebuild an installer, install an application or publish assets.
+
+The previously completed [Windows and Ubuntu CI run](https://github.com/CyberGems/CyberLauncher/actions/runs/47299280951)
+passed for the stage 5 watcher fix, including Windows NSIS packaging and archived-catalog validation.
+The fresh local command results above are separate evidence for this documentation audit.
+
+### Documentation and suite status
+
+README and its Spanish counterpart now describe backup/name preservation and explicitly state the visual
+verification limit alongside the existing native-review disclaimer. The wiki's language guide, Settings,
+Customization, FAQ, Home, Installation and Backup pages were updated in both languages. The review corrected
+the obsolete two-language list, old inline-catalog contribution instructions, restart advice and release-note
+fallback wording. English/Spanish heading levels and list counts match for each edited wiki pair.
+Edited wiki prose was checked for lines over 450 characters and pinned release versions.
+
+The local `../SUITE-I18N.md` CyberLauncher row now records six implemented languages, the shared registry,
+the measured catalog count and the three CI/package guards. It explicitly retains visual, native-review and
+installed/portable startup limitations. Other app rows were preserved. `C:/CyberGems` is not a Git repository,
+so this shared local status file has no commit or push destination; app and wiki changes are versioned
+separately in their own repositories.
+
+### Outstanding acceptance work
+
+1. Complete the manual six-language Windows matrix above in a dedicated review round, recording actual
+   results per locale and surface. Include repeated live switches, long-label/narrow-window layouts,
+   appearance presets, editable context menus, accessible names, focus and native/auxiliary windows.
+2. Review German, French, Italian and Portuguese (Brazil) with native speakers. Automated structural checks
+   and exact-value exceptions do not constitute linguistic approval.
+3. Validate installation/reinstallation and installed/portable startup using real distribution artifacts,
+   without changing updater behavior, artifact names or the normal user profile to hide access failures.
+
+No GUI was launched for this documentation stage. The app remains closed; its last reviewed profile was
+`%APPDATA%/CyberLauncher`, and the exact command for a future authorized UI review is `npm run dev`.
+The prior capture timeout remains a limit on visual evidence, not a passing screenshot check.

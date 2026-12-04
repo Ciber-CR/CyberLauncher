@@ -3,6 +3,8 @@ import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
@@ -42,6 +44,32 @@ test('patched tar preserves builder and node-gyp extraction with strip and entry
     filter: (name, entry) => entry.type === 'Directory' || name.endsWith('.h') });
   assert.equal(await readFile(path.join(output, 'include', 'node.h'), 'utf8'), 'header fixture\n');
   await assert.rejects(stat(path.join(output, 'ignored.txt')), { code: 'ENOENT' });
+  const streamedOutput = path.join(root, 'streamed');
+  await mkdir(streamedOutput);
+  // This is the stream boundary used when node-gyp downloads Node headers on Linux.
+  await pipeline(tar.create({ cwd: source, gzip: true }, ['node']),
+    gypRequire('tar').extract({ cwd: streamedOutput, strip: 1,
+      filter: (name, entry) => entry.type === 'Directory' || name.endsWith('.h') }));
+  assert.equal(await readFile(path.join(streamedOutput, 'include', 'node.h'), 'utf8'), 'header fixture\n');
+  await assert.rejects(stat(path.join(streamedOutput, 'ignored.txt')), { code: 'ENOENT' });
+});
+
+test('tar stream adapter propagates extraction errors before pipeline completion', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'cyberlauncher-tar-error-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await writeFile(path.join(root, 'fixture.h'), 'fixture');
+  const tar = builderRequire('tar');
+  const failure = new Error('fixture extraction failure');
+  await assert.rejects(pipeline(tar.create({ cwd: root }, ['fixture.h']),
+    tar.extract({ cwd: root, filter() { throw failure; } })), error => error === failure);
+});
+
+test('tar stream adapter cancels extraction when its download source fails', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'cyberlauncher-tar-cancel-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const failure = new Error('fixture download failure');
+  const source = Readable.from((async function* () { yield Buffer.alloc(100); throw failure; })());
+  await assert.rejects(pipeline(source, builderRequire('tar').extract({ cwd: root })), error => error === failure);
 });
 
 test('patched updater YAML parser preserves release manifest fields', () => {

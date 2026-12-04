@@ -75,6 +75,7 @@
     "happy-dom": "^21.0.4",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.1.14",
+    "tar": "file:packages/tar-node-streams",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
     "vite": "^6.4.6",
@@ -83,7 +84,7 @@
   },
   "overrides": {
     "minimatch@>=7.0.0 <11.0.8": "^11.0.8",
-    "tar@^7.0.0": "^8.0.2"
+    "tar": "$tar"
   },
   "allowScripts": {
     "node-pty@1.1.0": true

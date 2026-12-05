@@ -4,6 +4,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMe
 import { createPortal } from 'react-dom';
 import { translations, TranslationKey } from './locales';
 import { formatRelativeTime } from './historyRelativeTime';
+import { applyRefreshedIcons } from './iconRefresh';
 import {
   DEFAULT_BG_IMAGE,
   PRESET_IMAGES,
@@ -4433,10 +4434,7 @@ export default function App() {
         const res = await window.electronAPI!.refreshAllAppIcons(payload, false);
         if (res && res.success && res.updatedIcons && Object.keys(res.updatedIcons).length > 0) {
           console.log('[ICONS] Auto-check refreshed icons for', Object.keys(res.updatedIcons).length, 'apps');
-          setApps(prev => prev.map(app => {
-            const freshIcon = res.updatedIcons[app.id];
-            return freshIcon ? { ...app, iconPath: freshIcon } : app;
-          }));
+          setApps(prev => applyRefreshedIcons(prev, res.updatedIcons));
         }
       } catch (err) {
         console.warn('[ICONS] Startup auto-check error:', err);
@@ -5355,10 +5353,7 @@ export default function App() {
       if (res && res.success) {
         const updatedCount = res.updatedIcons ? Object.keys(res.updatedIcons).length : 0;
         if (updatedCount > 0) {
-          setApps(prev => prev.map(app => {
-            const freshIcon = res.updatedIcons[app.id];
-            return freshIcon ? { ...app, iconPath: freshIcon } : app;
-          }));
+          setApps(prev => applyRefreshedIcons(prev, res.updatedIcons));
         }
         const feedbackMsg = t('settings_icons_success', {
           count: String(updatedCount),

@@ -117,6 +117,34 @@ suppression. The original 100-write reproduction now has zero failures and ends 
 reopen the file and compare complete snapshots. This does not guarantee unacknowledged writes survive
 forced termination, power loss, disk failure or an unrelated process overwriting the file.
 
+## UWP icon discovery
+
+The startup icon errors were reproduced with the old extractor: an uninstalled package exited with
+status 1 and empty stdout/stderr. Google, Arc and Copilot were the three uncached misses observed at
+startup. Unigram is also uninstalled but retains a cached icon. Read-only checks of the twelve stored
+UWP shortcuts found assets for the other eight; no packages or shortcuts were removed or activated.
+
+`electron/uwp-icon.ts` returns structured negative results for absent packages, application IDs, visual
+elements and assets. Genuine Appx query failures, invalid XML, unreadable assets and timeouts still
+report diagnostics and allow the Shell fallback. A complete miss retains the existing shortcut and
+artwork rather than reporting a successful extraction or clearing data.
+
+The helper invokes Windows PowerShell explicitly and asynchronously, with JSON input rather than
+interpolating AUMIDs into PowerShell or XPath. XML external entities are disabled. Manifest assets stay
+package-relative, and resource selection supports VisualElements namespaces and qualified icon variants.
+See Microsoft's [VisualElements attributes](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-uap-visualelements)
+and [uap3 namespace](https://learn.microsoft.com/ms-my/uwp/schemas/appxpackage/uapmanifestschema/element-uap3-visualelements-manual).
+
+Manifest queries no longer create temporary scripts. The single-item Shell fallback owns a temporary
+output directory and removes it in `finally`, including on misses or execution failures. Existing old
+temporary files are not swept. Startup and manual refresh share `src/iconRefresh.ts`, which only applies
+nonempty icon paths to existing IDs and preserves every other shortcut field.
+
+`tests/uwp-icon.test.ts` exercises the real PowerShell/XML/resource-selection code against controlled
+package fixtures, actual missing-package lookup on Windows, diagnostic failures, timeouts, hostile
+AUMID data, fallback, and persistence/reopen of custom shortcut data. Windows-only cases are explicitly
+skipped on Linux. These checks do not establish visual quality in every DPI mode or reinstall missing apps.
+
 ## Verification
 
 `npm ci` must reproduce the lockfile. `npm audit` runs in the Windows and Linux test jobs without
@@ -138,6 +166,10 @@ running the packaging checks in their native Node context, as described above.
 
 ## Remediation verification record
 
+- The UWP icon follow-up passed its 13 new regressions, all 356 enabled suite tests and 215 smoke tests on Windows.
+  One existing opt-in Store activation test remained skipped. Typecheck and localization/installer guards passed; live read-only lookup found assets for eight stored UWP shortcuts and identified four absent packages.
+  Production build passed. Development startup recorded the three expected package misses without the earlier extraction errors; the before/after digest of all 78 shortcuts' non-icon fields, categories, favorites, taskbar pins and language matched, and all twelve stored UWP icon paths also matched. No Shell fallback output directories remained.
+  Visual inspection was blocked by Computer Use reporting `Transport closed`, including on reset. The normal-profile development instance remained running in the tray; this is not a completed visual review.
 - The configuration persistence follow-up passed all 343 enabled tests, with one existing opt-in Store activation test skipped.
   Its 11 new persistence regressions also passed in smoke; the complete smoke run passed 202 tests. Typecheck, localization/installer guards and production build passed.
   Development startup and a renderer reload saved without configuration errors in the observed log. The normal profile's 78 apps, categories, favorites, taskbar pins and language retained the same before/after digest.

@@ -118,6 +118,34 @@ JSON inválido, restauraciones y supresión de recargas. La reproducción origin
 y en la revisión 99. Se reabre el archivo y se comparan capturas completas. Esto no garantiza que escrituras
 sin confirmar sobrevivan a terminación forzada, pérdida de energía, fallo del disco o sobrescritura externa.
 
+## Búsqueda de iconos UWP
+
+Se reprodujeron los errores de arranque con el extractor anterior: un paquete desinstalado terminaba con
+código 1 y sin salida ni diagnóstico. Google, Arc y Copilot eran los tres casos sin caché observados al
+iniciar. Unigram también está desinstalado, pero conserva un icono en caché. La comprobación de solo lectura
+de los doce accesos UWP encontró recursos para los otros ocho; no se eliminaron ni activaron paquetes o accesos.
+
+`electron/uwp-icon.ts` devuelve resultados negativos estructurados para paquetes, identificadores de app,
+elementos visuales y recursos ausentes. Los fallos reales de Appx, XML inválido, recursos ilegibles y tiempos
+agotados siguen informando del diagnóstico y permiten el fallback del Shell. Un fallo completo conserva
+el acceso y su icono existente, sin afirmar que se extrajo un icono ni vaciar sus datos.
+
+El helper invoca Windows PowerShell explícitamente y de forma asíncrona, con entrada JSON en lugar de
+insertar AUMID en código PowerShell o XPath. Se desactivan las entidades XML externas. Los recursos deben
+ser relativos al paquete y la selección admite espacios de nombres de VisualElements y variantes del icono.
+Véanse los [atributos de VisualElements](https://learn.microsoft.com/uwp/schemas/appxpackage/uapmanifestschema/element-uap-visualelements)
+y el [espacio de nombres uap3](https://learn.microsoft.com/ms-my/uwp/schemas/appxpackage/uapmanifestschema/element-uap3-visualelements-manual) de Microsoft.
+
+Las consultas de manifiestos ya no crean scripts temporales. El fallback individual del Shell usa un
+directorio temporal propio y lo elimina en `finally`, incluso ante recursos ausentes o fallos de ejecución.
+No se hace limpieza general de temporales antiguos. El refresco inicial y manual comparten `src/iconRefresh.ts`,
+que solo aplica rutas de icono no vacías a identificadores existentes y conserva los demás campos del acceso.
+
+`tests/uwp-icon.test.ts` ejecuta el código real de PowerShell, XML y selección de recursos sobre paquetes
+de prueba controlados, consulta un paquete realmente ausente en Windows y cubre errores, tiempos agotados,
+AUMID hostiles, fallback y conservación de datos personalizados al guardar y reabrir. Los casos exclusivos
+de Windows se omiten explícitamente en Linux. No se da por comprobada la calidad visual en todos los DPI ni se reinstalan apps ausentes.
+
 ## Verificación
 
 `npm ci` debe reproducir el lockfile. `npm audit` se ejecuta en las tareas de pruebas de Windows y Linux,
@@ -139,6 +167,10 @@ interoperabilidad ASAR/TSX se corrigió ejecutando los checks del empaquetador c
 
 ## Registro de verificación de la corrección
 
+- El mantenimiento de iconos UWP pasó sus 13 regresiones nuevas, las 356 pruebas activadas y las 215 pruebas de smoke en Windows.
+  Se mantuvo omitido un caso optativo existente de Store. Pasaron TypeScript e idiomas/instalador; la consulta real de solo lectura encontró recursos para ocho accesos UWP guardados e identificó cuatro paquetes ausentes.
+  Pasó la compilación de producción. El arranque registró los tres paquetes ausentes sin los errores anteriores; coincidió la huella previa y posterior de todos los campos salvo icono de los 78 accesos, categorías, favoritos, accesos de la barra e idioma. También coincidieron las doce rutas de iconos UWP y no quedaron directorios de salida del fallback del Shell.
+  La inspección visual quedó bloqueada porque Computer Use devolvió `Transport closed`, incluso al reiniciarlo. La instancia de desarrollo con el perfil habitual siguió en bandeja; no cuenta como revisión visual completada.
 - El mantenimiento de persistencia de configuración pasó las 343 pruebas activadas y omitió un caso optativo existente de Store.
   Sus 11 nuevas regresiones también pasaron en smoke; la ejecución completa de smoke pasó 202 pruebas. Pasaron TypeScript, idiomas, instalador y compilación de producción.
   El arranque de desarrollo y una recarga del renderer guardaron sin errores de configuración en el registro observado. Las 78 apps, categorías, favoritos, accesos de la barra e idioma conservaron la misma huella antes y después en el perfil habitual.

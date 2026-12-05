@@ -4,6 +4,7 @@ import { normalizeWorkspaceConfig, resolveWorkspaceLanguage, workspaceSettings }
 import { resolveLanguage, languageInfo, type LanguageCode } from '../shared/i18n/languages';
 import { createGitHubStarAction } from './github-star';
 import { createConfigPersistence } from './config-persistence';
+import { extractUwpIcon, runWindowsPowerShell } from './uwp-icon';
 import { app, BrowserWindow, ipcMain, shell, Tray, Menu, globalShortcut, screen, nativeImage, dialog, protocol, net, powerMonitor, Notification } from 'electron';
 
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -3224,123 +3225,33 @@ foreach ($p in $paths) {
 /** Extrae el icono original en alta resolución (256x256) mediante IShellItemImageFactory sin badges de flecha de acceso directo */
 async function extractShellItemIcon(itemPath: string): Promise<Buffer | null> {
   if (!itemPath) return null;
-  const escaped = itemPath.replace(/'/g, "''");
   const csharp = SHELL_ITEM_ICON_CSHARP_LINES.join('\n');
+  const outputDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cl-shellitem-'));
+  const outputPath = path.join(outputDir, 'icon.png');
 
   const psScript = `
-$ErrorActionPreference = 'SilentlyContinue'
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Console]::InputEncoding = New-Object System.Text.UTF8Encoding($false)
+$request = [Console]::In.ReadToEnd() | ConvertFrom-Json
 $code = @'
 ${csharp}
 '@
 Add-Type -TypeDefinition $code -ReferencedAssemblies System.Drawing
-$tmp = [System.IO.Path]::GetTempFileName() + '.png'
-$res = [ShellItemIconHelper]::SaveIcon('${escaped}', $tmp, 256)
-if ($res -and (Test-Path $res)) { [Console]::WriteLine($res) }
+[void][ShellItemIconHelper]::SaveIcon($request.itemPath, $request.outputPath, 256)
 `;
 
-  const tmpPs = path.join(os.tmpdir(), `cl-shellitem-${Date.now()}-${Math.random().toString(36).slice(2)}.ps1`);
   try {
-    await fs.promises.writeFile(tmpPs, psScript, 'utf-8');
-    const out = execSync(`powershell -NoProfile -ExecutionPolicy Bypass -File "${tmpPs}"`, {
-      encoding: 'utf-8',
-      timeout: 8000,
-      windowsHide: true,
-    }).trim();
-    if (out && fs.existsSync(out)) {
-      const buf = await fs.promises.readFile(out);
-      await fs.promises.unlink(out).catch(() => {});
-      return buf;
-    }
+    await runWindowsPowerShell(psScript, { itemPath, outputPath }, 8000);
+    if (fs.existsSync(outputPath)) return await fs.promises.readFile(outputPath);
   } catch (e: any) {
     console.warn('[ICON] extractShellItemIcon error:', e?.message || e);
   } finally {
-    await fs.promises.unlink(tmpPs).catch(() => {});
+    await fs.promises.rm(outputDir, { recursive: true, force: true });
   }
   return null;
 }
 
-/** Extrae el icono original en alta resolución de paquetes UWP/MSIX sin badges de accesos directos */
-async function extractUwpIcon(aumid: string): Promise<Buffer | null> {
-  const parts = aumid.split('!');
-  if (parts.length < 2) {
-    return await extractShellItemIcon(`shell:AppsFolder\\${aumid}`);
-  }
-  const family = parts[0];
-  const appId = parts[1];
-
-  const psScript = `
-$ErrorActionPreference = 'SilentlyContinue'
-$pkg = Get-AppxPackage | Where-Object { $_.PackageFamilyName -eq '${family}' } | Select-Object -First 1
-if (-not $pkg -or -not $pkg.InstallLocation) { exit 1 }
-$dir = $pkg.InstallLocation
-[xml]$manifest = Get-Content (Join-Path $dir 'AppxManifest.xml') -Raw
-$ns = New-Object Xml.XmlNamespaceManager $manifest.NameTable
-$ns.AddNamespace('ns', 'http://schemas.microsoft.com/appx/manifest/foundation/windows10')
-$ns.AddNamespace('uap', 'http://schemas.microsoft.com/appx/manifest/uap/windows10')
-$node = $manifest.SelectSingleNode("//ns:Application[@Id='${appId}']", $ns)
-if (-not $node) { $node = $manifest.SelectSingleNode("//Application[@Id='${appId}']") }
-if (-not $node) { exit 1 }
-$ve = $node.SelectSingleNode('uap:VisualElements', $ns)
-if (-not $ve) { $ve = $node.SelectSingleNode('VisualElements') }
-if (-not $ve) { exit 1 }
-
-$logoRel = ''
-foreach ($attr in @('Square44x44Logo', 'Square150x150Logo', 'Logo', 'SmallLogo')) {
-    if ($ve.Attributes[$attr] -and $ve.Attributes[$attr].Value) {
-        $logoRel = $ve.Attributes[$attr].Value
-        break
-    }
-}
-if (-not $logoRel) { exit 1 }
-
-$clean = $logoRel.Replace('/', '\\')
-$full = Join-Path $dir $clean
-$parent = Split-Path $full
-$baseName = [System.IO.Path]::GetFileNameWithoutExtension($full)
-$ext = [System.IO.Path]::GetExtension($full)
-
-if (Test-Path $parent) {
-    $best = (Get-ChildItem -Path $parent -Filter "$baseName*$ext" |
-        Sort-Object -Property @{ Expression = {
-            if ($_.Name -like '*targetsize-256*') { 1 }
-            elseif ($_.Name -like '*scale-200*') { 2 }
-            elseif ($_.Name -like '*targetsize-48*') { 3 }
-            elseif ($_.Name -like '*scale-100*') { 4 }
-            else { 5 }
-        }} | Select-Object -First 1)
-
-    if ($best) { [Console]::WriteLine($best.FullName) }
-}
-`;
-
-  try {
-    const tmpPs = path.join(os.tmpdir(), `cl-uwp-${Date.now()}-${Math.random().toString(36).slice(2)}.ps1`);
-    await fs.promises.writeFile(tmpPs, psScript, 'utf-8');
-    const out = execSync(`powershell -NoProfile -ExecutionPolicy Bypass -File "${tmpPs}"`, {
-      encoding: 'utf-8',
-      timeout: 6000,
-      windowsHide: true,
-    }).trim();
-    await fs.promises.unlink(tmpPs).catch(() => {});
-    if (out && fs.existsSync(out)) {
-      return await fs.promises.readFile(out);
-    }
-  } catch (e) {
-    console.warn('[ICON] extractUwpIcon manifest search error:', e);
-  }
-
-  // Fallback para paquetes dispersos/externos (e.g. Copilot) o cuando no hay archivos en InstallLocation
-  try {
-    const shellBuf = await extractShellItemIcon(`shell:AppsFolder\\${aumid}`);
-    if (shellBuf && shellBuf.length > 100) {
-      return shellBuf;
-    }
-  } catch (e) {
-    console.warn('[ICON] extractUwpIcon shell fallback error:', e);
-  }
-
-  return null;
-}
 
 function tryCompanionIcons(exePath: string): Buffer | null {
   try {
@@ -3439,7 +3350,7 @@ async function extractAndCacheIcon(
 
   // 1. Si es una app UWP/Microsoft Store, extraer logo oficial directamente del paquete sin flechas de acceso
   if (uwpAumid) {
-    pngBuffer = await extractUwpIcon(uwpAumid);
+    pngBuffer = await extractUwpIcon(uwpAumid, extractShellItemIcon);
     if (pngBuffer && pngHasOpaqueBlackCorners(pngBuffer)) pngBuffer = null;
   }
 

@@ -171,7 +171,34 @@ sigue exigiendo salir y volver a entrar en la esquina, conservando el contrato d
 Las 13 regresiones nuevas cubren arranque nativo lento, frescura, bloqueos, límites de reintento, cierre,
 respuestas tardías, datos inválidos y simulaciones del protocolo de escritorio seguro, junto con las
 pruebas existentes del gesto y del helper nativo. Las simulaciones no equivalen a revisar un diálogo real
-de UAC. La transición real de escritorio de UAC sigue sin verificarse en esta ronda y no debe darse por confirmada manualmente.
+de UAC. Más abajo se registra la prueba manual posterior de cancelación y reentrada en la esquina;
+no acredita todos los escenarios de UAC.
+
+### Cancelación manual de UAC y recuperación de hotspots (2026-12-05)
+
+Carlos repitió la prueba manual después de reiniciar Windows, usando `npm run dev` con el perfil habitual
+`%APPDATA%\CyberLauncher`. La sesión revisada comenzó a las 15:56:57, con PID principal 9980.
+La evidencia procede de esa sesión en `display-diagnostics.log` y de lo informado por Carlos.
+Todas las horas siguientes corresponden a Costa Rica (UTC-6).
+
+- A las 16:25:37, `hotspot-cursor-unavailable` registró el lanzador oculto. A las 16:25:49,
+  `hotspot-cursor-available` seguía registrándolo oculto. No hubo apertura, restauración ni activación
+  de hotspots durante ese intervalo ni inmediatamente después de recuperarse el cursor.
+- A las 16:26:34, la esquina superior izquierda del monitor primario produjo una apertura. La ventana
+  seguía visible a las 16:26:42 después de perder el foco. Esto corrobora la recuperación tras la salida
+  y reentrada informadas; los registros no contienen la trayectoria completa del cursor.
+- No se observaron errores ni reinicios del helper durante la prueba con UAC. El helper nativo existente
+  siguió ejecutándose. Las comparaciones SHA-256 confirmaron que el código y binario nativos, las
+  protecciones del proceso principal, el gesto y el transporte del cursor no cambiaron respecto a la referencia previa.
+
+El posible fallo inicial del monitor primario queda **no confirmado**. A las 16:24:22, su esquina superior
+izquierda sí registró una acción, pero con `opening: false`: la ventana ya estaba visible y se ocultó.
+El secundario la abrió a las 16:24:39 y el primario registró aperturas posteriores. Esto puede explicar
+la impresión inicial, pero no demuestra que se atendiera un intento anterior: los registros guardan
+las activaciones aceptadas, no todos los movimientos del cursor ni los intentos descartados.
+
+Queda verificado el caso observado de cancelación de UAC y recuperación, no todos los escenarios de
+elevación o varios monitores. No se modificaron el fix, los binarios ni la configuración para esta revisión.
 
 ## Verificación
 
@@ -197,7 +224,8 @@ interoperabilidad ASAR/TSX se corrigió ejecutando los checks del empaquetador c
 - El mantenimiento del transporte de hotspots pasó 19 pruebas de hotspots (13 nuevas), las 378 pruebas activadas y las 243 pruebas de smoke en Windows.
   Se mantuvo omitido un caso optativo existente de Store. Pasaron TypeScript, idiomas/instalador y compilación de producción.
   El arranque de desarrollo observado, con el perfil habitual, no tuvo timeout y mantuvo un único helper nativo; coincidió la huella previa y posterior del espacio de trabajo y preferencias de hotspots. Los cuatro archivos de código/binario de protección de UAC indicados arriba conservaron sus SHA-256 originales.
-  Computer Use siguió desconectado (`Transport closed`, incluso al reiniciarlo); la transición interactiva de UAC y la revisión visual siguen sin verificarse.
+  Computer Use estuvo desconectado durante la revisión inicial (`Transport closed`, incluso al reiniciarlo).
+  La prueba manual posterior de cancelación de UAC y recuperación de hotspots se documenta arriba; no sustituye una revisión visual más amplia.
 - El mantenimiento de iconos UWP pasó sus 13 regresiones nuevas, las 356 pruebas activadas y las 215 pruebas de smoke en Windows.
   Se mantuvo omitido un caso optativo existente de Store. Pasaron TypeScript e idiomas/instalador; la consulta real de solo lectura encontró recursos para ocho accesos UWP guardados e identificó cuatro paquetes ausentes.
   Pasó la compilación de producción. El arranque registró los tres paquetes ausentes sin los errores anteriores; coincidió la huella previa y posterior de todos los campos salvo icono de los 78 accesos, categorías, favoritos, accesos de la barra e idioma. También coincidieron las doce rutas de iconos UWP y no quedaron directorios de salida del fallback del Shell.

@@ -168,8 +168,34 @@ and re-entry before a corner can activate, preserving the contract of the earlie
 
 The 13 added transport regressions cover slow native startup, freshness, hangs, retry limits, teardown,
 late replies, invalid data and secure-desktop protocol simulations alongside the existing gesture and
-native-helper tests. These simulations do not constitute an interactive UAC prompt review. An actual
-UAC desktop transition remains unverified in this round; it must not be described as manually confirmed.
+native-helper tests. These simulations do not constitute an interactive UAC prompt review. The later
+manual cancellation and corner re-entry check is recorded below; it does not establish every UAC scenario.
+
+### Manual UAC cancellation and hotspot recovery (2026-12-05)
+
+Carlos repeated the manual test after restarting Windows, using `npm run dev` with the normal
+`%APPDATA%\CyberLauncher` profile. The reviewed session started at 15:56:57, main PID 9980.
+Evidence comes from that session in `display-diagnostics.log` and Carlos's report.
+All times below are Costa Rica time (UTC-6).
+
+- At 16:25:37, `hotspot-cursor-unavailable` recorded the launcher as hidden. At 16:25:49,
+  `hotspot-cursor-available` still recorded it as hidden. No window show, restore or hotspot toggle
+  occurred during that interval or immediately after cursor availability returned.
+- At 16:26:34, the top-left corner of the primary monitor triggered one opening. The window remained
+  visible at 16:26:42 after losing focus. This corroborates recovery after the reported exit and re-entry;
+  the logs do not record the complete cursor trajectory.
+- No helper errors or restarts were observed during the UAC test. The existing native helper remained
+  running. SHA-256 comparisons confirmed that the native source/binary, main-process guards, gesture
+  handling and cursor transport files were unchanged from the pre-test baseline.
+
+The possible initial failure on the primary monitor remains **unconfirmed**. At 16:24:22, its top-left
+corner did register a toggle, but with `opening: false`: the window was already visible and was hidden.
+The secondary monitor opened it at 16:24:39, and the primary monitor registered subsequent openings.
+This can explain the initial impression, but does not prove that an earlier attempt was handled:
+the logs record accepted activations, not every cursor movement or rejected attempt.
+
+This verifies the observed UAC cancellation and recovery case, not all elevation or multi-monitor
+scenarios. No fix, binary or configuration changes were made for this review.
 
 ## Verification
 
@@ -195,7 +221,8 @@ running the packaging checks in their native Node context, as described above.
 - The hotspot transport follow-up passed 19 hotspot tests (13 new), all 378 enabled suite tests and 243 smoke tests on Windows.
   One existing opt-in Store activation case remained skipped. Typecheck, localization/installer guards and production build passed.
   One observed normal-profile development startup had no helper timeout and retained one native helper; the workspace and hotspot preference digest matched before/after. The four UAC guard source/binary files listed above retained their original SHA-256 digests.
-  Computer Use remained disconnected (`Transport closed`, including reset), so an interactive UAC transition and visual review remain unverified.
+  Computer Use was disconnected during the initial review (`Transport closed`, including reset).
+  The later manual UAC cancellation and hotspot recovery check is documented above; it does not replace a broader visual review.
 - The UWP icon follow-up passed its 13 new regressions, all 356 enabled suite tests and 215 smoke tests on Windows.
   One existing opt-in Store activation test remained skipped. Typecheck and localization/installer guards passed; live read-only lookup found assets for eight stored UWP shortcuts and identified four absent packages.
   Production build passed. Development startup recorded the three expected package misses without the earlier extraction errors; the before/after digest of all 78 shortcuts' non-icon fields, categories, favorites, taskbar pins and language matched, and all twelve stored UWP icon paths also matched. No Shell fallback output directories remained.

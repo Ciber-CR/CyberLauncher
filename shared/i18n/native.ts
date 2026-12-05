@@ -58,6 +58,7 @@ export function trayPinLabels(language: LanguageCode) {
     gotIt: translate(language, 'native_pin_gotIt'),
     openSettings: translate(language, 'native_pin_openSettings'),
     dismiss: translate(language, 'native_pin_dismiss'),
+    close: translate(language, 'native_pin_close'),
   };
 }
 export function suiteDescriptions(language: LanguageCode): Record<string, string> {

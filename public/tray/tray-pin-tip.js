@@ -48,7 +48,8 @@ function updateUI(data) {
   dontShowLabel.textContent = t.dontShow;
   gotItBtn.textContent = t.gotIt;
   settingsBtnLabel.textContent = t.openSettings;
-  closeBtn.setAttribute('aria-label', t.dismiss);
+  // "Close" wording, standardized suite-wide for the X button.
+  closeBtn.setAttribute('aria-label', t.close);
 
   if (edge === 'top') {
     cardWrapEl.className = 'card-wrap edge-top';

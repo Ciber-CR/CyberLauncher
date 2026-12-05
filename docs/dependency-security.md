@@ -145,6 +145,32 @@ package fixtures, actual missing-package lookup on Windows, diagnostic failures,
 AUMID data, fallback, and persistence/reopen of custom shortcut data. Windows-only cases are explicitly
 skipped on Linux. These checks do not establish visual quality in every DPI mode or reinstall missing apps.
 
+## Hotspot helper startup and UAC protection
+
+The startup log recorded a cursor timeout followed by recovery roughly five seconds later. The helper
+client used the same 300 ms response deadline for process startup and warm reads. A controlled native
+fixture that waits 650 ms before serving requests reproduced the failure before this correction.
+
+`electron/windows-hotspot-cursor.ts` now allows up to two seconds for the first valid response while
+retaining the 300 ms warm-read deadline. This is a transport allowance: samples older than 250 ms are
+discarded, including a slow first response. A healthy process stays available for the next fresh request.
+The main process also retains its existing 250 ms freshness check.
+
+Actual failures settle the pending read to null and retry with exponential backoff from 500 ms to a
+five-second cap. Retries wait for the retiring process to close. Valid replies, including `unavailable`,
+reset failure backoff; secure-desktop unavailability does not restart a healthy helper. Stop, pipe errors,
+invalid samples and process exit cancel pending timers, and replies from old connections are ignored.
+
+The native desktop checks and helper binary, `electron/main.ts` window/elevation guards and
+`electron/hotspot-gesture.ts` were preserved byte for byte. No consent-process polling, cursor fallback,
+desktop switching or window activation bypass was added. Unknown samples still require a verified exit
+and re-entry before a corner can activate, preserving the contract of the earlier UAC repair.
+
+The 13 added transport regressions cover slow native startup, freshness, hangs, retry limits, teardown,
+late replies, invalid data and secure-desktop protocol simulations alongside the existing gesture and
+native-helper tests. These simulations do not constitute an interactive UAC prompt review. An actual
+UAC desktop transition remains unverified in this round; it must not be described as manually confirmed.
+
 ## Verification
 
 `npm ci` must reproduce the lockfile. `npm audit` runs in the Windows and Linux test jobs without
@@ -166,6 +192,10 @@ running the packaging checks in their native Node context, as described above.
 
 ## Remediation verification record
 
+- The hotspot transport follow-up passed 19 hotspot tests (13 new), all 378 enabled suite tests and 243 smoke tests on Windows.
+  One existing opt-in Store activation case remained skipped. Typecheck, localization/installer guards and production build passed.
+  One observed normal-profile development startup had no helper timeout and retained one native helper; the workspace and hotspot preference digest matched before/after. The four UAC guard source/binary files listed above retained their original SHA-256 digests.
+  Computer Use remained disconnected (`Transport closed`, including reset), so an interactive UAC transition and visual review remain unverified.
 - The UWP icon follow-up passed its 13 new regressions, all 356 enabled suite tests and 215 smoke tests on Windows.
   One existing opt-in Store activation test remained skipped. Typecheck and localization/installer guards passed; live read-only lookup found assets for eight stored UWP shortcuts and identified four absent packages.
   Production build passed. Development startup recorded the three expected package misses without the earlier extraction errors; the before/after digest of all 78 shortcuts' non-icon fields, categories, favorites, taskbar pins and language matched, and all twelve stored UWP icon paths also matched. No Shell fallback output directories remained.

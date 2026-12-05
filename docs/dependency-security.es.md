@@ -146,6 +146,33 @@ de prueba controlados, consulta un paquete realmente ausente en Windows y cubre 
 AUMID hostiles, fallback y conservación de datos personalizados al guardar y reabrir. Los casos exclusivos
 de Windows se omiten explícitamente en Linux. No se da por comprobada la calidad visual en todos los DPI ni se reinstalan apps ausentes.
 
+## Arranque del helper de hotspots y protección de UAC
+
+El registro de arranque mostró un timeout del cursor y una recuperación unos cinco segundos después.
+El cliente aplicaba el mismo plazo de 300 ms al arranque del proceso y a las lecturas posteriores. Un
+helper nativo de prueba que espera 650 ms antes de atender peticiones reprodujo el fallo antes de corregirlo.
+
+`electron/windows-hotspot-cursor.ts` admite ahora hasta dos segundos para la primera respuesta válida
+y conserva el plazo de 300 ms para las siguientes. Es una tolerancia de transporte: se descartan las
+muestras de más de 250 ms, incluida la primera si tarda demasiado. El proceso sano queda disponible para
+la siguiente lectura reciente. El proceso principal conserva además su comprobación existente de 250 ms.
+
+Los fallos reales resuelven la lectura pendiente con null y reintentan con espera exponencial desde
+500 ms hasta un máximo de cinco segundos. El reintento espera a que cierre el proceso anterior. Las
+respuestas válidas, incluida `unavailable`, reinician esa espera; la indisponibilidad del escritorio seguro
+no reinicia un helper sano. Cierre, errores de canal, muestras inválidas y salida del proceso cancelan los
+temporizadores pendientes; se ignoran las respuestas de conexiones anteriores.
+
+Se conservaron byte a byte las comprobaciones nativas de escritorio y su binario, las protecciones de
+ventana/elevación de `electron/main.ts` y `electron/hotspot-gesture.ts`. No se añadió sondeo de consent.exe,
+fallback de cursor, cambio de escritorio ni evasión de las protecciones de activación. Una muestra desconocida
+sigue exigiendo salir y volver a entrar en la esquina, conservando el contrato del arreglo anterior de UAC.
+
+Las 13 regresiones nuevas cubren arranque nativo lento, frescura, bloqueos, límites de reintento, cierre,
+respuestas tardías, datos inválidos y simulaciones del protocolo de escritorio seguro, junto con las
+pruebas existentes del gesto y del helper nativo. Las simulaciones no equivalen a revisar un diálogo real
+de UAC. La transición real de escritorio de UAC sigue sin verificarse en esta ronda y no debe darse por confirmada manualmente.
+
 ## Verificación
 
 `npm ci` debe reproducir el lockfile. `npm audit` se ejecuta en las tareas de pruebas de Windows y Linux,
@@ -167,6 +194,10 @@ interoperabilidad ASAR/TSX se corrigió ejecutando los checks del empaquetador c
 
 ## Registro de verificación de la corrección
 
+- El mantenimiento del transporte de hotspots pasó 19 pruebas de hotspots (13 nuevas), las 378 pruebas activadas y las 243 pruebas de smoke en Windows.
+  Se mantuvo omitido un caso optativo existente de Store. Pasaron TypeScript, idiomas/instalador y compilación de producción.
+  El arranque de desarrollo observado, con el perfil habitual, no tuvo timeout y mantuvo un único helper nativo; coincidió la huella previa y posterior del espacio de trabajo y preferencias de hotspots. Los cuatro archivos de código/binario de protección de UAC indicados arriba conservaron sus SHA-256 originales.
+  Computer Use siguió desconectado (`Transport closed`, incluso al reiniciarlo); la transición interactiva de UAC y la revisión visual siguen sin verificarse.
 - El mantenimiento de iconos UWP pasó sus 13 regresiones nuevas, las 356 pruebas activadas y las 215 pruebas de smoke en Windows.
   Se mantuvo omitido un caso optativo existente de Store. Pasaron TypeScript e idiomas/instalador; la consulta real de solo lectura encontró recursos para ocho accesos UWP guardados e identificó cuatro paquetes ausentes.
   Pasó la compilación de producción. El arranque registró los tres paquetes ausentes sin los errores anteriores; coincidió la huella previa y posterior de todos los campos salvo icono de los 78 accesos, categorías, favoritos, accesos de la barra e idioma. También coincidieron las doce rutas de iconos UWP y no quedaron directorios de salida del fallback del Shell.

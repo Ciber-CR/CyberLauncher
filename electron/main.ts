@@ -3,6 +3,7 @@ import { nativeTrayLabels, trayMenuLabels, trayPinLabels, suiteDescriptions, des
 import { normalizeWorkspaceConfig, resolveWorkspaceLanguage, workspaceSettings } from '../shared/i18n/workspace';
 import { resolveLanguage, languageInfo, type LanguageCode } from '../shared/i18n/languages';
 import { createGitHubStarAction } from './github-star';
+import { createConfigPersistence } from './config-persistence';
 import { app, BrowserWindow, ipcMain, shell, Tray, Menu, globalShortcut, screen, nativeImage, dialog, protocol, net, powerMonitor, Notification } from 'electron';
 
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -48,7 +49,6 @@ import {
   pruneOrphanWallpapers,
   parseValidBackupJson,
   writeFileAtomicSync,
-  writeFileAtomic,
   extractIconCacheFileName,
 } from '../shared/backupIcons';
 
@@ -157,7 +157,6 @@ let hotspotRevision = 0;
 let screenLocked = false;
 let systemSuspended = false;
 let elevatedLaunches = 0;
-let isSavingConfig = false;
 let isDialogOpen = false;
 /** React UI modals (e.g. Add/Edit App) that must block hide-on-blur independently of native dialogs. */
 let isUiModalOpen = false;
@@ -390,6 +389,7 @@ function isCursorNearTrayIcon(): boolean {
 
 const STATE_FILE = path.join(app.getPath('userData'), 'window-state.json');
 const CONFIG_FILE = path.join(app.getPath('userData'), 'cyber-launcher-config.json');
+const configPersistence = createConfigPersistence(CONFIG_FILE);
 const DESKTOP_CYBERBOT_POSITION_FILE = path.join(app.getPath('userData'), 'cyberbot-desktop-position.json');
 
 function getDefaultBackupsDir(): string {
@@ -473,12 +473,7 @@ async function runAutoBackup(reason: 'schedule' | 'startup' | 'manual'): Promise
 
     const now = new Date().toISOString();
     try {
-      const latestRaw = fs.existsSync(CONFIG_FILE) ? fs.readFileSync(CONFIG_FILE, 'utf-8') : rawConfig;
-      const latestConfig = parseValidBackupJson(latestRaw) || parsedConfig;
-      latestConfig.autoBackupLast = now;
-      isSavingConfig = true;
-      writeFileAtomicSync(CONFIG_FILE, JSON.stringify(latestConfig, null, 2));
-      setTimeout(() => { isSavingConfig = false; }, 350);
+      await configPersistence.update(current => current ? { ...current, autoBackupLast: now } : null);
     } catch (err) {
       console.error('[BACKUP] Failed to record autoBackupLast in config:', err);
     }
@@ -721,15 +716,10 @@ function readPreferredMonitorId(): string | null {
   return null;
 }
 
-function persistSelectedMonitorInConfig(monitorId: string) {
+async function persistSelectedMonitorInConfig(monitorId: string) {
   try {
-    if (!fs.existsSync(CONFIG_FILE)) return;
-    const config = parseValidBackupJson(fs.readFileSync(CONFIG_FILE, 'utf-8'));
-    if (!config || config.selectedMonitor === monitorId) return;
-    config.selectedMonitor = monitorId;
-    isSavingConfig = true;
-    writeFileAtomicSync(CONFIG_FILE, JSON.stringify(config, null, 2));
-    setTimeout(() => { isSavingConfig = false; }, 300);
+    await configPersistence.update(current => !current || current.selectedMonitor === monitorId
+      ? null : { ...current, selectedMonitor: monitorId });
   } catch (e) {
     console.error('[MONITOR] Error persisting selectedMonitor in config:', e);
   }
@@ -1978,19 +1968,10 @@ function hasSeenTrayPinTip(): boolean {
   return false;
 }
 
-function setSeenTrayPinTip(seen: boolean) {
+async function setSeenTrayPinTip(seen: boolean) {
   try {
-    let cfg: Record<string, any> = {};
-    if (fs.existsSync(CONFIG_FILE)) {
-      const persisted = parseValidBackupJson(fs.readFileSync(CONFIG_FILE, 'utf-8'));
-      if (!persisted) return;
-      cfg = persisted;
-    }
-    cfg.hasSeenTrayPinTip = seen;
-    isSavingConfig = true;
-    writeFileAtomicSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
-    setTimeout(() => { isSavingConfig = false; }, 300);
-  } catch { /* ignore */ }
+    await configPersistence.update(current => ({ ...current, hasSeenTrayPinTip: seen }));
+  } catch (error) { console.error('[CONFIG] Failed to persist tray pin tip:', error); }
 }
 
 function getTrayPinTipHtmlPath(): string {
@@ -4549,9 +4530,9 @@ ConvertTo-Json -InputObject \$uwpApps
   });
 
   // --- Mover ventana a un monitor específico (o modo seguir cursor) ---
-  ipcMain.handle('set-monitor', (_event, monitorId: string) => {
+  ipcMain.handle('set-monitor', async (_event, monitorId: string) => {
     if (!mainWindow) return;
-    persistSelectedMonitorInConfig(monitorId);
+    await persistSelectedMonitorInConfig(monitorId);
 
     if (monitorId === MONITOR_FOLLOW_CURSOR) {
       placeWindowOnDisplay(getCursorDisplay());
@@ -5027,7 +5008,6 @@ foreach ($f in $wanted) {
   });
 
   ipcMain.handle('backup:restore', async (_event, fileName: string) => {
-    isSavingConfig = true;
     try {
       const targetDir = getActiveBackupsDir();
       const safeFile = path.basename(fileName);
@@ -5040,7 +5020,7 @@ foreach ($f in $wanted) {
       if (!restoredJson) {
         return { success: false, error: nativeText('native_error_backup_invalid') };
       }
-      await writeFileAtomic(CONFIG_FILE, restoredJson);
+      await configPersistence.restore(restoredJson);
       const parsedRestored = parseValidBackupJson(restoredJson);
       pruneOrphanWallpapers({
         wallpaperDir: getWallpapersDir(),
@@ -5054,8 +5034,6 @@ foreach ($f in $wanted) {
       return { success: true, content: restoredJson };
     } catch (err: any) {
       return { success: false, error: err?.message || String(err) };
-    } finally {
-      setTimeout(() => { isSavingConfig = false; }, 350);
     }
   });
 
@@ -5609,21 +5587,10 @@ foreach ($f in $wanted) {
 
   // --- Persistencia centralizada en userData ---
   ipcMain.handle('saveConfig', async (_event, config) => {
-    isSavingConfig = true;
     try {
       config = normalizeWorkspaceConfig(config, app.getLocale());
       const wasOnboarded = hasCompletedOnboarding();
-      // This preference belongs to the native tray popup, not the renderer's settings snapshot.
-      if (typeof config?.hasSeenTrayPinTip !== 'boolean' && fs.existsSync(CONFIG_FILE)) {
-        const persisted = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
-        if (typeof persisted.hasSeenTrayPinTip === 'boolean') {
-          config = { ...config, hasSeenTrayPinTip: persisted.hasSeenTrayPinTip };
-        }
-      }
-      const json = JSON.stringify(config, null, 2);
-      await writeFileAtomic(CONFIG_FILE, json);
-      // Pequeña pausa para asegurar que el watcher no capture la escritura parcial
-      await new Promise(r => setTimeout(r, 50));
+      await configPersistence.save(config);
       console.log('[CONFIG] Guardado:', CONFIG_FILE, 'apps:', config?.apps?.length || 0);
       if (config) {
         updateSystemAlertsConfig({
@@ -5646,18 +5613,15 @@ foreach ($f in $wanted) {
     } catch (e: any) {
       console.error('[CONFIG] Error saving:', e?.message || e);
       return false;
-    } finally {
-      // Esperar un poco mas antes de reactivar el watcher para evitar que el OS reporte el evento tarde
-      setTimeout(() => { isSavingConfig = false; }, 300);
     }
   });
 
   ipcMain.handle('loadConfig', async () => {
     try {
       console.log('[CONFIG] Ruta:', CONFIG_FILE);
-      if (fs.existsSync(CONFIG_FILE)) {
-        const raw = await fs.promises.readFile(CONFIG_FILE, 'utf-8');
-        const data = workspaceSettings(JSON.parse(raw));
+      const persisted = await configPersistence.read();
+      if (persisted) {
+        const data = workspaceSettings(persisted);
         console.log('[CONFIG] Cargado:', data.apps?.length || 0, 'apps');
         return data;
       }
@@ -5666,8 +5630,8 @@ foreach ($f in $wanted) {
       if (fs.existsSync(oldConfig)) {
         const raw = await fs.promises.readFile(oldConfig, 'utf-8');
         const data = workspaceSettings(JSON.parse(raw));
-        await writeFileAtomic(CONFIG_FILE, JSON.stringify(data, null, 2));
-        return data;
+        await configPersistence.update(current => current || data);
+        return workspaceSettings(await configPersistence.read());
       }
       return null;
     } catch (e) {
@@ -5966,22 +5930,22 @@ app.whenReady().then(() => {
       if (!fs.existsSync(CONFIG_FILE)) {
         console.log('[WATCH] Config file does not exist yet, watching directory');
       }
-      const watchTarget = fs.existsSync(CONFIG_FILE) ? CONFIG_FILE : configDir;
+      // Watch the parent: atomic replacement changes file identity, and a file
+      // watcher can retain a Windows handle to the destination being replaced.
+      const watchTarget = configDir;
       fs.watch(watchTarget, (eventType, filename) => {
         // Ignorar cambios generados por esta misma instancia al guardar
-        if (isSavingConfig) {
+        if (configPersistence.isBusy) {
           console.log('[WATCH] Ignoring self-triggered change');
           return;
         }
-        const relevant = fs.existsSync(CONFIG_FILE)
-          ? true
-          : (filename === 'cyber-launcher-config.json');
+        const relevant = filename === null || filename.toString() === path.basename(CONFIG_FILE);
         if (!relevant) return;
         if (eventType === 'change' || eventType === 'rename') {
           if (configWatcherReloadTimer) clearTimeout(configWatcherReloadTimer);
           configWatcherReloadTimer = setTimeout(() => {
             // Doble chequeo: si entre tanto guardamos nosotros mismos, no recargar
-            if (isSavingConfig) {
+            if (configPersistence.isBusy) {
               console.log('[WATCH] Skipping reload because we are saving');
               return;
             }

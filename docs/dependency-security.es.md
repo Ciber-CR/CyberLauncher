@@ -90,10 +90,33 @@ Estos controles no instalan una actualización, no recorren una actualización p
 extremo, no verifican Authenticode ni cubren todas las políticas corporativas de autenticación de proxy
 e inspección TLS. Los builds de revisión no publican una versión.
 
-La revisión de desarrollo usó `npm run dev` y el perfil habitual `%APPDATA%/CyberLauncher`, con una sola
-instancia principal. Coincidió la huella previa y posterior de apps, categorías, favoritos, accesos de la
-barra e idioma. Durante la recarga en caliente se registró un `EPERM` transitorio al renombrar la configuración,
-seguido de guardados correctos. Su causa no se diagnosticó en esta corrección y queda como seguimiento independiente.
+## Persistencia atómica de configuración
+
+La revisión de desarrollo anterior registró un `EPERM` transitorio al reemplazar la configuración durante
+una recarga. Una reproducción en Windows con 100 escrituras simultáneas sobre un archivo temporal vigilado
+produjo 26 errores `EPERM` y dejó la revisión 89 en lugar de la última enviada, la 99. No se identificó el
+handle exacto del incidente original; sí se reprodujeron los reemplazos simultáneos sin orden garantizado.
+
+`shared/atomicFile.ts` serializa ahora la transacción completa por destino, incluidos reintentos limitados
+para `EPERM`, `EACCES` y `EBUSY`. Escribe un temporal exclusivo junto al destino y solo reemplaza este
+cuando termina la escritura. Nunca elimina la configuración existente para evitar un bloqueo. Agotar
+los reintentos u otro error hace fallar el guardado y conserva el archivo anterior.
+
+`electron/config-persistence.ts` lleva guardados del renderer, preferencias nativas, fechas de respaldo,
+restauraciones y migración a la misma cola. Los cambios nativos leen el estado más reciente dentro de su
+turno; las capturas del renderer conservan campos omitidos y las preferencias nativas de aviso de bandeja
+y fecha de respaldo. Los arrays vacíos eliminan elementos y restaurar reemplaza la captura completa.
+Un JSON existente inválido bloquea el autoguardado para conservarlo; una restauración válida explícita puede sustituirlo.
+
+El vigilante observa el directorio padre y filtra los eventos de configuración, por lo que el reemplazo
+no invalida la identidad vigilada. Las escrituras pendientes y un periodo de espera evitan recargas propias;
+un guardado anterior no puede reactivar el vigilante mientras quede trabajo en cola. Las lecturas también esperan su turno.
+
+`tests/config-persistence.test.ts` cubre concurrencia real sobre un archivo vigilado, fallos transitorios
+y persistentes, escrituras parciales, recuperación de la cola, cambios nativos, datos omitidos/personalizados,
+JSON inválido, restauraciones y supresión de recargas. La reproducción original termina ahora sin fallos
+y en la revisión 99. Se reabre el archivo y se comparan capturas completas. Esto no garantiza que escrituras
+sin confirmar sobrevivan a terminación forzada, pérdida de energía, fallo del disco o sobrescritura externa.
 
 ## Verificación
 
@@ -116,6 +139,10 @@ interoperabilidad ASAR/TSX se corrigió ejecutando los checks del empaquetador c
 
 ## Registro de verificación de la corrección
 
+- El mantenimiento de persistencia de configuración pasó las 343 pruebas activadas y omitió un caso optativo existente de Store.
+  Sus 11 nuevas regresiones también pasaron en smoke; la ejecución completa de smoke pasó 202 pruebas. Pasaron TypeScript, idiomas, instalador y compilación de producción.
+  El arranque de desarrollo y una recarga del renderer guardaron sin errores de configuración en el registro observado. Las 78 apps, categorías, favoritos, accesos de la barra e idioma conservaron la misma huella antes y después en el perfil habitual.
+  Algunos comandos independientes de extracción de iconos UWP siguieron fallando; su diagnóstico y los destinos de accesos inexistentes quedan fuera de esta corrección de persistencia.
 - El mantenimiento de proxy e igualdad pasó la instalación limpia sin entradas obsoletas en el lockfile y con cero vulnerabilidades.
   Pasaron las 332 pruebas activadas y se omitió un caso optativo existente de Store; también smoke, TypeScript, idiomas, instalador y compilación.
   Se construyeron NSIS y Squirrel de revisión, y pasó el contrato de caché del actualizador empaquetado en aislamiento. El aviso independiente DEP0187 de Squirrel sin firma queda documentado arriba.

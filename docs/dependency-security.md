@@ -89,10 +89,33 @@ These checks do not install an update, exercise a published update end to end, v
 or cover every corporate proxy authentication and TLS interception policy. No release is published by
 the review builds.
 
-The development review used `npm run dev` and the normal `%APPDATA%/CyberLauncher` profile, with one
-main instance. A before/after digest of apps, categories, favorites, taskbar pins and language matched.
-One atomic configuration rename logged a transient `EPERM` during hot reload, followed by successful
-saves. Its cause has not been diagnosed in this dependency repair; it remains a separate follow-up.
+## Atomic configuration persistence
+
+The earlier development review recorded a transient `EPERM` while replacing configuration during hot
+reload. A Windows reproduction with 100 overlapping writes to a watched temporary file produced 26
+`EPERM` failures and left revision 89 instead of the final requested revision 99. The exact OS handle
+responsible for the original incident was not identified; overlapping unordered replacements are reproduced.
+
+`shared/atomicFile.ts` now serializes the complete transaction per destination, including bounded retries
+for `EPERM`, `EACCES` and `EBUSY`. It writes an exclusive temporary file beside the destination and only
+replaces the destination after writing completes. It never deletes the existing configuration to bypass
+a sharing violation. Exhausted retries and other errors reject the save and retain the previous file.
+
+`electron/config-persistence.ts` routes renderer saves, native preferences, backup timestamps, restores
+and migration through the same queue. Native patches read the latest committed state inside their turn;
+renderer snapshots preserve omitted fields and native-owned tray-tip/backup timestamps. Explicit empty
+arrays still remove items, while explicit restores replace the snapshot. Invalid existing JSON blocks
+autosave rather than overwriting potentially recoverable data; a valid explicit restore can replace it.
+
+The watcher observes the parent directory and filters configuration events, so replacement does not
+invalidate its file identity. Pending writes plus a quiet period suppress self-generated reloads; an
+earlier save cannot unmute the watcher while later work remains queued. Reads also wait their queue turn.
+
+`tests/config-persistence.test.ts` covers real watched-file concurrency, transient and permanent failures,
+partial writes, queue recovery, native patches, omitted/custom data, malformed JSON, restores and watcher
+suppression. The original 100-write reproduction now has zero failures and ends at revision 99. Tests
+reopen the file and compare complete snapshots. This does not guarantee unacknowledged writes survive
+forced termination, power loss, disk failure or an unrelated process overwriting the file.
 
 ## Verification
 
@@ -115,6 +138,10 @@ running the packaging checks in their native Node context, as described above.
 
 ## Remediation verification record
 
+- The configuration persistence follow-up passed all 343 enabled tests, with one existing opt-in Store activation test skipped.
+  Its 11 new persistence regressions also passed in smoke; the complete smoke run passed 202 tests. Typecheck, localization/installer guards and production build passed.
+  Development startup and a renderer reload saved without configuration errors in the observed log. The normal profile's 78 apps, categories, favorites, taskbar pins and language retained the same before/after digest.
+  Separate UWP icon extraction commands still failed during that review; their diagnosis and missing shortcut destinations are outside this persistence repair.
 - The proxy/equality follow-up passed a clean install with no deprecated lockfile entries and zero audit vulnerabilities.
   All 332 enabled tests passed, with one existing opt-in Store activation test skipped; smoke, typecheck, catalog/installer guards and build passed.
   NSIS and Squirrel review builds succeeded, and the isolated packaged updater cache contract passed. The independent unsigned Squirrel DEP0187 warning remains documented above.

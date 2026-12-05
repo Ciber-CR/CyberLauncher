@@ -2,6 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { writeBufferAtomicSync } from './atomicFile';
+export { writeFileAtomic, writeFileAtomicSync } from './atomicFile';
 import {
   EMBEDDED_ICONS_KEY,
   stripIconUrlQueryAndHash,
@@ -71,48 +73,6 @@ export function localResourceUrlToFilePath(resourceUrl: string): string {
   }
 
   return path.isAbsolute(stripped) ? path.normalize(stripped) : '';
-}
-
-function writeBufferAtomicSync(targetPath: string, data: Buffer | string, encoding?: BufferEncoding): void {
-  const dir = path.dirname(targetPath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-  const tmpPath = `${targetPath}.tmp-${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-  try {
-    if (typeof data === 'string') {
-      fs.writeFileSync(tmpPath, data, encoding || 'utf-8');
-    } else {
-      fs.writeFileSync(tmpPath, data);
-    }
-    fs.renameSync(tmpPath, targetPath);
-  } catch (err) {
-    try {
-      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
-    } catch {
-      // ignore cleanup error
-    }
-    throw err;
-  }
-}
-
-/** Atomically writes UTF-8 text to disk via temp-file + rename (prevents 0-byte truncation). */
-export function writeFileAtomicSync(targetPath: string, content: string): void {
-  writeBufferAtomicSync(targetPath, content, 'utf-8');
-}
-
-/** Atomically writes UTF-8 text asynchronously via temp-file + rename. */
-export async function writeFileAtomic(targetPath: string, content: string): Promise<void> {
-  const dir = path.dirname(targetPath);
-  await fs.promises.mkdir(dir, { recursive: true });
-  const tmpPath = `${targetPath}.tmp-${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
-  try {
-    await fs.promises.writeFile(tmpPath, content, 'utf-8');
-    await fs.promises.rename(tmpPath, targetPath);
-  } catch (err) {
-    await fs.promises.unlink(tmpPath).catch(() => {});
-    throw err;
-  }
 }
 
 /** Parses and validates backup JSON content. Returns null if empty or invalid JSON object. */

@@ -208,6 +208,6 @@ execFileSync(process.execPath, ['scripts/check-i18n.mjs'], { stdio: 'inherit' })
 execFileSync(process.execPath, ['scripts/check-installer-langs.mjs'], { stdio: 'inherit' });
 // Packaging consumers use native Node ESM interop, without the TypeScript loader.
 execFileSync(process.execPath, ['--test', 'tests/dependency-compatibility.test.mjs', 'tests/squirrel-temp.test.mjs', 'tests/update-dependencies.test.mjs', 'tests/packaging-proxy.test.mjs'], { stdio: 'inherit' });
-execFileSync(process.execPath, ['--import', 'tsx', '--test', 'tests/uwp-icon.test.ts', 'tests/config-persistence.test.ts', 'tests/dev-server-url.test.ts', 'tests/workspace-i18n.test.ts', 'tests/native-i18n.test.ts', 'tests/history-quiet-i18n.test.ts', 'tests/settings-search.test.tsx'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--import', 'tsx', '--test', 'tests/indexer-settings.test.tsx', 'tests/uwp-icon.test.ts', 'tests/config-persistence.test.ts', 'tests/dev-server-url.test.ts', 'tests/workspace-i18n.test.ts', 'tests/native-i18n.test.ts', 'tests/history-quiet-i18n.test.ts', 'tests/settings-search.test.tsx'], { stdio: 'inherit' });
 // Render the production companion artwork and exercise its deterministic idle timers.
 execFileSync(process.execPath, ['--import', './scripts/cyberbot-test-assets.mjs', '--import', 'tsx', '--test', 'tests/cyberbot.test.ts'], { stdio: 'inherit' });

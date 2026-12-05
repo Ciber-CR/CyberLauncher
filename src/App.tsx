@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import { translations, TranslationKey } from './locales';
 import { formatRelativeTime } from './historyRelativeTime';
 import { applyRefreshedIcons } from './iconRefresh';
+import { createDefaultIndexerSettings, driveIndexCoverage, toggleIndexedDrive } from '../shared/indexerSettings';
+import { IndexerDriveButton } from './components/IndexerDriveButton';
 import {
   DEFAULT_BG_IMAGE,
   PRESET_IMAGES,
@@ -2309,13 +2311,7 @@ export default function App() {
   const [isRefreshingIcons, setIsRefreshingIcons] = useState(false);
   const [iconRefreshFeedback, setIconRefreshFeedback] = useState<string | null>(null);
   const [refreshingAppId, setRefreshingAppId] = useState<number | null>(null);
-  const [indexerSettings, setIndexerSettings] = useState<{ enabled: boolean; maxDepth: number; paths: string[]; includeHiddenFolders: boolean; indexHiddenContent: boolean }>({
-    enabled: true,
-    maxDepth: 2,
-    paths: [],
-    includeHiddenFolders: false,
-    indexHiddenContent: false
-  });
+  const [indexerSettings, setIndexerSettings] = useState(() => createDefaultIndexerSettings([]));
   const [indexerStats, setIndexerStats] = useState<{ status: 'ONLINE' | 'OFFLINE' | 'INDEXING'; totalFiles: number }>({
     status: 'OFFLINE',
     totalFiles: 0
@@ -2407,11 +2403,7 @@ export default function App() {
         if (isElectron) {
           const settings = await window.electronAPI!.getIndexerSettings();
           setIndexerSettings({
-            enabled: true,
-            maxDepth: 2,
-            paths: [],
-            includeHiddenFolders: false,
-            indexHiddenContent: false,
+            ...createDefaultIndexerSettings([]),
             ...(settings || {})
           });
           const stats = await window.electronAPI!.getIndexerStats();
@@ -13403,19 +13395,21 @@ export default function App() {
                       </h3>
                       <div className="flex flex-wrap gap-2.5">
                         {systemDrives.map((drive) => {
-                          const isIndexed = indexerSettings.paths.includes(drive);
+                          const coverage = driveIndexCoverage(drive, indexerSettings.paths);
                           return (
-                            <button
+                            <IndexerDriveButton
                               key={drive}
+                              drive={drive}
+                              coverage={coverage}
+                              driveLabel={t('idx_drive')}
+                              scopeLabel={coverage === 'partial' ? t('idx_drive_scope_partial') : coverage === 'full' ? t('idx_drive_scope_full') : undefined}
                               onClick={async () => {
                                 if (!indexerSettings.enabled) return;
                                 try {
-                                  let updatedPaths;
-                                  if (isIndexed) {
-                                    updatedPaths = indexerSettings.paths.filter(p => p !== drive);
+                                  const updatedPaths = toggleIndexedDrive(drive, indexerSettings.paths);
+                                  if (coverage === 'full') {
                                     setNotification({ message: t('notif_drive_unlinked', { drive }), type: 'info' });
                                   } else {
-                                    updatedPaths = [...indexerSettings.paths, drive];
                                     setNotification({ message: t('notif_drive_linked', { drive }), type: 'success' });
                                   }
                                   const updated = { ...indexerSettings, paths: updatedPaths };
@@ -13429,21 +13423,14 @@ export default function App() {
                                 }
                               }}
                               disabled={!indexerSettings.enabled}
-                              className={`flex items-center gap-2 px-3 py-2 rounded-xl border transition-all text-xs font-cyber font-bold select-none cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
-                                isIndexed
-                                  ? 'bg-cyan-500/10 text-cyan-400 border-cyan-400/40 shadow-[0_0_12px_rgba(34,211,238,0.15)]'
-                                  : 'bg-white/[0.01] text-slate-400 border-white/5 hover:border-white/10 hover:text-slate-200'
-                              }`}
-                            >
-                              <HardDrive className={`w-3.5 h-3.5 ${isIndexed ? 'animate-pulse text-cyan-400' : 'text-slate-500'}`} />
-                              <span>{t('idx_drive')} ({drive})</span>
-                            </button>
+                            />
                           );
                         })}
                         {systemDrives.length === 0 && (
                           <span className="text-[10px] text-slate-600 italic">{t('idx_drives_none')}</span>
                         )}
                       </div>
+                      <p className="text-xs leading-relaxed text-slate-400">{t('idx_drives_scope_help')}</p>
                     </div>
 
                     {/* Authorized Folders Chip List */}

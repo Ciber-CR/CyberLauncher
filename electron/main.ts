@@ -4,6 +4,7 @@ import { normalizeWorkspaceConfig, resolveWorkspaceLanguage, workspaceSettings }
 import { resolveLanguage, languageInfo, type LanguageCode } from '../shared/i18n/languages';
 import { createGitHubStarAction } from './github-star';
 import { createConfigPersistence } from './config-persistence';
+import { createDefaultIndexerSettings } from '../shared/indexerSettings';
 import { extractUwpIcon, runWindowsPowerShell } from './uwp-icon';
 import { app, BrowserWindow, ipcMain, shell, Tray, Menu, globalShortcut, screen, nativeImage, dialog, protocol, net, powerMonitor, Notification } from 'electron';
 
@@ -3554,13 +3555,7 @@ function ensureCoveragePaths(paths: string[]): string[] {
 }
 
 function loadIndexerSettings(): { enabled: boolean; maxDepth: number; paths: string[]; includeHiddenFolders: boolean; indexHiddenContent: boolean; _migrateDotfolders2026?: boolean } {
-  const defaults = {
-    enabled: true,
-    maxDepth: 2,
-    paths: getDefaultIndexerPaths(),
-    includeHiddenFolders: true,
-    indexHiddenContent: false
-  };
+  const defaults = createDefaultIndexerSettings(getDefaultIndexerPaths());
 
   try {
     const filePath = getSettingsFilePath();

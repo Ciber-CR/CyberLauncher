@@ -54,6 +54,10 @@ jobs:
         if: runner.os == 'Windows'
         run: node scripts/check-packaged-i18n.mjs release/win-unpacked/resources/app.asar
 
+      - name: Check packaged updater dependencies and cache integrity
+        if: runner.os == 'Windows'
+        run: node scripts/check-updater-packaging.mjs release/win-unpacked/resources/app.asar
+
       - name: Check Squirrel packaging and temporary cleanup
         if: runner.os == 'Windows'
         run: node scripts/check-squirrel-packaging.mjs release/win-unpacked

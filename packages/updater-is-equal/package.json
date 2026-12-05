@@ -1,0 +1,8 @@
+{
+  "name": "@cybergems/updater-is-equal",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.cjs",
+  "license": "GPL-3.0-only",
+  "dependencies": { "lodash": "^4.18.1" }
+}

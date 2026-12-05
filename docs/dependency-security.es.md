@@ -65,6 +65,36 @@ La revisión local de Squirrel sin firma con Node 24 también emitió DEP0187 en
 herramientas de firma del SDK (`fs.existsSync` con la ruta de respaldo sin definir). El instalador y
 la limpieza terminaron correctamente; este aviso independiente se conserva en el registro de compilación.
 
+## Proxy mantenido e igualdad del actualizador
+
+El descargador de Electron del builder usa ahora `global-agent` mantenido mediante un override, retirando
+la dependencia obsoleta `boolean` y su antigua cadena de registro. La regresión del descargador real
+comprueba el análisis de booleanos, proxy HTTP, exclusión `NO_PROXY`, HTTPS CONNECT, rechazo de certificados,
+una CA explícita de prueba y rechazo de un checksum incorrecto. Usa servidores y archivos locales.
+
+La entrada obsoleta `lodash.isequal` del actualizador resuelve a `packages/updater-is-equal`, un paquete
+privado CommonJS que exporta `lodash/isEqual` del paquete mantenido. Conservar la igualdad profunda de
+Lodash mantiene la semántica de caché, incluidos orden de claves, objetos sin prototipo y cero con signo.
+Usar como alias la raíz invocable de Lodash o la igualdad nativa estricta cambiaría el comportamiento.
+
+La regresión usa `DownloadedUpdateHelper` real: los metadatos iguales reutilizan la caché; cambios de
+versión, notas, URL, tamaño y checksum la invalidan. Tras reiniciar, se valida el SHA-512 del archivo real;
+se rechazan archivos corruptos, JSON inválido y rutas que salen del directorio sin tocar un archivo de control.
+Estas pruebas conservan el comportamiento original en la misma sesión, que comprueba metadatos y existencia.
+
+CI de Windows ejecuta `scripts/check-updater-packaging.mjs` sobre el archivo final de la app. Extrae las
+dependencias JavaScript empaquetadas a un directorio temporal aislado y repite el contrato de caché sin
+resolver módulos del checkout. Así comprueba su inclusión en producción y la compatibilidad CommonJS.
+
+Estos controles no instalan una actualización, no recorren una actualización publicada de extremo a
+extremo, no verifican Authenticode ni cubren todas las políticas corporativas de autenticación de proxy
+e inspección TLS. Los builds de revisión no publican una versión.
+
+La revisión de desarrollo usó `npm run dev` y el perfil habitual `%APPDATA%/CyberLauncher`, con una sola
+instancia principal. Coincidió la huella previa y posterior de apps, categorías, favoritos, accesos de la
+barra e idioma. Durante la recarga en caliente se registró un `EPERM` transitorio al renombrar la configuración,
+seguido de guardados correctos. Su causa no se diagnosticó en esta corrección y queda como seguimiento independiente.
+
 ## Verificación
 
 `npm ci` debe reproducir el lockfile. `npm audit` se ejecuta en las tareas de pruebas de Windows y Linux,
@@ -86,6 +116,9 @@ interoperabilidad ASAR/TSX se corrigió ejecutando los checks del empaquetador c
 
 ## Registro de verificación de la corrección
 
+- El mantenimiento de proxy e igualdad pasó la instalación limpia sin entradas obsoletas en el lockfile y con cero vulnerabilidades.
+  Pasaron las 332 pruebas activadas y se omitió un caso optativo existente de Store; también smoke, TypeScript, idiomas, instalador y compilación.
+  Se construyeron NSIS y Squirrel de revisión, y pasó el contrato de caché del actualizador empaquetado en aislamiento. El aviso independiente DEP0187 de Squirrel sin firma queda documentado arriba.
 - La instalación limpia y la auditoría completa pasaron con cero vulnerabilidades conocidas. Pasaron TypeScript, controles de idiomas e instalador, compilación y smoke; la batería completa también pasó y omitió el caso optativo existente de activación de Store.
 - El instalador local NSIS de revisión, sin firma, se construyó correctamente. Sus catálogos nativos y del renderer pasaron los controles empaquetados de todos los idiomas incluidos; no se publicó una versión.
 - La app de desarrollo arrancó en el perfil habitual con una sola instancia principal. Idioma, nombres y rutas de apps, categorías, favoritos y accesos de la barra de tareas coincidieron con la copia previa al arranque.

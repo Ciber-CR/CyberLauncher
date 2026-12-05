@@ -64,6 +64,36 @@ The unsigned local Squirrel review on Node 24 also emitted DEP0187 from the SDK'
 (`fs.existsSync` with an unset backup path). The installer and cleanup completed successfully; this
 separate SDK warning is retained in the build log rather than suppressed.
 
+## Maintained proxy and updater equality
+
+The builder's Electron downloader now uses maintained `global-agent` through an override, removing
+the deprecated `boolean` dependency and its old logger chain. The real downloader regression verifies
+boolean parsing, HTTP proxy routing, `NO_PROXY` bypass, HTTPS CONNECT, certificate rejection, an
+explicit test CA and rejection of an incorrect artifact checksum. Tests use local servers and fixtures.
+
+The updater's deprecated `lodash.isequal` entry resolves to `packages/updater-is-equal`, a private
+CommonJS compatibility package that exports the maintained `lodash/isEqual` function. Keeping Lodash's
+deep equality preserves cache semantics, including object key order, null-prototype objects and signed
+zero. Aliasing the entry to the callable Lodash root or using strict native equality would change behavior.
+
+The regression exercises the real `DownloadedUpdateHelper`: equal metadata reuses the cache; changed
+versions, notes, URLs, sizes and checksums miss it. Restarted caches validate the actual SHA-512 payload;
+corrupt payloads, invalid JSON and directory traversal metadata are rejected without touching a control file.
+These tests do not change the upstream same-session behavior, which checks metadata and file existence.
+
+Windows CI runs `scripts/check-updater-packaging.mjs` against the final app archive. It extracts the
+packaged JavaScript dependencies into an isolated temporary directory and repeats the cache contract
+without resolving modules from the checkout. This checks production inclusion and CommonJS compatibility.
+
+These checks do not install an update, exercise a published update end to end, verify Authenticode,
+or cover every corporate proxy authentication and TLS interception policy. No release is published by
+the review builds.
+
+The development review used `npm run dev` and the normal `%APPDATA%/CyberLauncher` profile, with one
+main instance. A before/after digest of apps, categories, favorites, taskbar pins and language matched.
+One atomic configuration rename logged a transient `EPERM` during hot reload, followed by successful
+saves. Its cause has not been diagnosed in this dependency repair; it remains a separate follow-up.
+
 ## Verification
 
 `npm ci` must reproduce the lockfile. `npm audit` runs in the Windows and Linux test jobs without
@@ -85,6 +115,9 @@ running the packaging checks in their native Node context, as described above.
 
 ## Remediation verification record
 
+- The proxy/equality follow-up passed a clean install with no deprecated lockfile entries and zero audit vulnerabilities.
+  All 332 enabled tests passed, with one existing opt-in Store activation test skipped; smoke, typecheck, catalog/installer guards and build passed.
+  NSIS and Squirrel review builds succeeded, and the isolated packaged updater cache contract passed. The independent unsigned Squirrel DEP0187 warning remains documented above.
 - Clean installation and full audit passed with zero known vulnerabilities. Typecheck, localization and installer guards, build and smoke passed; the full suite also passed, with the existing opt-in Store activation case skipped.
 - The local unsigned NSIS review installer built successfully. Its native and renderer catalogs passed packaged checks for every shipped language; no release was published.
 - The development app started in the normal profile with one main instance. Language, app names and paths, categories, favorites and taskbar pins matched the prelaunch snapshot.

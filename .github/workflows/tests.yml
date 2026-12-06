@@ -38,6 +38,9 @@ jobs:
       - name: Check installer language configuration
         run: npm run installer:check
 
+      - name: Check documentation links, catalog keys and settings tabs
+        run: npm run docs:check
+
       - name: Check localization catalogs
         run: npm run i18n:check
 

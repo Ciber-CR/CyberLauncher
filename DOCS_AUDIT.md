@@ -16,7 +16,12 @@ the folder in Explorer, and elevation is skipped for it. `shared/drop-target.ts`
 `tests/drop-target.test.ts` covers files, shortcuts, folders and unresolved drops.
 
 Scope: README, README.es.md, docs/, CHANGELOG.md, PRIVACY/AI-DISCLOSURE, wiki checkout (`../CyberLauncher.wiki`), release template and workflow docs.
-No application code was modified. This file is the only deliverable of the audit itself.
+No application code was modified by the audit itself; the folder-drop follow-up is recorded in item 10.
+
+A documentation guard now prevents the same drift from returning: `npm run docs:check`
+(`scripts/check-docs.mjs`, covered by `tests/check-docs.test.mjs`) fails on a broken relative link or
+anchor, a quoted catalog key missing from `shared/i18n/locales/en.json`, and a quoted settings-tab name
+that is not a `tab_*` label. It runs in `tests.yml` and in `scripts/smoke.mjs`.
 
 ## How this audit was performed
 

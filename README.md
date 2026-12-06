@@ -290,6 +290,14 @@ npm run lint
 
 Runs `tsc --noEmit`.
 
+#### Checks
+
+```bash
+npm run i18n:check   # catalog parity and key usage
+npm run docs:check   # relative links, catalog keys and settings tab names in docs
+node scripts/smoke.mjs
+```
+
 ### 🌍 Help translate
 
 Found a wording issue or a better translation? Open a pull request against one language catalog in this repository. Change only the translated value, keep one language per pull request, and run the localization check before submitting. See the [translation guide](https://cybergems.org/translations/) or the [catalog path and check command](https://github.com/CyberGems/CyberLauncher/wiki/Languages-and-Localization).

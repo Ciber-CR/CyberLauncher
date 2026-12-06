@@ -5,10 +5,15 @@ Audit date: 2026-12-06. Version audited: 1.17.0 (`package.json`), HEAD `a6574ce`
 **Status: applied.** The maintainer approved the 24 edits on 2026-12-06. Findings 1-26 and 30 were fixed in
 the same working session in `README.md`, `README.es.md`, the `docs/` pages listed below and the sibling wiki
 checkout. The item bodies keep the original "current text" so the report still documents what was wrong.
-Two decisions were recorded: folder drag & drop stays documented as implemented, and the Spanish tab label
-is `RESPALDO Y DATOS`. The folder-drop item was closed in a follow-up change: `resolve-full-file-info` now
-reports whether the target is a directory and the renderer ignores such drops, so the README and wiki
-statements are literally true.
+Two decisions were recorded: folder drag & drop is implemented, and the Spanish tab label is
+`RESPALDO Y DATOS`.
+
+A first follow-up commit (`2bd022e`) resolved finding 10 by rejecting folder drops. The maintainer then chose
+the opposite outcome, so a second change implements real folder support: the main process reports
+`isDirectory` and keeps the folder name intact (a folder such as `v1.2` is no longer truncated to `v1`), and
+the renderer opens the Add drawer with the folder path and its shell icon. Launching such a shortcut opens
+the folder in Explorer, and elevation is skipped for it. `shared/drop-target.ts` holds the naming rule and
+`tests/drop-target.test.ts` covers files, shortcuts, folders and unresolved drops.
 
 Scope: README, README.es.md, docs/, CHANGELOG.md, PRIVACY/AI-DISCLOSURE, wiki checkout (`../CyberLauncher.wiki`), release template and workflow docs.
 No application code was modified. This file is the only deliverable of the audit itself.
@@ -111,6 +116,11 @@ Confidence labels: **Confirmed** means the mismatch was verified in code or file
 - Evidence: `handleSystemDrop` (`src/App.tsx:7845-7905`) reads `e.dataTransfer.files[0]`, names the shortcut from the file basename, and calls `resolveFilePath`. `resolvePathAndTarget` (`electron/main.ts`) never checks `isDirectory`, so a dropped folder yields a path and a generated icon but no folder-specific handling. The wiki even states the opposite ("Folders cannot be added by drag & drop", `FAQ.md:40`, `Organization.md:90`). One of the two claims is wrong; only one can be correct.
 - Proposed (recommended, matches the implementation): README EN: "- **Drag & Drop from Explorer**: Drag a file or shortcut from Explorer into the launcher to create a shortcut; add folders through the Add drawer or the indexer."
 - Proposed (wiki): keep the "folders cannot be dragged" wording and remove it as a surprise; make both pages consistent.
+- **Resolution (maintainer choice): the opposite of the proposal.** Folder drops are supported instead of
+  documented as unsupported. `resolve-full-file-info` reports `isDirectory`, a folder keeps its full name,
+  the drop opens the Add drawer with the folder path and shell icon, launching opens it in Explorer and the
+  elevation switch is skipped. README, both wiki pages and the six `drag_overlay_desc` catalogs now describe
+  the same behavior.
 
 ### 11. README Power Hub says "10s safety confirmation modal"; the modal has no countdown — Confirmed
 

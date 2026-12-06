@@ -670,7 +670,7 @@
   "uwp_confirm_cancel": "Annuler",
   "uwp_confirm_ok": "Importer",
   "drag_overlay_title": "DÉPOSER POUR AJOUTER",
-  "drag_overlay_desc": "Glissez des exécutables (.exe) ou raccourcis (.lnk) pour extraire leurs informations.",
+  "drag_overlay_desc": "Glissez des fichiers, raccourcis ou dossiers ici pour créer un raccourci.",
   "terminal_title": "CYBER TERMINAL",
   "terminal_shell_powershell": "PowerShell",
   "terminal_shell_cmd": "CMD",

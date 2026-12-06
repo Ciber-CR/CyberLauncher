@@ -670,7 +670,7 @@
   "uwp_confirm_cancel": "Annulla",
   "uwp_confirm_ok": "Importa",
   "drag_overlay_title": "RILASCIA PER AGGIUNGERE",
-  "drag_overlay_desc": "Trascina eseguibili (.exe) o collegamenti (.lnk) per estrarne le informazioni.",
+  "drag_overlay_desc": "Trascina qui file, collegamenti o cartelle per creare un collegamento.",
   "terminal_title": "CYBER TERMINAL",
   "terminal_shell_powershell": "PowerShell",
   "terminal_shell_cmd": "CMD",

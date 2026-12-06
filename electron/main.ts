@@ -3452,9 +3452,12 @@ async function resolveFullFileInfo(filePath: string) {
     } catch {
       // An unresolved UWP target has no filesystem entry; it is not a folder drop.
     }
+    // A folder has no extension to strip. Keeping the basename intact avoids
+    // truncating a directory such as "v1.2" to "v1".
+    const name = isDirectory ? path.basename(resolvedPath) || resolvedName : resolvedName;
 
     return {
-      name: resolvedName,
+      name,
       path: uwpAumid || resolvedPath,
       ext,
       exists: !!uwpAumid || fs.existsSync(resolvedPath),
@@ -3756,7 +3759,11 @@ async function launchAppInternal(appPath: string, isAdmin?: boolean, keepWindowO
       resetHotspotGesture();
       try {
         const escapedPath = targetPath.replace(/'/g, "''");
-        const command = `powershell -NoProfile -Command "Start-Process -FilePath '${escapedPath}' -Verb RunAs"`;
+        // A folder has no executable to elevate; Explorer opens it instead.
+        const startArguments = fs.existsSync(targetPath) && fs.statSync(targetPath).isDirectory()
+          ? `-FilePath '${escapedPath}'`
+          : `-FilePath '${escapedPath}' -Verb RunAs`;
+        const command = `powershell -NoProfile -Command "Start-Process ${startArguments}"`;
 
         const launchError = await new Promise<Error | null>(resolve => {
           exec(command, { windowsHide: true }, err => resolve(err));

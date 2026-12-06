@@ -670,7 +670,7 @@
   "uwp_confirm_cancel": "Cancelar",
   "uwp_confirm_ok": "Importar",
   "drag_overlay_title": "SOLTAR PARA AÑADIR APP",
-  "drag_overlay_desc": "Arrastra ejecutables (.exe) o accesos directos (.lnk) para extraer su información.",
+  "drag_overlay_desc": "Arrastra archivos, accesos directos o carpetas aquí para crear un acceso.",
   "terminal_title": "CYBER TERMINAL",
   "terminal_shell_powershell": "PowerShell",
   "terminal_shell_cmd": "CMD",

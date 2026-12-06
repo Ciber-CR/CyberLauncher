@@ -10,10 +10,16 @@ export type DroppedTarget = {
 } | null;
 
 /**
- * Folder drops are not supported: folders are added from the Add drawer or the
- * system indexer. Keep this rule in one place so the renderer and its tests
- * agree on what a drop is allowed to create.
+ * Name for the shortcut created by a desktop drop.
+ *
+ * A file loses its extension (`report.pdf` becomes `report`). A folder has no
+ * extension to lose, so its full name is kept even when it contains a dot
+ * (`C:\Projects\v1.2` stays `v1.2`). The main process already reports folders,
+ * so this helper only mirrors that rule for the browser fallback and for tests.
  */
-export function isFolderDrop(target: DroppedTarget): boolean {
-  return target?.isDirectory === true;
+export function dropShortcutName(target: DroppedTarget, fallbackName: string): string {
+  if (target?.name) return target.name;
+  if (target?.isDirectory === true) return fallbackName;
+  const dot = fallbackName.lastIndexOf('.');
+  return dot > 0 ? fallbackName.slice(0, dot) : fallbackName;
 }

@@ -670,7 +670,7 @@
   "uwp_confirm_cancel": "Cancel",
   "uwp_confirm_ok": "Import",
   "drag_overlay_title": "DROP TO ADD APP",
-  "drag_overlay_desc": "Drag executables (.exe) or shortcuts (.lnk) to extract their info.",
+  "drag_overlay_desc": "Drag files, shortcuts or folders here to create a shortcut.",
   "terminal_title": "CYBER TERMINAL",
   "terminal_shell_powershell": "PowerShell",
   "terminal_shell_cmd": "CMD",

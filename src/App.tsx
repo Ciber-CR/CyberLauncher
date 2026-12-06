@@ -6,7 +6,7 @@ import { translations, TranslationKey } from './locales';
 import { formatRelativeTime } from './historyRelativeTime';
 import { applyRefreshedIcons } from './iconRefresh';
 import { createDefaultIndexerSettings, driveIndexCoverage, toggleIndexedDrive } from '../shared/indexerSettings';
-import { isFolderDrop } from '../shared/drop-target.ts';
+import { dropShortcutName } from '../shared/drop-target.ts';
 import { IndexerDriveButton } from './components/IndexerDriveButton';
 import {
   DEFAULT_BG_IMAGE,
@@ -7865,7 +7865,7 @@ export default function App() {
       if (filePath && isElectron) {
         const defaultCat = getUncategorizedStorageName();
         setEditForm({
-          name: file.name.replace(/\.[^/.]+$/, '') || file.name,
+          name: dropShortcutName(null, file.name),
           path: filePath,
           iconPath: '',
           category: defaultCat,
@@ -7879,19 +7879,14 @@ export default function App() {
         setIsResolvingIcon(true);
         try {
           const resolved = await window.electronAPI!.resolveFilePath(filePath);
-          if (isFolderDrop(resolved)) {
-            // Folders belong in the Add drawer or the system indexer, not in a
-            // desktop drop. The form was opened optimistically above, so close it.
-            setIsAddingApp(false);
-            return;
-          }
           if (resolved) {
-            console.log('[ICON] Resuelto:', resolved.name, '| iconSize:', resolved.iconPath?.length || 0, '| debug:', JSON.stringify(resolved.debug));
+            console.log('[ICON] Resuelto:', resolved.name, '| iconSize:', resolved.iconPath?.length || 0, '| isDirectory:', resolved.isDirectory === true, '| debug:', JSON.stringify(resolved.debug));
             setEditForm({
-              name: resolved.name,
+              name: dropShortcutName(resolved, file.name),
               path: resolved.path,
               iconPath: resolved.iconPath || '',
               category: defaultCat,
+              // A folder has no elevation target, and its path is the shortcut target itself.
               isAdmin: false,
               shortcut: '',
               pinToFavorites: false,

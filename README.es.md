@@ -155,7 +155,7 @@ CyberLauncher agiliza el lanzamiento de apps desde cero: **escribe para buscar, 
 - **Ejecutar como Administrador**: opción por acceso para solicitar privilegios elevados al iniciar
 - **Atajos globales por acceso**: asigna atajos personalizados para lanzar cualquier acceso desde cualquier lugar
 - **Recuperación de rutas faltantes**: detecta destinos movidos o eliminados y permite buscar una nueva ubicación o quitar el acceso roto fácilmente
-- **Arrastrar y soltar desde el Explorador**: arrastra un archivo o acceso directo desde el Explorador al lanzador para crear un acceso; las carpetas se añaden desde el panel Añadir o el indexador
+- **Arrastrar y soltar desde el Explorador**: arrastra aplicaciones, carpetas o cualquier archivo directamente al lanzador para agregarlos como accesos directos
 - **Actualizaciones**: un solo panel muestra las novedades y el progreso de la descarga, y te deja elegir cuándo reiniciar para instalar. Abre una actualización pendiente con `Ctrl+U`.
 - **Exportar / Importar**: copia de seguridad y restauración de toda tu configuración en JSON
 - **Instancia única**: solo se ejecuta una instancia; un segundo lanzamiento enfoca la ventana existente

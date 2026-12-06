@@ -155,7 +155,7 @@ CyberLauncher streamlines app launching from the ground up: **type to search, ho
 - **Run as Administrator**: Per-shortcut option to request elevated privileges on launch
 - **Per-Shortcut Global Hotkeys**: Assign custom hotkeys to launch any shortcut from anywhere
 - **Missing Target Recovery**: Detects moved or deleted targets and lets you locate a new file or remove the broken shortcut cleanly
-- **Drag & Drop from Explorer**: Drag a file or shortcut from Explorer into the launcher to create a shortcut; add folders through the Add drawer or the indexer
+- **Drag & Drop from Explorer**: Drag applications, folders, or files directly into the launcher to create instant shortcuts
 - **Updates**: One panel previews release notes, tracks downloads, and lets you choose when to restart and install. Open a pending update with `Ctrl+U`.
 - **Export / Import**: Backup and restore your entire configuration as JSON
 - **Single Instance**: Only one instance runs at a time; second launches focus the existing window

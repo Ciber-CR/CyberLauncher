@@ -61,7 +61,14 @@ test('builder Electron downloads use the maintained proxy, respect NO_PROXY and 
     await listen(target);
     await listen(proxy);
     await listen(secureTarget);
-    for (const name of Object.keys(process.env)) if (/^(GLOBAL_AGENT_|ELECTRON_|npm_config_electron_|NPM_CONFIG_ELECTRON_)/i.test(name)) delete process.env[name];
+    // Inherited proxy settings from the host must not bypass the local test
+    // proxy; this test owns the whole proxy configuration for its duration.
+    for (const name of Object.keys(process.env)) {
+      if (/^(GLOBAL_AGENT_|ELECTRON_|npm_config_electron_|NPM_CONFIG_ELECTRON_)/i.test(name) ||
+          /^(https?_proxy|no_proxy|all_proxy|npm_config_(https?_)?proxy)$/i.test(name)) {
+        delete process.env[name];
+      }
+    }
     process.env.GLOBAL_AGENT_HTTP_PROXY = `http://127.0.0.1:${proxy.address().port}`;
     process.env.GLOBAL_AGENT_FORCE_GLOBAL_AGENT = 'true';
     process.env.ELECTRON_GET_USE_PROXY = '1';

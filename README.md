@@ -61,7 +61,7 @@
 
 ## 👋 Introduction
 
-The Start menu was never built to find things: it searches a subset of your apps, ignores your files and buries everything three clicks deep. CyberLauncher opens full-screen on a hotkey and searches apps, shortcuts, Microsoft Store apps and files across every drive as you type. Type `>` and the same panel becomes a real PowerShell or CMD session; schedule launches and commands with countdown alerts; keep RAM, CPU and disk in the top bar, check every drive's free space in the Storage HUD, and let CyberBot narrate what is happening from the corner. Portable mode, per-app shortcuts and automatic configuration backups round it out. Built with **Electron + React + TypeScript**.
+The Start menu was never built to find things: it searches a subset of your apps, ignores your files and buries everything three clicks deep. CyberLauncher opens full-screen on a hotkey and searches apps, shortcuts, Microsoft Store apps and files across every drive as you type. Press `Ctrl+J` and the same panel becomes a real PowerShell or CMD session; schedule launches and commands with countdown alerts; keep RAM and disk in the top bar, check every drive's free space in the Storage HUD, and let CyberBot narrate what is happening from the corner. Portable mode, per-app shortcuts and automatic configuration backups round it out. Built with **Electron + React + TypeScript**.
 
 *Free and open source (GPLv3): no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it.*
 
@@ -97,8 +97,8 @@ CyberLauncher streamlines app launching from the ground up: **type to search, ho
 | Stay organized | Color-coded categories, favorites bar, drag-to-reorder, taskbar pins |
 | Launch from anywhere | Global hotkey, hot corners, per-app custom shortcuts |
 | Track your workflow | Execution history, scheduled launches, console command runner |
-| Keep an eye on the PC | RAM, CPU and disk in the top bar, a Storage HUD for every drive, and a power hub for shutdown, restart, sleep or lock |
-| Make it yours | Background images, gradients, glass effects, opacity, UI scale |
+| Keep an eye on the PC | RAM and disk in the top bar, the System HUD for processor and uptime details, a Storage HUD for every drive, and a power hub for shutdown, restart, sleep or lock |
+| Make it yours | Background images, gradients, glass effects, opacity, card scale |
 
 ---
 
@@ -115,7 +115,7 @@ CyberLauncher streamlines app launching from the ground up: **type to search, ho
 ### 📂 Organization
 - **Multilingual Initial Setup**: Quick onboarding wizard lets you pick English, Spanish, German, French, Italian, or Portuguese (Brazil) with 5 starter categories, 5 default favorites, 5 essential Windows taskbar shortcuts, and optional CyberBot setup
 - **Custom Categories**: Organize shortcuts into color-coded categories under `All Items`, with inline editing and automatic hiding of `Uncategorized` when empty
-- **Collapsible Sidebar**: Collapse category sidebar to a compact 52px icon rail with `Alt+B` or hover
+- **Collapsible Sidebar**: Collapse the category sidebar to a compact 52px icon rail with `Alt+B` or the rail chevron
 - **Favorites & Drag-to-Reorder**: Pin frequent shortcuts under a collapsible Favorites header with fluid live drag & drop reordering
 - **Taskbar**: Customizable bottom bar with pinned shortcuts for instant access
 - **Resizable Panels**: Drag to resize the category sidebar and most-used/recent panel
@@ -136,8 +136,8 @@ CyberLauncher streamlines app launching from the ground up: **type to search, ho
 - **Optional companion**: Toggle CyberBot Assistant on or off during onboarding, in Settings, or from its quick command action. A visible bot gives a short farewell, and alternative banners can show notices in its place.
 
 ### 📊 System & Monitoring
-- **System Monitor**: Real-time RAM, CPU, and disk usage in the top bar
-- **System Power Hub**: Fast access to Shutdown, Restart, Sleep, and Lock with a 10s safety confirmation modal
+- **System Monitor**: Real-time RAM and disk usage in the top bar, with processor, core count and uptime details in the System HUD
+- **System Power Hub**: Fast access to Shutdown, Restart, Sleep, Sign out, and Lock with a confirmation modal that applies the action immediately or after a chosen delay
 - **Storage HUD**: View free space and status of all system drives
 - **Execution Scheduler**: Schedule shortcut launches (with inline shortcut search) or console commands with standalone desktop alert countdowns
 - **Execution History**: Track and reopen everything you've launched, with clear-history option
@@ -145,7 +145,7 @@ CyberLauncher streamlines app launching from the ground up: **type to search, ho
 
 ### 🎨 Customization
 - **Theming**: Preset or custom background images, gradients, solid colors, glass intensity, and opacity controls
-- **UI Scale**: Adjust the interface size to your preference
+- **Card Scale**: Adjust grid card size to view more or fewer shortcuts without scrolling
 - **Six-language UI & Text Menu**: English, Spanish, German, French, Italian, and Portuguese (Brazil), with an instant language switcher and custom themed right-click context menus across all editable text fields
 - **Verification scope**: Automated catalog, locale, backup, native-window payload and installer checks pass. A complete visual review across all six languages, narrow windows and appearance presets remains pending. See the [integrated audit](docs/i18n-migration-plan.md#stage-6-integrated-audit-and-handoff).
 - **Language and backups**: The saved language survives restart and backup restoration. Switching languages preserves custom app/category names, IDs and references; legacy English/Spanish backups remain supported.
@@ -155,7 +155,7 @@ CyberLauncher streamlines app launching from the ground up: **type to search, ho
 - **Run as Administrator**: Per-shortcut option to request elevated privileges on launch
 - **Per-Shortcut Global Hotkeys**: Assign custom hotkeys to launch any shortcut from anywhere
 - **Missing Target Recovery**: Detects moved or deleted targets and lets you locate a new file or remove the broken shortcut cleanly
-- **Drag & Drop from Explorer**: Drag applications, folders, or files directly into the launcher to create instant shortcuts
+- **Drag & Drop from Explorer**: Drag a file or shortcut from Explorer into the launcher to create a shortcut; add folders through the Add drawer or the indexer
 - **Updates**: One panel previews release notes, tracks downloads, and lets you choose when to restart and install. Open a pending update with `Ctrl+U`.
 - **Export / Import**: Backup and restore your entire configuration as JSON
 - **Single Instance**: Only one instance runs at a time; second launches focus the existing window
@@ -218,7 +218,7 @@ See [How Do You Use CyberLauncher?](https://github.com/CyberGems/CyberLauncher/w
 - **Framework:** Electron 42 + React 19 + TypeScript
 - **Bundler:** Vite 6
 - **Styling:** Tailwind CSS 4 + Motion (Framer Motion)
-- **Installer:** electron-builder (NSIS)
+- **Packaging:** electron-builder (NSIS installer and portable executable)
 - **Updater:** electron-updater (GitHub releases)
 
 ```
@@ -227,14 +227,24 @@ CyberLauncher/
 │   ├── main.ts            Electron main process (window, tray, IPC, hotspots, indexer)
 │   ├── preload.ts         Context bridge (IPC API exposed to renderer)
 │   ├── display-resolve.ts Multi-monitor display resolution logic
+│   ├── hotspot-gesture.ts Hot-corner activation and full-screen suppression
+│   ├── uwp-icon.ts        Microsoft Store icon extraction from appx manifests
 │   └── updater.ts         Auto-update via electron-updater + GitHub Releases
 ├── scripts/
-│   └── generate-icons.mjs Icon generation pipeline (sharp)
+│   ├── generate-icons.mjs Icon generation pipeline (sharp)
+│   └── smoke.mjs          Fast startup, settings, shortcut and tray smoke checks
+├── shared/
+│   ├── categories.ts      Starter categories, rename rules and language aliases
+│   ├── backup.ts          Automatic backup intervals and retention
+│   └── i18n/              Language registry and the six JSON catalogs
 ├── src/
 │   ├── App.tsx            Main React application (all UI logic)
+│   ├── CyberTerminal.tsx  Integrated PowerShell / CMD terminal
+│   ├── UpdateNotice.tsx   In-app update panel and release notes preview
 │   ├── main.tsx           React entry point
 │   ├── index.css          Global styles, Tailwind, font imports
 │   ├── locales.ts         shared six-language i18n facade
+│   ├── components/        Settings search, onboarding, store importer, CyberBot
 │   ├── AboutModal.tsx     About dialog
 │   └── Tooltip.tsx        Reusable tooltip component
 ├── public/                Static assets & icons
@@ -242,13 +252,15 @@ CyberLauncher/
 └── tsconfig.json          TypeScript configuration
 ```
 
+The tree is representative, not exhaustive.
+
 ### Building from Source (Developers)
 
 Only needed if you want to work on CyberLauncher or build it yourself; regular users can skip this section.
 
 #### Prerequisites
 
-- [Node.js](https://nodejs.org/) v18+
+- [Node.js](https://nodejs.org/) 22.12 or newer
 - [Git](https://git-scm.com/)
 
 #### Development
@@ -260,19 +272,23 @@ npm install
 npm run dev
 ```
 
+Development environment variables and the `--start-minimized` flag are documented in [docs/development-env.md](docs/development-env.md).
+
 #### Build for Production
 
 ```bash
 npm run build:electron
 ```
 
-The installer will be in the `release/` directory.
+The NSIS installer and the portable executable are written to `release/`.
 
-#### Lint
+#### Type check
 
 ```bash
 npm run lint
 ```
+
+Runs `tsc --noEmit`.
 
 ### 🌍 Help translate
 

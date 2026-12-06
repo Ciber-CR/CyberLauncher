@@ -61,7 +61,7 @@
 
 ## 👋 Introducción
 
-El menú Inicio nunca se pensó para encontrar cosas: busca en un subconjunto de tus apps, ignora tus archivos y entierra todo a tres clics. CyberLauncher se abre a pantalla completa con un atajo y busca apps, accesos directos, apps de Microsoft Store y archivos de todas las unidades mientras escribes. Escribe `>` y el mismo panel se convierte en una sesión real de PowerShell o CMD; programa lanzamientos y comandos con avisos de cuenta atrás; mantén RAM, CPU y disco en la barra superior, consulta el espacio libre de cada unidad en el HUD de almacenamiento y deja que CyberBot cuente lo que pasa desde una esquina. El modo portátil, los atajos por app y las copias automáticas de la configuración completan el conjunto. Construido con **Electron + React + TypeScript**.
+El menú Inicio nunca se pensó para encontrar cosas: busca en un subconjunto de tus apps, ignora tus archivos y entierra todo a tres clics. CyberLauncher se abre a pantalla completa con un atajo y busca apps, accesos directos, apps de Microsoft Store y archivos de todas las unidades mientras escribes. Pulsa `Ctrl+J` y el mismo panel se convierte en una sesión real de PowerShell o CMD; programa lanzamientos y comandos con avisos de cuenta atrás; mantén RAM y disco en la barra superior, consulta el espacio libre de cada unidad en el HUD de almacenamiento y deja que CyberBot cuente lo que pasa desde una esquina. El modo portátil, los atajos por app y las copias automáticas de la configuración completan el conjunto. Construido con **Electron + React + TypeScript**.
 
 *Gratuito y de código abierto (GPLv3): sin anuncios, sin rastreo, sin telemetría y sin SDK de analítica. Solo disfrútalo.*
 
@@ -97,8 +97,8 @@ CyberLauncher agiliza el lanzamiento de apps desde cero: **escribe para buscar, 
 | Mantente organizado | Categorías con código de color, barra de favoritos, reordenar con arrastrar, anclajes a la barra de tareas |
 | Lanza desde cualquier lugar | Atajo global, esquinas calientes, atajos personalizados por app |
 | Sigue tu flujo de trabajo | Historial de ejecución, lanzamientos programados, ejecutor de comandos de consola |
-| Vigila el equipo | RAM, CPU y disco en la barra superior, HUD de almacenamiento para cada unidad y un centro de energía para apagar, reiniciar, suspender o bloquear |
-| Hazlo tuyo | Imágenes de fondo, degradados, efectos de cristal, opacidad, escala de la interfaz |
+| Vigila el equipo | RAM y disco en la barra superior, el HUD del sistema para procesador y tiempo de actividad, HUD de almacenamiento para cada unidad y un centro de energía para apagar, reiniciar, suspender o bloquear |
+| Hazlo tuyo | Imágenes de fondo, degradados, efectos de cristal, opacidad, escala de tarjetas |
 
 ---
 
@@ -115,7 +115,7 @@ CyberLauncher agiliza el lanzamiento de apps desde cero: **escribe para buscar, 
 ### 📂 Organización
 - **Asistente inicial multilingüe**: configuración inicial rápida para elegir inglés, español, alemán, francés, italiano o portugués (Brasil) con 5 categorías base, 5 favoritos iniciales, 5 accesos esenciales en la barra de tareas y activación opcional de CyberBot
 - **Categorías personalizadas**: organiza tus accesos en categorías con código de color bajo `Todo`, edición en línea y ocultamiento automático de `Sin Categoría` cuando está vacía
-- **Barra lateral colapsable**: contrae la barra de categorías a un riel compacto de 52px con `Alt+B` o al pasar el cursor
+- **Barra lateral colapsable**: contrae la barra de categorías a un riel compacto de 52px con `Alt+B` o el chevron del riel
 - **Favoritos y reordenar con arrastrar**: fija tus accesos más usados bajo una cabecera plegable de Favoritos con arrastre fluido en tiempo real
 - **Barra de tareas**: barra inferior personalizable con accesos anclados de apertura rápida
 - **Paneles redimensionables**: arrastra para redimensionar la barra lateral de categorías y el panel de más usados y recientes
@@ -136,8 +136,8 @@ CyberLauncher agiliza el lanzamiento de apps desde cero: **escribe para buscar, 
 - **Compañero opcional**: Activa o desactiva el Asistente CyberBot desde el asistente inicial, en Configuración o desde su menú rápido. Si está visible, se despide brevemente y los banners alternativos muestran los avisos en su lugar.
 
 ### 📊 Sistema y monitorización
-- **Monitor del sistema**: uso de RAM, CPU y disco en tiempo real en la barra superior
-- **Centro de energía del sistema**: acceso rápido a Apagar, Reiniciar, Suspender y Bloquear con cuenta regresiva de seguridad de 10s
+- **Monitor del sistema**: uso de RAM y disco en tiempo real en la barra superior, con detalles de procesador, núcleos y tiempo de actividad en el HUD del sistema
+- **Centro de energía del sistema**: acceso rápido a Apagar, Reiniciar, Suspender, Cerrar sesión y Bloquear con un modal de confirmación que aplica la acción de inmediato o tras un retardo elegido
 - **HUD de almacenamiento**: espacio libre y estado de todas las unidades del sistema
 - **Programador de ejecuciones**: programa lanzamientos de accesos (con buscador inline de accesos) o comandos con alertas flotantes independientes en el escritorio
 - **Historial de ejecución**: registra y reabre todo lo que has lanzado, con opción de limpiar el historial
@@ -145,7 +145,7 @@ CyberLauncher agiliza el lanzamiento de apps desde cero: **escribe para buscar, 
 
 ### 🎨 Personalización
 - **Temas**: imágenes de fondo predeterminadas o personalizadas, degradados, colores sólidos, intensidad del cristal y controles de opacidad
-- **Escala de la interfaz**: ajusta el tamaño de la interfaz a tu gusto
+- **Escala de tarjetas**: ajusta el tamaño de las tarjetas de la cuadrícula para ver más o menos accesos sin desplazarte
 - **Interfaz en seis idiomas y menú contextual**: inglés, español, alemán, francés, italiano y portugués (Brasil), con selector de idioma instantáneo y menú contextual estilizado propio en todos los campos de texto editables
 - **Alcance de la verificación**: pasan las comprobaciones automáticas de catálogos, idioma, respaldos, datos de ventanas nativas e instalador. Sigue pendiente la revisión visual completa de los seis idiomas, ventanas estrechas y variantes de apariencia. Consulta la [auditoría integrada](docs/i18n-migration-plan.md#stage-6-integrated-audit-and-handoff).
 - **Idioma y respaldos**: el idioma guardado se conserva al reiniciar y restaurar respaldos. Cambiarlo preserva nombres personalizados de apps y categorías, identificadores y referencias; los respaldos antiguos en inglés y español siguen siendo compatibles.
@@ -155,7 +155,7 @@ CyberLauncher agiliza el lanzamiento de apps desde cero: **escribe para buscar, 
 - **Ejecutar como Administrador**: opción por acceso para solicitar privilegios elevados al iniciar
 - **Atajos globales por acceso**: asigna atajos personalizados para lanzar cualquier acceso desde cualquier lugar
 - **Recuperación de rutas faltantes**: detecta destinos movidos o eliminados y permite buscar una nueva ubicación o quitar el acceso roto fácilmente
-- **Arrastrar y soltar desde el Explorador**: arrastra aplicaciones, carpetas o cualquier archivo directamente al lanzador para agregarlos como accesos directos
+- **Arrastrar y soltar desde el Explorador**: arrastra un archivo o acceso directo desde el Explorador al lanzador para crear un acceso; las carpetas se añaden desde el panel Añadir o el indexador
 - **Actualizaciones**: un solo panel muestra las novedades y el progreso de la descarga, y te deja elegir cuándo reiniciar para instalar. Abre una actualización pendiente con `Ctrl+U`.
 - **Exportar / Importar**: copia de seguridad y restauración de toda tu configuración en JSON
 - **Instancia única**: solo se ejecuta una instancia; un segundo lanzamiento enfoca la ventana existente
@@ -218,7 +218,7 @@ Consulta [¿Cómo se usa CyberLauncher?](https://github.com/CyberGems/CyberLaunc
 - **Framework:** Electron 42 + React 19 + TypeScript
 - **Bundler:** Vite 6
 - **Estilos:** Tailwind CSS 4 + Motion (Framer Motion)
-- **Instalador:** electron-builder (NSIS)
+- **Empaquetado:** electron-builder (instalador NSIS y ejecutable portátil)
 - **Actualizador:** electron-updater (GitHub releases)
 
 ```
@@ -227,14 +227,24 @@ CyberLauncher/
 │   ├── main.ts            Proceso principal de Electron (ventana, bandeja, IPC, hotspots, indexador)
 │   ├── preload.ts         Puente de contexto (API IPC expuesta al renderer)
 │   ├── display-resolve.ts Lógica de resolución de pantalla multi-monitor
+│   ├── hotspot-gesture.ts Activación por esquinas y supresión en pantalla completa
+│   ├── uwp-icon.ts        Extracción de iconos de Microsoft Store desde manifiestos appx
 │   └── updater.ts         Actualización automática vía electron-updater + GitHub Releases
 ├── scripts/
-│   └── generate-icons.mjs Pipeline de generación de iconos (sharp)
+│   ├── generate-icons.mjs Pipeline de generación de iconos (sharp)
+│   └── smoke.mjs          Comprobaciones rápidas de arranque, ajustes, atajos y bandeja
+├── shared/
+│   ├── categories.ts      Categorías iniciales, reglas de renombrado y alias por idioma
+│   ├── backup.ts          Intervalos y retención de las copias automáticas
+│   └── i18n/              Registro de idiomas y los seis catálogos JSON
 ├── src/
 │   ├── App.tsx            Aplicación React principal (toda la lógica de UI)
+│   ├── CyberTerminal.tsx  Terminal integrada de PowerShell / CMD
+│   ├── UpdateNotice.tsx   Panel de actualización y vista previa de notas
 │   ├── main.tsx           Punto de entrada de React
 │   ├── index.css          Estilos globales, Tailwind, imports de fuentes
 │   ├── locales.ts         fachada i18n compartida para seis idiomas
+│   ├── components/        Búsqueda de ajustes, onboarding, importador Store, CyberBot
 │   ├── AboutModal.tsx     Diálogo Acerca de
 │   └── Tooltip.tsx        Componente de tooltip reutilizable
 ├── public/                Recursos estáticos e iconos
@@ -242,13 +252,15 @@ CyberLauncher/
 └── tsconfig.json          Configuración de TypeScript
 ```
 
+El árbol es representativo, no exhaustivo.
+
 ### Compilar desde el código fuente (desarrolladores)
 
 Solo necesario si quieres modificar CyberLauncher o compilarlo tú mismo; los usuarios normales pueden omitir esta sección.
 
 #### Requisitos previos
 
-- [Node.js](https://nodejs.org/) v18+
+- [Node.js](https://nodejs.org/) 22.12 o posterior
 - [Git](https://git-scm.com/)
 
 #### Desarrollo
@@ -260,19 +272,23 @@ npm install
 npm run dev
 ```
 
+Las variables de entorno de desarrollo y el flag `--start-minimized` están documentados en [docs/development-env.md](docs/development-env.md).
+
 #### Compilación para producción
 
 ```bash
 npm run build:electron
 ```
 
-El instalador quedará en el directorio `release/`.
+El instalador NSIS y el ejecutable portátil quedan en el directorio `release/`.
 
-#### Análisis de código
+#### Verificación de tipos
 
 ```bash
 npm run lint
 ```
+
+Ejecuta `tsc --noEmit`.
 
 ### 🌍 Ayuda a traducir
 

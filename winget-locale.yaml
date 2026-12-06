@@ -5,7 +5,7 @@ PackageLocale: en-US
 Publisher: CyberGems
 PackageName: CyberLauncher
 PackageUrl: https://cybergems.org/apps/cyberlauncher/
-License: GPL-3.0-or-later
+License: GPL-3.0-only
 LicenseUrl: https://github.com/CyberGems/CyberLauncher/blob/main/LICENSE
 Copyright: Copyright (C) 2026 CyberGems
 ShortDescription: Launcher, terminal and system stats on one hotkey panel

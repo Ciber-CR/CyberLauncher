@@ -3446,6 +3446,12 @@ async function resolveFullFileInfo(filePath: string) {
   try {
     const { normalized, resolvedPath, resolvedName, ext, shortcutIcon, uwpAumid } = resolvePathAndTarget(filePath);
     const { iconPath } = await extractAndCacheIcon(resolvedPath, false, shortcutIcon, uwpAumid);
+    let isDirectory = false;
+    try {
+      isDirectory = fs.statSync(resolvedPath).isDirectory();
+    } catch {
+      // An unresolved UWP target has no filesystem entry; it is not a folder drop.
+    }
 
     return {
       name: resolvedName,
@@ -3453,6 +3459,7 @@ async function resolveFullFileInfo(filePath: string) {
       ext,
       exists: !!uwpAumid || fs.existsSync(resolvedPath),
       iconPath,
+      isDirectory,
       debug: { normalized, resolvedPath, uwpAumid, ext, iconCached: !!iconPath },
     };
   } catch (err) {

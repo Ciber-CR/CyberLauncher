@@ -6,6 +6,7 @@ import { translations, TranslationKey } from './locales';
 import { formatRelativeTime } from './historyRelativeTime';
 import { applyRefreshedIcons } from './iconRefresh';
 import { createDefaultIndexerSettings, driveIndexCoverage, toggleIndexedDrive } from '../shared/indexerSettings';
+import { isFolderDrop } from '../shared/drop-target.ts';
 import { IndexerDriveButton } from './components/IndexerDriveButton';
 import {
   DEFAULT_BG_IMAGE,
@@ -290,7 +291,7 @@ declare global {
       setShowTaskbarIcon: (enabled: boolean) => Promise<{ success: boolean; enabled: boolean }>;
       getSystemInfo: () => Promise<{ memory: { total: number; used: number; percent: number }; cpu: { model: string; cores: number }; uptime: number }>;
       getDiskInfo: () => Promise<Array<{ drive: string; total: number; free: number; used: number; percent: number }>>;
-      resolveFilePath: (filePath: string) => Promise<{ name: string; path: string; ext: string; exists: boolean; iconPath: string; debug?: any } | null>;
+      resolveFilePath: (filePath: string) => Promise<{ name: string; path: string; ext: string; exists: boolean; iconPath: string; isDirectory?: boolean; debug?: any } | null>;
       refreshAppIcon: (appPath: string) => Promise<{ success: boolean; iconPath?: string; resolvedPath?: string; error?: string }>;
       refreshAllAppIcons: (apps: Array<{ id: number; path?: string; iconPath?: string }>, force?: boolean) => Promise<{ success: boolean; updatedIcons: Record<number, string>; cleanedCount: number; error?: string }>;
       openFileLocation: (filePath: string) => Promise<{ success: boolean; error?: string }>;
@@ -7878,6 +7879,12 @@ export default function App() {
         setIsResolvingIcon(true);
         try {
           const resolved = await window.electronAPI!.resolveFilePath(filePath);
+          if (isFolderDrop(resolved)) {
+            // Folders belong in the Add drawer or the system indexer, not in a
+            // desktop drop. The form was opened optimistically above, so close it.
+            setIsAddingApp(false);
+            return;
+          }
           if (resolved) {
             console.log('[ICON] Resuelto:', resolved.name, '| iconSize:', resolved.iconPath?.length || 0, '| debug:', JSON.stringify(resolved.debug));
             setEditForm({

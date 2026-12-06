@@ -4,7 +4,7 @@
 
 Este documento prepara la revisión editorial y la entrega a revisores; no acredita aprobación de hablantes nativos. No cambia catálogos ni código de ejecución. Los cuatro catálogos siguen sin revisión nativa, incluidas las entradas no seleccionadas aquí. La revisión visual de los seis idiomas sigue pendiente.
 
-Fecha de preparación: 2026-12-04.
+Fecha de preparación: 2026-12-04. Los recuentos, hashes y citas de este documento son una instantánea en el momento de esta auditoría; no son el estado actual de los catálogos. Desde el commit de partida los catálogos han cambiado, así que vuelve a leer `shared/i18n/locales/*.json` antes de actuar sobre una entrada.
 
 ## Alcance y punto de partida
 

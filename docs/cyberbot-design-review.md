@@ -1,5 +1,9 @@
 # CyberBot design review and integration
 
+This is an internal, English-only verification log. Unlike the other `docs/` pages it has no Spanish
+counterpart on purpose: it records test runs, measured values and dated evidence, and translating it would
+add a second copy that drifts. Keep it English-only unless a reviewer asks for a translation.
+
 For a new session, start with [the reusable CyberBot workflow](cyberbot-workflow.md).
 
 The approved design is extracted from the private local `artifacts/cyberbot-preview.html` laboratory. The review uses the real `App`, `CyberBot`, layout and speech bubble inside Electron, with the extracted avatar in its normal location. The first visual stage was accepted; normal launches now use the same approved component with the integration described below.

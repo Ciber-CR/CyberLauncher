@@ -4,7 +4,7 @@
 
 This is an editorial triage and reviewer handoff, not native-speaker approval. No catalog or runtime code is changed. All four target catalogs remain unreviewed by native speakers, including entries not selected below. The six-language visual review remains open.
 
-Prepared: 2026-12-04.
+Prepared: 2026-12-04. Counts, hashes and excerpts in this document are a snapshot at the moment of this audit; they are not the current catalog state. The catalogs have changed since the baseline commit, so re-read `shared/i18n/locales/*.json` before acting on an entry.
 
 ## Scope and snapshot
 

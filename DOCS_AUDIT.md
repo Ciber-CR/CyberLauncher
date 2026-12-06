@@ -1,8 +1,15 @@
 # Documentation audit — CyberLauncher
 
 Audit date: 2026-12-06. Version audited: 1.17.0 (`package.json`), HEAD `a6574ce`.
+
+**Status: applied.** The maintainer approved the 24 edits on 2026-12-06. Findings 1-26 and 30 were fixed in
+the same working session in `README.md`, `README.es.md`, the `docs/` pages listed below and the sibling wiki
+checkout. The item bodies keep the original "current text" so the report still documents what was wrong.
+Two decisions were recorded: folder drag & drop stays documented as implemented (a folder drop is a later
+task), and the Spanish tab label is `RESPALDO Y DATOS`.
+
 Scope: README, README.es.md, docs/, CHANGELOG.md, PRIVACY/AI-DISCLOSURE, wiki checkout (`../CyberLauncher.wiki`), release template and workflow docs.
-No application code was modified. This file is the only deliverable.
+No application code was modified. This file is the only deliverable of the audit itself.
 
 ## How this audit was performed
 

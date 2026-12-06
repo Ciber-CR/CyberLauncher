@@ -16,7 +16,7 @@ within the same settings block.
 
 ## Keyboard and editing
 
-- `Ctrl+F` focuses and selects the settings query. It does not intercept shortcut recording or a separate dialog.
+- `Ctrl+F` focuses and selects the settings query. It stays out of the way while a shortcut is being recorded or another dialog is open.
 - `Enter` goes to the next match and `Shift+Enter` to the previous one. With no current-tab matches, `ArrowDown` opens the first matching tab.
 - `Escape` clears a nonempty query before closing Settings. A text context menu or higher-priority confirmation retains its existing Escape handling.
 - The search field uses the existing styled text menu for Undo, Redo, Cut, Copy, Paste, Select all and Delete, with the same applicability rules as other editable fields.

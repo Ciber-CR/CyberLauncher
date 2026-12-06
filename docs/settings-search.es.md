@@ -16,7 +16,7 @@ coincidir dentro del mismo bloque de ajustes.
 
 ## Teclado y edición
 
-- `Ctrl+F` enfoca y selecciona la consulta. No intercepta la grabación de atajos ni un diálogo independiente.
+- `Ctrl+F` enfoca y selecciona la consulta. No interfiere mientras se graba un atajo ni cuando hay otro diálogo abierto.
 - `Enter` avanza a la siguiente coincidencia y `Shift+Enter` a la anterior. Sin resultados en la pestaña activa, `Flecha abajo` abre la primera pestaña con coincidencias.
 - `Escape` limpia una consulta antes de cerrar Configuración. El menú contextual de texto y las confirmaciones prioritarias conservan su manejo de Escape.
 - El campo usa el menú estilizado existente: Deshacer, Rehacer, Cortar, Copiar, Pegar, Seleccionar todo y Eliminar, con las mismas reglas de disponibilidad de los demás campos editables.

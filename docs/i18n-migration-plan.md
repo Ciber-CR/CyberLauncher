@@ -4,6 +4,8 @@ Audit date: 2026-12-03. Source snapshot: commit `7c65bc4`, with no local changes
 
 The initial audit was a planning deliverable and changed no runtime files. The implementation records below track the subsequently authorized stages. The target is English, Spanish, German, French, Italian and Portuguese (Brazil), with English as the reference and fallback. See the final integrated audit for current verification limits; the initial measurements below describe the original snapshot.
 
+Key counts, file counts and command results in this document are a snapshot at the moment of this audit. The catalogs have grown since; for the current number, count the entries in `shared/i18n/locales/*.json` or read `../SUITE-I18N.md`. Do not treat the figures below as the present state.
+
 The migration is feasible without splitting the entire application component. Its size raises review and integration risk, but the concrete blockers are duplicated bilingual catalogs, two-language validation and storage assumptions, and missing localization checks. Keep unrelated component extraction outside this migration.
 
 ## Evidence and measurement limits

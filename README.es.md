@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/es/apps/cyberlauncher/">
+    <img src="https://cybergems.org/featured/cyberlauncher-es.webp" alt="Vista destacada de CyberLauncher en escritorio" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Table of Contents

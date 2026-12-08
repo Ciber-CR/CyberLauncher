@@ -425,14 +425,52 @@ separately in their own repositories.
 
 ### Outstanding acceptance work
 
-1. Complete the manual six-language Windows matrix above in a dedicated review round, recording actual
-   results per locale and surface. Include repeated live switches, long-label/narrow-window layouts,
-   appearance presets, editable context menus, accessible names, focus and native/auxiliary windows.
+1. Complete the remaining manual six-language Windows matrix. Stage 7 below covers onboarding, Settings,
+   live switching, narrow-window layout and appearance presets. Editable context menus, accessible names,
+   focus and native/auxiliary windows, plus drawers, confirmations, HUDs, backups, terminal and updates,
+   still need a surface-by-surface review.
 2. Review German, French, Italian and Portuguese (Brazil) with native speakers. Automated structural checks
    and exact-value exceptions do not constitute linguistic approval.
 3. Validate installation/reinstallation and installed/portable startup using real distribution artifacts,
    without changing updater behavior, artifact names or the normal user profile to hide access failures.
 
-No GUI was launched for this documentation stage. The app remains closed; its last reviewed profile was
+No GUI was launched for this documentation stage. The app remained closed; its last reviewed profile was
 `%APPDATA%/CyberLauncher`, and the exact command for a future authorized UI review is `npm run dev`.
-The prior capture timeout remains a limit on visual evidence, not a passing screenshot check.
+The prior capture timeout remained a limit on visual evidence, not a passing screenshot check. Stage 7
+below supersedes this statement for layout evidence only.
+
+## Stage 7 six-language layout audit
+
+Audit date: 2026-12-07. This stage verifies visual layout. It does not approve translation quality,
+native-window interaction or installed distributions.
+
+A registry-driven Playwright/Electron audit launched the app with its own Electron binary and a temporary
+profile for each code in `shared/i18n/languages.json`. This desktop required `--no-sandbox --disable-gpu`
+because its GPU process crashed. The audit script and all 42 screenshots stay in the gitignored
+`scratch/visual-audit/` directory; they are evidence, not documentation assets.
+
+### Verified evidence
+
+- All six locales completed onboarding with their native-name option selected. The launcher and Settings
+  General then rendered in the chosen language.
+- From each locale, all six language buttons switched the interface: 36 switches, with 36 matches between
+  `document.documentElement.lang` and the registry `htmlLang`. Inspected headings showed no raw catalog keys.
+- At a 762 by 642 CSS-pixel window, the six language buttons and the six Settings tabs stayed inside the
+  viewport. The last language button measured x=651 with width=100, fully reachable.
+- The image, gradient and solid appearance presets were exercised in every locale at that narrow size.
+  No horizontal document overflow appeared in any of the 42 captured views.
+- The only element extending past the viewport was a decorative blurred glow in the gradient and solid
+  presets. It is pointer-events-none and caused no visible clipping.
+- Truncated card and sidebar labels use ellipsis in all locales. Full-value tooltips were not verified on
+  every truncated label.
+- German, French and Portuguese narrow captures were inspected directly. No overlapping controls, cut-off
+  buttons or unreadable labels were found, and the audit reported zero script or application errors.
+
+### Limits
+
+This is an automated layout and DOM audit plus direct inspection of a subset of screenshots. It is not
+native-speaker approval or full manual interaction. It did not exercise editable context menus, focus and
+screen-reader paths, secondary native windows, drawers, confirmations, HUDs, backups, terminal, updates or
+installed/portable startup. `WMIC.exe` is blocked by this desktop's security policy, so system-information
+cards showed "Data unavailable" during capture. Stage 7 launched and closed each instance; no development
+process remains open.

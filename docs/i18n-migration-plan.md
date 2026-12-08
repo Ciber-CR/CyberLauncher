@@ -427,8 +427,8 @@ separately in their own repositories.
 
 1. Complete the remaining manual six-language Windows matrix. Stages 7 and 8 cover onboarding, Settings,
    live switching, narrow-window layout, appearance presets, text-field menus, focus movement, native
-   windows, backups, terminal and update status. Accessible names for icon-only buttons and a surface-by-surface
-   review of drawers, confirmations and HUDs still need work.
+   windows, backups, terminal and update status. Accessible names for icon-only controls were fixed later the
+   same day. A surface-by-surface review of drawers, confirmations and HUDs still needs work.
 2. Review German, French, Italian and Portuguese (Brazil) with native speakers. Automated structural checks
    and exact-value exceptions do not constitute linguistic approval.
 3. Validate installation/reinstallation and installed/portable startup using real distribution artifacts,
@@ -478,7 +478,8 @@ process remains open.
 ## Stage 8 native queue and secondary surfaces
 
 Audit date: 2026-12-08. This stage opened the native reviewer queue and exercised secondary surfaces. It
-does not approve translations or fix the accessibility finding recorded below.
+does not approve translations. The accessibility finding below was fixed later the same day and is recorded
+in "Finding resolved".
 
 The four target catalogs now have current key counts and SHA-256 hashes in both
 `docs/i18n-linguistic-review.md` and its Spanish counterpart. The queue keeps its 24 concerns, with open P1
@@ -506,6 +507,18 @@ one transient toast screenshot each because the window auto-dismissed; all funct
 Sixteen visible icon-only buttons had no accessible name in the DOM and appeared as blank `- button`
 entries in the accessibility snapshot. This affects keyboard and screen-reader use. The labels need catalog
 keys in all six locales, so the fix belongs in a separate task rather than an untranslated patch here.
+
+### Finding resolved
+
+The shared Tooltip now promotes its catalog-backed label into `aria-label` for icon-only buttons and
+`role="button"` controls that have no name of their own. Shortcut chips are excluded. Four new hotspot-corner
+keys were added to all six catalogs for the settings toggles that have no tooltip. `tests/accessible-names.test.ts`
+pins the behavior and is wired into `npm test` and smoke checks.
+
+A fresh build and a new six-locale audit reported zero unnamed controls and zero blank button entries in the
+accessibility snapshots. Two transient native-window captures failed because the toast auto-dismissed; all
+functional checks passed. The full test suite, localization and installer guards, documentation guard, build
+and smoke checks passed after the change.
 
 ### Limits
 

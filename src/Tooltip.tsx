@@ -25,6 +25,18 @@ function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(value, max));
 }
 
+function labelText(node: ReactNode): string {
+  if (node === null || node === undefined || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(labelText).filter(Boolean).join(' ');
+  if (isValidElement(node)) {
+    const props = node.props as { className?: string; children?: ReactNode };
+    if (typeof props.className === 'string' && props.className.includes('tooltip-shortcut')) return '';
+    return labelText(props.children);
+  }
+  return '';
+}
+
 /** CyberGems-style tooltip (ported from CyberNotes). Clones the child without wrapping layout. */
 const Tooltip: FC<TooltipProps> = ({ label, placement = 'bottom', delay = DEFAULT_DELAY, showOnFocus = false, children }) => {
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
@@ -161,7 +173,20 @@ const Tooltip: FC<TooltipProps> = ({ label, placement = 'bottom', delay = DEFAUL
     setAnchor(null);
   };
 
+  const childProps = child.props as {
+    children?: ReactNode;
+    role?: string;
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
+    title?: string;
+  };
+  const isButtonControl = child.type === 'button' || childProps.role === 'button';
+  const isIconOnlyButton = isButtonControl && !childProps['aria-label'] && !childProps['aria-labelledby']
+    && !childProps.title && !labelText(childProps.children);
+  const accessibleName = isIconOnlyButton ? labelText(label).trim() : '';
+
   const cloned = cloneElement(child, {
+    ...(accessibleName ? { 'aria-label': accessibleName } : {}),
     onMouseEnter: show,
     onMouseMove: mouseMoveShow,
     onMouseLeave: hide,

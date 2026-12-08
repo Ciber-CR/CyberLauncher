@@ -1815,6 +1815,13 @@ const SETTINGS_TABS = {
 type SettingsTab = keyof typeof SETTINGS_TABS;
 const SETTINGS_TAB_IDS = Object.keys(SETTINGS_TABS) as SettingsTab[];
 
+const HOTSPOT_CORNER_LABEL_KEYS = {
+  'top-left': 'hotspot_corner_top_left',
+  'top-right': 'hotspot_corner_top_right',
+  'bottom-left': 'hotspot_corner_bottom_left',
+  'bottom-right': 'hotspot_corner_bottom_right',
+} as const;
+
 export default function App() {
   const [cachedWorkspace] = useState(() => readWorkspaceCache(localStorage, getSystemLanguage()));
   const [language, setLanguage] = useState<CategoryLang>(cachedWorkspace.language);
@@ -11990,6 +11997,7 @@ export default function App() {
                         {(['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const).map((corner) => (
                           <button
                             key={corner}
+                            aria-label={t(HOTSPOT_CORNER_LABEL_KEYS[corner])}
                             onClick={() => {
                               if (hotspotCorners.includes(corner)) {
                                 setHotspotCorners(hotspotCorners.filter(c => c !== corner));

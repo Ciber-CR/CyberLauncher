@@ -425,10 +425,10 @@ separately in their own repositories.
 
 ### Outstanding acceptance work
 
-1. Complete the remaining manual six-language Windows matrix. Stage 7 below covers onboarding, Settings,
-   live switching, narrow-window layout and appearance presets. Editable context menus, accessible names,
-   focus and native/auxiliary windows, plus drawers, confirmations, HUDs, backups, terminal and updates,
-   still need a surface-by-surface review.
+1. Complete the remaining manual six-language Windows matrix. Stages 7 and 8 cover onboarding, Settings,
+   live switching, narrow-window layout, appearance presets, text-field menus, focus movement, native
+   windows, backups, terminal and update status. Accessible names for icon-only buttons and a surface-by-surface
+   review of drawers, confirmations and HUDs still need work.
 2. Review German, French, Italian and Portuguese (Brazil) with native speakers. Automated structural checks
    and exact-value exceptions do not constitute linguistic approval.
 3. Validate installation/reinstallation and installed/portable startup using real distribution artifacts,
@@ -474,3 +474,42 @@ screen-reader paths, secondary native windows, drawers, confirmations, HUDs, bac
 installed/portable startup. `WMIC.exe` is blocked by this desktop's security policy, so system-information
 cards showed "Data unavailable" during capture. Stage 7 launched and closed each instance; no development
 process remains open.
+
+## Stage 8 native queue and secondary surfaces
+
+Audit date: 2026-12-08. This stage opened the native reviewer queue and exercised secondary surfaces. It
+does not approve translations or fix the accessibility finding recorded below.
+
+The four target catalogs now have current key counts and SHA-256 hashes in both
+`docs/i18n-linguistic-review.md` and its Spanish counterpart. The queue keeps its 24 concerns, with open P1
+items listed per locale and every reviewer still unassigned. DE-01, FR-01, IT-01 and PT-01 are marked as
+technically addressed and IT-02 as provisional; none of them is a native approval.
+
+A registry-driven Playwright/Electron audit then ran one temporary profile per locale. Its 58 screenshots
+and result file stay in the gitignored `scratch/secondary-audit/` directory. German and Portuguese lost
+one transient toast screenshot each because the window auto-dismissed; all functional checks still passed.
+
+### Verified evidence
+
+- The styled text-field menu showed all seven commands in every locale. Labels came from the catalog,
+  Select All worked on a filled field, Escape closed the menu, and the menu stayed inside the window.
+- Focus moved from the Settings search field to the General tab. The accessibility tree exposed named
+  buttons, but also blank button entries recorded below.
+- Manual backup ran in every locale and produced feedback and a backup entry in the temporary profile.
+- The terminal opened, accepted an echo command and closed again. The tray pin tip rendered its instruction,
+  keyboard hint and close control. A forced desktop toast rendered catalog text and a dismiss control.
+- The update status API returned null, meaning no pending update in these temporary profiles. Download and
+  installation were not exercised.
+
+### Finding
+
+Sixteen visible icon-only buttons had no accessible name in the DOM and appeared as blank `- button`
+entries in the accessibility snapshot. This affects keyboard and screen-reader use. The labels need catalog
+keys in all six locales, so the fix belongs in a separate task rather than an untranslated patch here.
+
+### Limits
+
+No native speaker reviewed any locale. The toast required `botUnavailable: true` because launch commentary
+is intentionally suppressed while the launcher is visible. Drawers, confirmations, HUDs, installed/portable
+startup and code-signing flows were not exercised. `WMIC.exe` remained blocked by the desktop policy. Stage 8
+launched and closed each temporary instance; no process from this checkout remains open.

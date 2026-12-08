@@ -153,7 +153,7 @@ CyberLauncher agiliza el lanzamiento de apps desde cero: **escribe para buscar, 
 - **Temas**: imágenes de fondo predeterminadas o personalizadas, degradados, colores sólidos, intensidad del cristal y controles de opacidad
 - **Escala de tarjetas**: ajusta el tamaño de las tarjetas de la cuadrícula para ver más o menos accesos sin desplazarte
 - **Interfaz en seis idiomas y menú contextual**: inglés, español, alemán, francés, italiano y portugués (Brasil), con selector de idioma instantáneo y menú contextual estilizado propio en todos los campos de texto editables
-- **Alcance de la verificación**: pasan las comprobaciones automáticas de catálogos, idioma, respaldos, datos de ventanas nativas e instalador. Sigue pendiente la revisión visual completa de los seis idiomas, ventanas estrechas y variantes de apariencia. Consulta la [auditoría integrada](docs/i18n-migration-plan.md#stage-6-integrated-audit-and-handoff).
+- **Alcance de la verificación**: pasan las comprobaciones automáticas de catálogos, idioma, respaldos, datos de ventanas nativas e instalador. Una auditoría de diseño en seis idiomas cubrió el asistente inicial, Configuración, el cambio en vivo, ventanas estrechas y presets de apariencia. Siguen pendientes la revisión por hablantes nativos y la interacción con superficies secundarias. Consulta la [auditoría integrada](docs/i18n-migration-plan.md#stage-7-six-language-layout-audit).
 - **Idioma y respaldos**: el idioma guardado se conserva al reiniciar y restaurar respaldos. Cambiarlo preserva nombres personalizados de apps y categorías, identificadores y referencias; los respaldos antiguos en inglés y español siguen siendo compatibles.
 
 ### ⚡ Usuarios avanzados

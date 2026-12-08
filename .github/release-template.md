@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-CyberBot’s desktop search now has independent controls and switches cleanly with the launcher. System alerts appear immediately, updates have a single notice, and global shortcuts can be cleared. Settings and the titlebar also use more consistent layouts.
+Six languages now cover the interface, installer and native menus, with settings search in every catalog. Folder drops create shortcuts, a tray pinning guide appears after onboarding, and safer saves, clearer drive status and calmer CyberBot animations improve daily use.
 <!-- changelog-summary:end -->
 
 > **New to CyberLauncher?** A full-screen, keyboard-driven Windows launcher for organizing, searching, and opening apps, files, shortcuts, and console commands from a unified panel.
@@ -18,21 +18,23 @@ CyberBot’s desktop search now has independent controls and switches cleanly wi
 
 ### ✨ Key Features & Highlights
 
-- **Independent CyberBot controls.** Enable the built-in assistant and floating search separately. Open or hide floating search from the tray or its customizable shortcut (`Alt+Shift+B` by default). The launcher and widget switch without overlapping.
-- **Readable system alerts.** Show system notices and countdowns immediately, keep long desktop text scrollable, and prevent duplicate desktop health alerts or a second bubble on dismissal. Conversations retain the typing effect.
-- **One update notice.** Check, download, cancel a download, or restart to install from one notice, with progress and expandable release notes. Settings controls automatic update notices, and About can start a manual check.
-- **Clear global shortcuts.** Use the broom button to disable launcher, floating CyberBot, or per-app shortcuts. Empty controls display Disabled, and the clear and reset buttons share the same style.
-- **Consistent settings.** Give all six tabs matching introductions, neutral icons and shared control styles. Clearly label both CyberBot sections and show save feedback and a branded footer.
-- **Clearer titlebar and search.** Move launcher tools into the titlebar, preserve the search field and resource values when space allows, and refine focus, spacing and divider feedback. The CyberBot toggle previews its crossed-out icon on a fresh hover.
-- **Keyboard and tray behavior.** Keep `Alt+F4` available for Exit, clarify the minimize-to-tray gesture, focus the More menu on keyboard opening, and prevent stale menu tooltips and stuck Alt state. The tray tooltip truncates unusually long shortcuts.
-- **Privacy and AI documentation.** Publish bilingual privacy and AI disclosures and document how the project verifies and uses AI-assisted work.
+- **Six-language interface.** Use the app in English, Spanish, German, French, Italian or Brazilian Portuguese. Renderer, native menus, alerts, auxiliary windows and the installer share one language registry, and system locale selection works across all of them.
+- **Search settings in any language.** Find options by name or description from every shipped catalog, with a shorter panel title and translated help text.
+- **Drop folders to create shortcuts.** Drag a folder onto the launcher to add it as a shortcut instead of rejecting it, with the same behavior in the tray and drop target.
+- **Guided tray pinning.** An animated tip shows how to pin the launcher beside the taskbar after onboarding, with matched sizes, a labeled close button and the real `Alt+P` binding.
+- **Cleaner tray and CyberBot.** Remove redundant flyout submenu titles, keep the right CyberGems branding, slow CyberBot expressions and give it longer rests between idle animations.
+- **Clock and layout fixes.** Keep the optional header clock from shifting nearby controls, preserve explicit category renames, shorten All labels and make `Alt+B` toggle the left sidebar reliably.
+- **Clearer shortcut and drive status.** Keep shortcut data when UWP icon packages are missing, show partial drive coverage in the Storage HUD and share indexer defaults between the app and its settings.
+- **Update and About details.** See an up-to-date status in About styled like the rest of the suite and read the installed version in the update notice header.
+- **More reliable saves and packaging.** Serialize configuration writes and retry transient replacement failures. Squirrel cleanup uses native canonical paths, and tar, ASAR and proxy dependencies were updated after a security audit.
+- **Refreshed bilingual docs.** Add new screenshots and a featured desktop preview, translation contribution guidance, privacy and AI disclosures, and an updated donation section.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-El buscador flotante de CyberBot tiene controles independientes y se alterna con el lanzador. Los avisos de sistema aparecen de inmediato, las actualizaciones tienen un único aviso y los atajos globales se pueden desactivar. Configuración y la barra de título ganan consistencia.
+Seis idiomas cubren ahora la interfaz, el instalador y los menús nativos, con búsqueda de ajustes en todos los catálogos. Soltar carpetas crea accesos, aparece una guía de fijado en la bandeja tras la configuración inicial, y los guardados más seguros, el estado de unidades y un CyberBot más calmado mejoran el uso diario.
 
 > **¿Nuevo en CyberLauncher?** Un lanzador para Windows a pantalla completa y guiado por teclado para organizar, buscar y abrir apps, archivos, accesos directos y comandos desde un panel unificado.
 
@@ -40,14 +42,16 @@ El buscador flotante de CyberBot tiene controles independientes y se alterna con
 
 ### ✨ Novedades destacadas
 
-- **Controles independientes de CyberBot.** Activa por separado el asistente integrado y el buscador flotante. Abre u oculta el buscador desde la bandeja o con su atajo configurable (`Alt+Shift+B` por defecto). El lanzador y el widget se alternan sin solaparse.
-- **Avisos de sistema legibles.** Muestra avisos y cuentas regresivas de inmediato, permite desplazar los textos largos en el escritorio y evita alertas de salud duplicadas o una segunda burbuja al cerrar. Las conversaciones conservan el efecto de escritura.
-- **Un solo aviso de actualización.** Busca, descarga, cancela la descarga o reinicia para instalar desde un mismo aviso, con progreso y notas desplegables. Configuración controla los avisos automáticos y Acerca de permite iniciar una búsqueda manual.
-- **Limpieza de atajos globales.** Usa la escobilla para desactivar los atajos del lanzador, CyberBot flotante o un acceso individual. Los campos vacíos muestran Desactivado, y los botones de limpiar y restablecer comparten estilo.
-- **Configuración uniforme.** Las seis pestañas comparten introducciones, íconos neutros y estilos de controles. Las secciones de CyberBot se distinguen por su encabezado, y el panel muestra la confirmación de guardado y un pie con la marca.
-- **Barra de título y búsqueda más claras.** Las herramientas pasan a la barra de título. El buscador y los valores de recursos se conservan cuando hay espacio, con ajustes de foco, espaciado y divisores. El toggle de CyberBot muestra el ícono tachado al volver a entrar con el cursor.
-- **Comportamiento del teclado y la bandeja.** Mantiene `Alt+F4` disponible para salir, aclara el gesto de minimizar a la bandeja, enfoca el menú Más cuando se abre con el teclado y evita tooltips obsoletos y el estado Alt atascado. El tooltip de bandeja recorta atajos demasiado largos.
-- **Documentación de privacidad e IA.** Publica avisos bilingües de privacidad y uso de IA, y documenta cómo se usa y verifica el trabajo asistido por IA.
+- **Interfaz en seis idiomas.** Usa la app en inglés, español, alemán, francés, italiano o portugués de Brasil. La interfaz, los menús nativos, los avisos, las ventanas auxiliares y el instalador comparten un único registro de idiomas, y la selección del sistema funciona en todos.
+- **Busca ajustes en cualquier idioma.** Encuentra opciones por nombre o descripción en todos los catálogos, con un título de panel más corto y textos de ayuda traducidos.
+- **Suelta carpetas para crear accesos.** Arrastra una carpeta al lanzador para añadirla como acceso en lugar de rechazarla, con el mismo comportamiento en la bandeja y en el destino de arrastre.
+- **Guía de fijado en la bandeja.** Un tip animado muestra cómo fijar el lanzador junto a la barra de tareas tras la configuración inicial, con tamaños uniformes, un botón de cierre etiquetado y el atajo real `Alt+P`.
+- **Bandeja y CyberBot más limpios.** Se eliminan títulos redundantes en los submenús desplegables, se conserva la marca correcta de CyberGems, se ralentizan las expresiones de CyberBot y se alarga su descanso entre animaciones.
+- **Reloj y ajustes de diseño.** El reloj opcional de la cabecera deja de desplazar los controles vecinos, se conservan los renombres explícitos de categorías, se acortan las etiquetas de Todo y `Alt+B` alterna la barra lateral izquierda de forma fiable.
+- **Estado más claro de accesos y unidades.** Se conservan los datos de accesos cuando faltan paquetes de íconos UWP, se muestra la cobertura parcial de unidades en el HUD de Almacenamiento y se comparten los valores de indexación entre la app y sus ajustes.
+- **Detalles de actualización y Acerca de.** Acerca de muestra un estado al día con el estilo del resto de la suite, y el aviso de actualización indica la versión instalada.
+- **Guardados y empaquetado más fiables.** Se serializan las escrituras de configuración y se reintentan fallos temporales de reemplazo. La limpieza de Squirrel usa rutas canónicas nativas, y las dependencias tar, ASAR y proxy se actualizaron tras una auditoría de seguridad.
+- **Documentación bilingüe renovada.** Se añaden capturas nuevas y una vista previa destacada de escritorio, guías para contribuir traducciones, avisos de privacidad e IA y una sección de donaciones actualizada.
 
 ### ℹ️ Antes de instalar
 

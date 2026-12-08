@@ -2,6 +2,34 @@
 
 All notable changes to CyberLauncher are documented here.
 
+## [1.18.0] - 2026-12-07
+
+### 🇺🇸 English
+
+- **Six-language interface.** Use the app in English, Spanish, German, French, Italian or Brazilian Portuguese. Renderer, native menus, alerts, auxiliary windows and the installer share one language registry, and system locale selection works across all of them.
+- **Search settings in any language.** Find options by name or description from every shipped catalog, with a shorter panel title and translated help text.
+- **Drop folders to create shortcuts.** Drag a folder onto the launcher to add it as a shortcut instead of rejecting it, with the same behavior in the tray and drop target.
+- **Guided tray pinning.** An animated tip shows how to pin the launcher beside the taskbar after onboarding, with matched sizes, a labeled close button and the real `Alt+P` binding.
+- **Cleaner tray and CyberBot.** Remove redundant flyout submenu titles, keep the right CyberGems branding, slow CyberBot expressions and give it longer rests between idle animations.
+- **Clock and layout fixes.** Keep the optional header clock from shifting nearby controls, preserve explicit category renames, shorten All labels and make `Alt+B` toggle the left sidebar reliably.
+- **Clearer shortcut and drive status.** Keep shortcut data when UWP icon packages are missing, show partial drive coverage in the Storage HUD and share indexer defaults between the app and its settings.
+- **Update and About details.** See an up-to-date status in About styled like the rest of the suite and read the installed version in the update notice header.
+- **More reliable saves and packaging.** Serialize configuration writes and retry transient replacement failures. Squirrel cleanup uses native canonical paths, and tar, ASAR and proxy dependencies were updated after a security audit.
+- **Refreshed bilingual docs.** Add new screenshots and a featured desktop preview, translation contribution guidance, privacy and AI disclosures, and an updated donation section.
+
+### 🇪🇸 Español
+
+- **Interfaz en seis idiomas.** Usa la app en inglés, español, alemán, francés, italiano o portugués de Brasil. La interfaz, los menús nativos, los avisos, las ventanas auxiliares y el instalador comparten un único registro de idiomas, y la selección del sistema funciona en todos.
+- **Busca ajustes en cualquier idioma.** Encuentra opciones por nombre o descripción en todos los catálogos, con un título de panel más corto y textos de ayuda traducidos.
+- **Suelta carpetas para crear accesos.** Arrastra una carpeta al lanzador para añadirla como acceso en lugar de rechazarla, con el mismo comportamiento en la bandeja y en el destino de arrastre.
+- **Guía de fijado en la bandeja.** Un tip animado muestra cómo fijar el lanzador junto a la barra de tareas tras la configuración inicial, con tamaños uniformes, un botón de cierre etiquetado y el atajo real `Alt+P`.
+- **Bandeja y CyberBot más limpios.** Se eliminan títulos redundantes en los submenús desplegables, se conserva la marca correcta de CyberGems, se ralentizan las expresiones de CyberBot y se alarga su descanso entre animaciones.
+- **Reloj y ajustes de diseño.** El reloj opcional de la cabecera deja de desplazar los controles vecinos, se conservan los renombres explícitos de categorías, se acortan las etiquetas de Todo y `Alt+B` alterna la barra lateral izquierda de forma fiable.
+- **Estado más claro de accesos y unidades.** Se conservan los datos de accesos cuando faltan paquetes de íconos UWP, se muestra la cobertura parcial de unidades en el HUD de Almacenamiento y se comparten los valores de indexación entre la app y sus ajustes.
+- **Detalles de actualización y Acerca de.** Acerca de muestra un estado al día con el estilo del resto de la suite, y el aviso de actualización indica la versión instalada.
+- **Guardados y empaquetado más fiables.** Se serializan las escrituras de configuración y se reintentan fallos temporales de reemplazo. La limpieza de Squirrel usa rutas canónicas nativas, y las dependencias tar, ASAR y proxy se actualizaron tras una auditoría de seguridad.
+- **Documentación bilingüe renovada.** Se añaden capturas nuevas y una vista previa destacada de escritorio, guías para contribuir traducciones, avisos de privacidad e IA y una sección de donaciones actualizada.
+
 ## [1.17.0] - 2026-11-24
 
 ### 🇺🇸 English

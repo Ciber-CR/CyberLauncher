@@ -348,6 +348,25 @@ Claves: `cyberbot_greeting_morning_named`, `confirm_delete_category_desc`, `text
 | `it` | Sin asignar / sin fecha | Ninguno | Pendiente de revisión nativa |
 | `pt` | Sin asignar / sin fecha | Ninguno | Pendiente de revisión nativa |
 
+## Cola de revisión abierta (2026-12-08)
+
+La cola está abierta y sin asignar. Nadie ha aprobado ningún alcance. La instantánea anterior conserva la base histórica; la tabla siguiente registra los catálogos actuales para que la persona revisora parta del hash vigente. Vuelve a calcular el hash antes de aplicar cualquier cambio aceptado.
+
+| Idioma | Catálogo | Claves | SHA-256 (actual) | Casos P1 abiertos | Otros casos | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| `de-DE` | `shared/i18n/locales/de.json` | 1213 | `6d18e8d4e604b6ef0a4fd106c82a179a67043d1cf8f27c9ba47e7607381f9e08` | DE-02, DE-03, DE-05 | DE-04, DE-06 (P2) | Abierta, sin asignar |
+| `fr-FR` | `shared/i18n/locales/fr.json` | 1213 | `e2fac86a26564f6572bc1b49e6c584a893b57cf71f9f182847901d9d9ae0ec7b` | FR-06 | FR-02 a FR-05 (P2) | Abierta, sin asignar |
+| `it-IT` | `shared/i18n/locales/it.json` | 1213 | `3b45526f14cdcea6093072994187262deb9edb13d62ad613ef1a0a2685dc31d7` | IT-06 | IT-02 provisional, IT-03 a IT-05 (P2) | Abierta, sin asignar |
+| `pt-BR` | `shared/i18n/locales/pt.json` | 1213 | `5bd15f523de39ca377ea79628b80761bcddc70a30e272cd8a61eb36ae0f091da` | PT-02, PT-05 | PT-03, PT-04 (P2), PT-06 (P3) | Abierta, sin asignar |
+
+DE-01, FR-01, IT-01 y PT-01 están resueltos técnicamente, e IT-02 tiene una decisión editorial provisional. Esos cambios no constituyen aprobación nativa, así que todos los idiomas siguen necesitando una persona revisora.
+
+### Paquete de entrega
+
+1. Entrega a la persona revisora el archivo del catálogo, esta cola y el contexto de código indicado en cada caso. Empieza por los casos P1 abiertos y registra ID, claves, original, propuesta, motivo, ejemplos interpolados, decisión del mantenedor, revisor, fecha y hash revisado.
+2. Usa exactamente el vocabulario del proceso. La ausencia de comentarios no es aprobación, y resolver esta selección no aprueba el catálogo completo.
+3. Aplica solo las decisiones aceptadas en una tarea posterior autorizada, vuelve a ejecutar las comprobaciones de localización y después registra la aprobación por idioma en la tabla anterior.
+
 ## Verificación y límites
 
 Se contrastaron las claves y las citas con los JSON actuales, el caso de un día con formatRelativeTime, la acción de horario silencioso con su callback y los fragmentos nativos con su composición real. Se comprobaron la correspondencia de las dos versiones de este documento y la ausencia de cambios en catálogos. Esto valida la preparación, no la calidad lingüística.

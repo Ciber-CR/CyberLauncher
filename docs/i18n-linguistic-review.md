@@ -348,6 +348,25 @@ Keys: `cyberbot_greeting_morning_named`, `confirm_delete_category_desc`, `text_m
 | `it` | Unassigned / undated | None | Native review pending |
 | `pt` | Unassigned / undated | None | Native review pending |
 
+## Open review queue (2026-12-08)
+
+The queue is open and unassigned. Nobody has approved any scope. The snapshot above stays as the historical baseline, while the table below records the current catalogs so a reviewer starts from the present hash. Recompute the hash before applying any accepted change.
+
+| Locale | Catalog | Keys | SHA-256 (current) | Open P1 items | Other items | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `de-DE` | `shared/i18n/locales/de.json` | 1213 | `6d18e8d4e604b6ef0a4fd106c82a179a67043d1cf8f27c9ba47e7607381f9e08` | DE-02, DE-03, DE-05 | DE-04, DE-06 (P2) | Open, unassigned |
+| `fr-FR` | `shared/i18n/locales/fr.json` | 1213 | `e2fac86a26564f6572bc1b49e6c584a893b57cf71f9f182847901d9d9ae0ec7b` | FR-06 | FR-02 to FR-05 (P2) | Open, unassigned |
+| `it-IT` | `shared/i18n/locales/it.json` | 1213 | `3b45526f14cdcea6093072994187262deb9edb13d62ad613ef1a0a2685dc31d7` | IT-06 | IT-02 provisional, IT-03 to IT-05 (P2) | Open, unassigned |
+| `pt-BR` | `shared/i18n/locales/pt.json` | 1213 | `5bd15f523de39ca377ea79628b80761bcddc70a30e272cd8a61eb36ae0f091da` | PT-02, PT-05 | PT-03, PT-04 (P2), PT-06 (P3) | Open, unassigned |
+
+DE-01, FR-01, IT-01 and PT-01 are technically addressed, and IT-02 has a provisional editorial choice. Those changes do not constitute native approval, so every locale below still needs a reviewer.
+
+### Handoff packet
+
+1. Give the reviewer the catalog file, this queue and the code context named in each item. Start with the open P1 items and record ID, keys, original, proposal, reason, interpolated examples, maintainer decision, reviewer, date and reviewed hash.
+2. Use the workflow vocabulary exactly. A missing comment is not approval, and closing this shortlist does not approve the whole catalog.
+3. Apply only accepted decisions in a later authorized task, rerun the localization guards, and then record approval per locale in the table above.
+
 ## Verification and limits
 
 Keys and excerpts were checked against current JSON, the one-day case against formatRelativeTime, the quiet-hours action against its callback, and native fragments against actual composition. The two document versions were checked for alignment and catalogs for absence of changes. This verifies the preparation, not linguistic quality.

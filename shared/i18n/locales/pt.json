@@ -653,6 +653,7 @@
   "backup_auto_confirm_delete_title": "Excluir backup?",
   "backup_auto_confirm_delete_desc": "Deseja excluir permanentemente “{file}”?",
   "uwp_header_title": "Importar aplicativos da Microsoft Store",
+  "uwp_import_tooltip": "Importar aplicativos instalados pela Microsoft Store",
   "uwp_header_desc": "Adicione no CyberLauncher atalhos para aplicativos da Microsoft Store já instalados.",
   "uwp_req_desc": "Abra a lista de aplicativos instalados e escolha quais adicionar.",
   "uwp_req_btn": "Ver aplicativos instalados",

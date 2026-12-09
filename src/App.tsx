@@ -9242,11 +9242,11 @@ export default function App() {
                     <Plus className="w-4 h-4" />
                   </button>
                 </Tooltip>
-                <Tooltip label={t('uwp_header_title')} placement="bottom">
+                <Tooltip label={t('uwp_import_tooltip')} placement="bottom">
                   <button
                     type="button"
                     onClick={openStoreImporter}
-                    aria-label={t('uwp_header_title')}
+                    aria-label={t('uwp_import_tooltip')}
                     className="p-1.5 rounded-md text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 transition-colors cursor-pointer"
                   >
                     <PackagePlus className="w-4 h-4" />

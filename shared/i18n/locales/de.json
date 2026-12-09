@@ -653,6 +653,7 @@
   "backup_auto_confirm_delete_title": "Sicherung löschen?",
   "backup_auto_confirm_delete_desc": "„{file}“ wirklich endgültig löschen?",
   "uwp_header_title": "Microsoft Store-Apps importieren",
+  "uwp_import_tooltip": "Aus dem Microsoft Store installierte Apps importieren",
   "uwp_header_desc": "Verknüpfungen zu bereits installierten Microsoft Store-Apps in CyberLauncher hinzufügen.",
   "uwp_req_desc": "Liste installierter Apps öffnen und gewünschte Einträge auswählen.",
   "uwp_req_btn": "Installierte Apps anzeigen",

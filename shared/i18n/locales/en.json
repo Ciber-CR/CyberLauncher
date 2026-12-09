@@ -653,6 +653,7 @@
   "backup_auto_confirm_delete_title": "Delete backup?",
   "backup_auto_confirm_delete_desc": "Are you sure you want to permanently delete \"{file}\"?",
   "uwp_header_title": "Import Microsoft Store apps",
+  "uwp_import_tooltip": "Import apps installed from Microsoft Store",
   "uwp_header_desc": "Add shortcuts in CyberLauncher for Microsoft Store apps you already have installed.",
   "uwp_req_desc": "Open the list of installed apps and choose which ones to add.",
   "uwp_req_btn": "View installed apps",

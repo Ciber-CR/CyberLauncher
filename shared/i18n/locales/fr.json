@@ -160,6 +160,7 @@
   "about_notif_downloaded": "La mise à jour {version} est prête à installer",
   "about_release_notes": "Nouveautés",
   "update_open_notice": "Ouvrir la notification de mise à jour",
+  "update_titlebar_button": "Mise à jour disponible : v{version}",
   "update_available": "Mise à jour disponible",
   "update_installed_version": "Version installée {version}",
   "update_available_version": "Version disponible {version}",

@@ -9523,14 +9523,14 @@ export default function App() {
               </button>
             </Tooltip>
             {updateNotice.pending && (
-              <Tooltip label={withShortcut(t('update_open_notice'), 'Ctrl+U')} placement={rightSidebarCollapsed ? 'left' : 'bottom'}>
+              <Tooltip label={withShortcut(t('update_titlebar_button', { version: updateNotice.pending.release.version }), 'Ctrl+U')} placement={rightSidebarCollapsed ? 'left' : 'bottom'}>
                 <button
                   type="button"
-                  aria-label={t('update_open_notice')}
+                  aria-label={t('update_titlebar_button', { version: updateNotice.pending.release.version })}
                   onClick={() => openUpdateNotice()}
                   className="flex items-center justify-center w-7 h-7 rounded-md bg-cyan-500/15 hover:bg-cyan-500/25 transition-all group cursor-pointer"
                 >
-                  <ArrowDown aria-hidden="true" className={`w-3.5 h-3.5 text-cyan-400 ${updateNotice.pending.state === 'downloading' ? 'motion-safe:animate-bounce' : ''}`} />
+                  <ArrowDown aria-hidden="true" className={`w-3.5 h-3.5 text-cyan-400 transition-transform duration-200 motion-safe:group-hover:scale-110 motion-safe:group-focus-visible:scale-110 ${updateNotice.pending.state === 'downloading' ? 'motion-safe:animate-bounce' : ''}`} />
                 </button>
               </Tooltip>
             )}

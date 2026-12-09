@@ -82,7 +82,7 @@ export function cleanMarkdownChangelog(raw: string, language: LanguageCode = 'en
   return filtered.join('\n').trim();
 }
 
-export function peekReleaseNotes(body: string | undefined, language: LanguageCode): ReleaseListItem[] {
+export function releaseNotesHighlights(body: string | undefined, language: LanguageCode): ReleaseListItem[] {
   if (!body) return [];
   const blocks = parseReleaseBlocks(cleanMarkdownChangelog(body, language));
   const clean = (text: string) => text

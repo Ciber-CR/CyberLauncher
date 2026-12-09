@@ -4,7 +4,7 @@ import {
   extractLanguageSection,
   cleanMarkdownChangelog,
   parseReleaseBlocks,
-  peekReleaseNotes,
+  releaseNotesHighlights,
 } from '../src/releaseNotes';
 
 // Fixture shaped like the real published release body: summary, blockquote,
@@ -150,6 +150,6 @@ test('updater preview keeps localized HTML highlights and drops installer sectio
     '<details><summary>Español</summary><h3>Novedades</h3><ul><li>Búsqueda mejorada</li></ul>' +
     '<h3>ℹ️ Antes de instalar</h3><ul><li>Detalles de instalación</li></ul></details>' +
     '<h3>🔐 VirusTotal and SHA256</h3><ul><li>Checksums</li></ul>';
-  assert.deepEqual(peekReleaseNotes(notes, 'en'), [{ text: 'Improved search', children: [] }]);
-  assert.deepEqual(peekReleaseNotes(notes, 'es'), [{ text: 'Búsqueda mejorada', children: [] }]);
+  assert.deepEqual(releaseNotesHighlights(notes, 'en'), [{ text: 'Improved search', children: [] }]);
+  assert.deepEqual(releaseNotesHighlights(notes, 'es'), [{ text: 'Búsqueda mejorada', children: [] }]);
 });

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { ExternalLink, RefreshCw, Rocket, Sparkles, X } from 'lucide-react';
 import type { TranslationKey } from './locales';
 import Tooltip from './Tooltip';
-import { peekReleaseNotes } from './releaseNotes';
+import { releaseNotesHighlights } from './releaseNotes';
 import type { PendingUpdate } from './updateState';
 
 interface UpdateNoticeProps {
@@ -26,7 +26,7 @@ export default function UpdateNotice({
 }: UpdateNoticeProps) {
   const { version, releaseUrl, releaseNotes, notesLoading, portableUrl } = status.release;
   const [actionError, setActionError] = useState<{ version: string; state: PendingUpdate['state']; message: string } | null>(null);
-  const notes = useMemo(() => peekReleaseNotes(releaseNotes, locale), [releaseNotes, locale]);
+  const notes = useMemo(() => releaseNotesHighlights(releaseNotes, locale), [releaseNotes, locale]);
   const installing = status.state === 'installing';
   const downloading = status.state === 'downloading';
   const title = {
@@ -122,17 +122,12 @@ export default function UpdateNotice({
         {notes.length > 0 ? (
           <>
             <ul className="selectable-text custom-scrollbar mt-1 max-h-28 list-disc space-y-1 overflow-auto pl-4 text-xs leading-relaxed text-slate-200 [overflow-wrap:anywhere] marker:text-cyan-300">
-              {notes.slice(0, 4).map((note, index) => <li key={index}>{note.text}{note.children.length > 0 && (
+              {notes.map((note, index) => <li key={index}>{note.text}{note.children.length > 0 && (
                 <ul className="mt-1 list-[circle] space-y-0.5 pl-4 text-slate-400">
                   {note.children.map((child, childIndex) => <li key={childIndex}>{child}</li>)}
                 </ul>
               )}</li>)}
             </ul>
-            {notes.length > 4 && (
-              <p className="mt-1 text-[11px] text-slate-400">
-                {t('update_more_notes', { count: String(notes.length - 4) })}
-              </p>
-            )}
           </>
         ) : (
           <p className="mt-1 text-xs text-slate-400">

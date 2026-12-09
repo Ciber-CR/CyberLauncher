@@ -216,7 +216,7 @@
   "tab_indexer": "BUSCADOR",
   "tab_indexer_desc": "Elige qué unidades y carpetas se indexan para encontrar archivos y accesos directos.",
   "settings_title": "Configuración",
-  "settings_search_placeholder": "Buscar en configuración…",
+  "settings_search_placeholder": "Buscar ajustes…",
   "settings_search_clear": "Limpiar búsqueda de configuración",
   "settings_search_previous": "Coincidencia anterior",
   "settings_search_next": "Siguiente coincidencia",

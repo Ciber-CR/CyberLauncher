@@ -216,7 +216,7 @@
   "tab_indexer": "SUCHMASCHINE",
   "tab_indexer_desc": "Zu indexierende Laufwerke und Ordner für die Datei- und Verknüpfungssuche wählen.",
   "settings_title": "Einstellungen",
-  "settings_search_placeholder": "Einstellungen durchsuchen…",
+  "settings_search_placeholder": "Einstellungen suchen…",
   "settings_search_clear": "Einstellungssuche leeren",
   "settings_search_previous": "Vorheriger Treffer",
   "settings_search_next": "Nächster Treffer",

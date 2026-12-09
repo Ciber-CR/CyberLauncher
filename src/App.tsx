@@ -11288,7 +11288,7 @@ export default function App() {
 
               <div className="flex flex-1 min-h-0">
                 {/* Left Sidebar Navigation */}
-                <div className="w-48 border-r border-white/5 bg-black/20 flex flex-col py-3 shrink-0 select-none">
+                <div className="w-[210px] border-r border-white/5 bg-black/20 flex flex-col py-3 shrink-0 select-none">
                   <SettingsSearch query={settingsSearchQuery} onQueryChange={setSettingsSearchQuery}
                     tabs={settingsSearchTabs} activeTab={settingsTab} onSelectTab={setSettingsTab}
                     captureFindShortcut={!isRecordingShortcut && !isRecordingCyberBotShortcut && !isRecordingAppShortcut}

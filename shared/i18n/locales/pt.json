@@ -216,7 +216,7 @@
   "tab_indexer": "MECANISMO DE PESQUISA",
   "tab_indexer_desc": "Escolha unidades e pastas a indexar para encontrar arquivos e atalhos.",
   "settings_title": "Configurações",
-  "settings_search_placeholder": "Buscar nas configurações…",
+  "settings_search_placeholder": "Buscar configurações…",
   "settings_search_clear": "Limpar busca nas configurações",
   "settings_search_previous": "Resultado anterior",
   "settings_search_next": "Próximo resultado",

@@ -216,7 +216,7 @@
   "tab_indexer": "MOTORE DI RICERCA",
   "tab_indexer_desc": "Scegli unità e cartelle da indicizzare per trovare file e collegamenti.",
   "settings_title": "Impostazioni",
-  "settings_search_placeholder": "Cerca nelle impostazioni…",
+  "settings_search_placeholder": "Cerca impostazioni…",
   "settings_search_clear": "Cancella ricerca nelle impostazioni",
   "settings_search_previous": "Risultato precedente",
   "settings_search_next": "Risultato successivo",

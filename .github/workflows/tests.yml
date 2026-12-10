@@ -35,6 +35,9 @@ jobs:
       - name: Typecheck
         run: npm run lint
 
+      - name: Check React hook rules
+        run: npm run lint:hooks
+
       - name: Check installer language configuration
         run: npm run installer:check
 

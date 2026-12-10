@@ -3093,6 +3093,7 @@ export default function App() {
     preferredName: botPreferredName,
     namePromptState: botNamePromptState,
     namePromptAfter: botNamePromptAfter,
+    settings: botSettings,
   } = cyberBot;
   const openCyberBotPrompt = useCallback(() => {
     setIsCyberBotAvatarHidden(false);
@@ -5075,7 +5076,7 @@ export default function App() {
     return () => window.removeEventListener('click', handleGlobalClick);
   }, [contextMenu, systemContextMenu, categoryContextMenu, footerContextMenu]);
 
-  const handleLaunchApp = async (app: LauncherApp, replacementPath?: string) => {
+  const handleLaunchApp = useCallback(async (app: LauncherApp, replacementPath?: string) => {
     if (launchingAppsRef.current.has(app.id)) return;
     launchingAppsRef.current.add(app.id);
     const launchIndicatorTimer = window.setTimeout(() => {
@@ -5144,7 +5145,7 @@ export default function App() {
       });
       launchingAppsRef.current.delete(app.id);
     }
-  };
+  }, [isAlwaysOnTop, reportLaunchFailure, t, brokenAppIds, record24hLaunch, addToHistory, announceSuccessfulLaunch]);
 
   const handleRelinkShortcut = async () => {
     const missing = missingShortcut;
@@ -5613,7 +5614,7 @@ export default function App() {
     }
   }, []);
 
-  const handleExport = async () => {
+  const handleExport = useCallback(async () => {
     const data = {
       version: 2,
       apps: sanitizeAppsForSave(apps),
@@ -5669,7 +5670,7 @@ export default function App() {
         hotspotCorners,
         hotspotDelay,
         hotspotsDisableInFullscreen,
-        cyberBot: cyberBot.settings
+        cyberBot: botSettings
       }
     };
     
@@ -5690,7 +5691,19 @@ export default function App() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
-  };
+  }, [
+    apps, categories, favoriteIds, taskbarAppIds, launchHistory, viewMode, cardScale,
+    onboardingCompleted, scheduledTasks, bgType, bgImage, customImageUrl, customSlotImage,
+    bgColor, bgGradient, glassIntensity, bgOpacity, startWithWindows, startMinimized,
+    leftSidebarWidth, leftSidebarCollapsed, rightSidebarWidth, rightSidebarCollapsed,
+    hideOnClickDeadSpot, hideOnBlur, showTaskbarIcon, resetOnLaunch, enableTooltips,
+    showHeaderClock, showFooterDateTime, showFooterUptime, showFooterLaunches,
+    systemAlertsEnabled, diskAlertsEnabled, ramAlertsEnabled, ramThresholdPercent,
+    ramLowAbsoluteAlertEnabled, selectedMonitor, autoUpdate, language, autoBackupEnabled,
+    autoBackupHours, autoBackupKeep, autoBackupLast, autoBackupFolder, showTrayRecents,
+    showSuiteRecommendations, activationShortcut, cyberBotShortcut, hotspotCorners,
+    hotspotDelay, hotspotsDisableInFullscreen, botSettings,
+  ]);
 
   const applyImportData = (content: string) => {
     try {
@@ -5827,12 +5840,17 @@ export default function App() {
     }
   };
 
-  const handleImportNative = async () => {
+  // Latest-value ref: applyImportData reads most of the workspace state, so
+  // memoizing it would cascade through half the component.
+  const applyImportDataRef = useRef(applyImportData);
+  applyImportDataRef.current = applyImportData;
+
+  const handleImportNative = useCallback(async () => {
     if (isElectron) {
       const content = await window.electronAPI!.importConfig();
-      if (content) applyImportData(content);
+      if (content) applyImportDataRef.current(content);
     }
-  };
+  }, []);
 
   // --- Scheduled Auto Backup Handlers & Sync ---
   useEffect(() => {
@@ -5871,7 +5889,7 @@ export default function App() {
     setAutoBackupEnabled(enabled);
   };
 
-  const handleBackupNow = async () => {
+  const handleBackupNow = useCallback(async () => {
     if (!isElectron || !window.electronAPI?.backupNow || isBackingUp) return;
     setIsBackingUp(true);
     try {
@@ -5899,7 +5917,7 @@ export default function App() {
     } finally {
       setIsBackingUp(false);
     }
-  };
+  }, [isBackingUp, forceSaveConfig, t]);
 
   const handleSelectBackupFolder = async () => {
     if (!isElectron || !isConfigLoaded || !window.electronAPI?.selectBackupsFolder) return;
@@ -5946,16 +5964,11 @@ export default function App() {
     }
   };
 
-  const handleOpenBackupsFolder = () => {
+  const handleOpenBackupsFolder = useCallback(() => {
     if (isElectron && window.electronAPI?.openBackupsFolder) {
       window.electronAPI.openBackupsFolder();
     }
-  };
-
-  // Latest-value ref: applyImportData reads most of the workspace state, so
-  // memoizing it would cascade through half the component.
-  const applyImportDataRef = useRef(applyImportData);
-  applyImportDataRef.current = applyImportData;
+  }, []);
 
   const handleConfirmRestoreBackup = useCallback(async (item: BackupItem) => {
     if (!isElectron || !window.electronAPI?.restoreBackup) return;

@@ -4140,6 +4140,15 @@ export default function App() {
   // --- PERSISTENCIA CENTRALIZADA ---
   // Intentamos cargar la configuracion inicial desde el archivo de Electron
   // Siempre preferimos la fuente con mas datos (evita perdida por race condition)
+  const restoreCyberBotSettings = cyberBot.restoreSettings;
+  // Reads the latest t without making the one-time bootstrap depend on it.
+  const reportConfigLoadError = useEffectEvent((error: unknown) => {
+    console.error('[CONFIG] Initial configuration load failed; saving stays disabled:', error);
+    setNotification({ message: t('notif_config_load_failed'), detail: String((error as any)?.message || error), type: 'error', essential: true });
+  });
+  const notifyPowerScheduleExpired = useEffectEvent(() => {
+    setNotification({ message: t('power_schedule_expired'), type: 'info' });
+  });
   useEffect(() => {
     const initConfig = async () => {
       if (isElectron) {
@@ -4171,7 +4180,7 @@ export default function App() {
               setPowerSchedule({ action: ps.action as 'shutdown' | 'restart' | 'sleep' | 'lock' | 'signout', secondsLeft: Math.floor(ps.secondsLeft), force: ps.force === true });
             } else if (ps.action) {
               // Vencida o inválida: se descarta al arrancar (nunca dispara con la app recién abierta).
-              setNotification({ message: t('power_schedule_expired'), type: 'info' });
+              notifyPowerScheduleExpired();
             }
           }
           // Datos de UI pueden variar entre versiones sin problema
@@ -4230,7 +4239,7 @@ export default function App() {
           }
           if (source.showTrayRecents !== undefined) setShowTrayRecents(source.showTrayRecents !== false);
           if (source.showSuiteRecommendations !== undefined) setShowSuiteRecommendations(source.showSuiteRecommendations !== false);
-          if (source.cyberBotSettings) cyberBot.restoreSettings(source.cyberBotSettings);
+          if (source.cyberBotSettings) restoreCyberBotSettings(source.cyberBotSettings);
           if (source.onboardingCompleted === false) {
             setOnboardingCompleted(false);
             setIsOnboardingOpen(true);
@@ -4276,11 +4285,8 @@ export default function App() {
         setIsConfigLoaded(true);
       }
     };
-    void initConfig().catch((error) => {
-      console.error('[CONFIG] Initial configuration load failed; saving stays disabled:', error);
-      setNotification({ message: t('notif_config_load_failed'), detail: String(error?.message || error), type: 'error', essential: true });
-    });
-  }, []);
+    void initConfig().catch(reportConfigLoadError);
+  }, [cachedWorkspace.language, restoreCyberBotSettings]);
 
   // Verificación en segundo plano de iconos modificados al iniciar
   const initialIconCheckDone = useRef(false);
@@ -6026,7 +6032,7 @@ export default function App() {
     // Fetch monitors
     const fetchMonitors = async () => {
       const resolveMonitor = (mons: Array<{ id: string; label: string; isPrimary: boolean }>) => {
-        const savedMonitor = (localStorage.getItem('selectedMonitor') || selectedMonitor || '').trim();
+        const savedMonitor = (localStorage.getItem('selectedMonitor') || '').trim();
         if (savedMonitor === 'follow-cursor') return 'follow-cursor';
         if (savedMonitor && mons.some(m => m.id === savedMonitor)) return savedMonitor;
         const primary = mons.find(m => m.isPrimary) || mons[0];
@@ -6041,9 +6047,6 @@ export default function App() {
           setSelectedMonitor(resolved);
           localStorage.setItem('selectedMonitor', resolved);
         }
-
-        // Registrar hotspots al iniciar
-        window.electronAPI!.setHotspots(hotspotCorners, hotspotDelay, hotspotsDisableInFullscreen);
       } else {
         const mockMonitors = [
           { id: '1', label: '1', isPrimary: true },

@@ -25,11 +25,35 @@ export default defineConfig({
   },
   plugins: [
     {
-      name: 'desktop-windows-production-csp',
+      name: 'production-csp',
       transformIndexHtml(html, context) {
-        // React refresh uses an inline preamble in development only.
-        return !context.server && /cyberbot-(toast|desktop)\.html$/.test(context.filename)
-          ? html.replace("script-src 'self' 'unsafe-inline';", "script-src 'self';") : html;
+        // The dev server needs the inline React refresh preamble and the HMR socket.
+        if (context.server) return html;
+        if (/cyberbot-(toast|desktop)\.html$/.test(context.filename)) {
+          return html.replace("script-src 'self' 'unsafe-inline';", "script-src 'self';");
+        }
+        if (/[\\/]index\.html$/.test(context.filename)) {
+          // Main window policy: bundled scripts only, inline styles because the UI
+          // sets style attributes, data/blob sources for app icons and previews.
+          // local-resource: bypasses CSP by privilege, so it needs no entry here.
+          const policy = [
+            "default-src 'self'",
+            "script-src 'self'",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data: blob:",
+            "font-src 'self' data:",
+            "media-src 'self' data: blob:",
+            "connect-src 'self'",
+            "object-src 'none'",
+            "base-uri 'none'",
+            "frame-src 'none'",
+          ].join('; ');
+          return html.replace(
+            '<meta charset="UTF-8" />',
+            `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`,
+          );
+        }
+        return html;
       },
     },
     react(),

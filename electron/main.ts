@@ -310,7 +310,7 @@ function notifyPowerSchedulePending(): void {
   if (!powerScheduleNotice?.pending || !Notification.isSupported()) return;
   if (Date.now() - powerScheduleNoticeLastShown < 300000) return;
   try {
-    const iconPath = path.join(__dirname, '../public/icon.png');
+    const iconPath = getIconPath();
     const notif = new Notification({
       title: 'CyberLauncher',
       body: powerScheduleNotice.message,
@@ -805,6 +805,34 @@ function getIconPath(): string {
     return path.join(__dirname, '../public/icon.png');
   }
   return path.join(__dirname, '../dist/icon.png');
+}
+
+function windowsPowerShellPath(): string {
+  return path.join(process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+}
+
+/** Runs an inline PowerShell command without blocking the main process. */
+function runPowerShellCommand(command: string, timeout: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile(
+      windowsPowerShellPath(),
+      ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', command],
+      { encoding: 'utf8', timeout, windowsHide: true, maxBuffer: 4 * 1024 * 1024 },
+      (error, stdout) => { if (error) reject(error); else resolve(stdout); },
+    );
+  });
+}
+
+/** Runs a PowerShell script file without blocking the main process. */
+function runPowerShellFile(scriptPath: string, timeout: number, maxBuffer = 4 * 1024 * 1024): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile(
+      windowsPowerShellPath(),
+      ['-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath],
+      { encoding: 'utf8', timeout, windowsHide: true, maxBuffer },
+      (error, stdout) => { if (error) reject(error); else resolve(stdout); },
+    );
+  });
 }
 
 function createWindow() {
@@ -2964,7 +2992,7 @@ async function persistIconPng(sourcePath: string, pngBuffer: Buffer): Promise<st
   return `${toLocalResourceUrl(outPath)}?t=${Date.now()}`;
 }
 
-function resolvePathAndTarget(filePath: string): { normalized: string; resolvedPath: string; resolvedName: string; ext: string; shortcutIcon?: string; uwpAumid?: string } {
+async function resolvePathAndTarget(filePath: string): Promise<{ normalized: string; resolvedPath: string; resolvedName: string; ext: string; shortcutIcon?: string; uwpAumid?: string }> {
   const trimmed = filePath.trim().replace(/^"(.*)"$/, '$1').replace(/^'(.*)'$/, '$1');
   let normalized = path.resolve(trimmed);
   if (!fs.existsSync(normalized)) {
@@ -2995,8 +3023,8 @@ function resolvePathAndTarget(filePath: string): { normalized: string; resolvedP
         try {
           const dir = path.dirname(normalized).replace(/'/g, "''");
           const base = path.basename(normalized).replace(/'/g, "''");
-          const psCommand = `powershell -NoProfile -Command "$sh=New-Object -ComObject Shell.Application; $f=$sh.Namespace('${dir}'); $i=$f.ParseName('${base}'); $l=$i.GetLink; if ($l) { $p=$l.Path; $t=if ($l.Target) { $l.Target.Path } else { '' }; $ic=''; try { [void]$l.GetIconLocation([ref]$ic) } catch {}; Write-Output ($p + '|||' + $t + '|||' + $ic) }"`;
-          const output = execSync(psCommand, { encoding: 'utf-8', timeout: 5000 }).trim();
+          const psCommand = `$sh=New-Object -ComObject Shell.Application; $f=$sh.Namespace('${dir}'); $i=$f.ParseName('${base}'); $l=$i.GetLink; if ($l) { $p=$l.Path; $t=if ($l.Target) { $l.Target.Path } else { '' }; $ic=''; try { [void]$l.GetIconLocation([ref]$ic) } catch {}; Write-Output ($p + '|||' + $t + '|||' + $ic) }`;
+          const output = (await runPowerShellCommand(psCommand, 5000)).trim();
           if (output) {
             const parts = output.split('|||');
             const lp = parts[0]?.trim();
@@ -3198,11 +3226,7 @@ foreach ($p in $paths) {
     await fs.promises.writeFile(listFile, itemPaths.join('\n'), 'utf-8');
     await fs.promises.writeFile(tmpPs, psScript, 'utf-8');
     const timeout = Math.min(180000, Math.max(20000, itemPaths.length * 2500));
-    const out = execSync(`powershell -NoProfile -ExecutionPolicy Bypass -File "${tmpPs}"`, {
-      encoding: 'utf-8',
-      timeout,
-      windowsHide: true,
-    });
+    const out = await runPowerShellFile(tmpPs, timeout, 16 * 1024 * 1024);
     for (const line of out.split(/\r?\n/)) {
       if (!line) continue;
       const sep = line.lastIndexOf('|');
@@ -3412,11 +3436,7 @@ async function extractAndCacheIcon(
       const psScript = `Add-Type -AssemblyName System.Drawing; $icon=[System.Drawing.Icon]::ExtractAssociatedIcon('${escapedPath}'); if ($icon) { $bmp=$icon.ToBitmap(); $tmp=[System.IO.Path]::GetTempFileName()+'.png'; $bmp.Save($tmp,[System.Drawing.Imaging.ImageFormat]::Png); Write-Output $tmp; $icon.Dispose(); $bmp.Dispose() }`;
       const tmpPs = path.join(os.tmpdir(), `cl-icon-${Date.now()}-${Math.random().toString(36).slice(2)}.ps1`);
       await fs.promises.writeFile(tmpPs, psScript, 'utf-8');
-      const psOutput = execSync(`powershell -NoProfile -ExecutionPolicy Bypass -File "${tmpPs}"`, {
-        encoding: 'utf-8',
-        timeout: 8000,
-        windowsHide: true,
-      }).trim();
+      const psOutput = (await runPowerShellFile(tmpPs, 8000)).trim();
       await fs.promises.unlink(tmpPs).catch(() => {});
       if (psOutput && fs.existsSync(psOutput)) {
         const buf = await fs.promises.readFile(psOutput);
@@ -3444,7 +3464,7 @@ async function extractAndCacheIcon(
 
 async function resolveFullFileInfo(filePath: string) {
   try {
-    const { normalized, resolvedPath, resolvedName, ext, shortcutIcon, uwpAumid } = resolvePathAndTarget(filePath);
+    const { normalized, resolvedPath, resolvedName, ext, shortcutIcon, uwpAumid } = await resolvePathAndTarget(filePath);
     const { iconPath } = await extractAndCacheIcon(resolvedPath, false, shortcutIcon, uwpAumid);
     let isDirectory = false;
     try {
@@ -4008,7 +4028,7 @@ function setupIpcHandlers() {
       }
     };
 
-    const psAssociatedIconDataUrl = (filePath: string): string => {
+    const psAssociatedIconDataUrl = async (filePath: string): Promise<string> => {
       let tmpPs = '';
       let tmpPng = '';
       try {
@@ -4025,11 +4045,7 @@ function setupIpcHandlers() {
           '$icon.Dispose(); $bmp.Dispose()',
         ].join('\r\n');
         fs.writeFileSync(tmpPs, script, 'utf-8');
-        execSync(`powershell -NoProfile -ExecutionPolicy Bypass -File "${tmpPs}"`, {
-          encoding: 'utf-8',
-          timeout: 5000,
-          windowsHide: true,
-        });
+        await runPowerShellFile(tmpPs, 5000);
         if (!fs.existsSync(tmpPng)) return '';
         const buf = fs.readFileSync(tmpPng);
         if (buf.length < 600) return '';
@@ -4064,7 +4080,7 @@ function setupIpcHandlers() {
       // Solo para accesos (y no en queries de 1 letra, para no spawnear PowerShell en masa)
       if (item.ext === '.lnk' && !shortQuery) {
         for (const candidate of candidates) {
-          const data = psAssociatedIconDataUrl(candidate);
+          const data = await psAssociatedIconDataUrl(candidate);
           if (data) {
             systemFileIconCache.set(item.path, data);
             return data;
@@ -4201,7 +4217,7 @@ function setupIpcHandlers() {
   ipcMain.handle('show-notification', (_event, payload: { title: string; body: string }) => {
     if (Notification.isSupported()) {
       try {
-        const iconPath = path.join(__dirname, '../public/icon.png');
+        const iconPath = getIconPath();
         const notif = new Notification({
           title: payload.title,
           body: payload.body,
@@ -4551,11 +4567,7 @@ foreach ($f in $wanted) {
       try {
         await fs.promises.writeFile(listFile, wantedFamilies.join('\n'), 'utf-8');
         await fs.promises.writeFile(tmpPs, psScript, 'utf-8');
-        const out = execSync(`powershell -NoProfile -ExecutionPolicy Bypass -File "${tmpPs}"`, {
-          encoding: 'utf-8',
-          timeout: 30000,
-          windowsHide: true,
-        });
+        const out = await runPowerShellFile(tmpPs, 30000);
         const missingFamilies = new Set(out.split(/\r?\n/).map(line => line.trim()).filter(Boolean));
         for (const app of apps) {
           const rawPath = typeof app?.path === 'string' ? normalizeAppTarget(app.path) : '';
@@ -4681,7 +4693,7 @@ foreach ($f in $wanted) {
   ipcMain.handle('refresh-app-icon', async (_event, appPath: string) => {
     try {
       if (!appPath) return { success: false, error: nativeText('native_error_path_missing') };
-      const { resolvedPath, shortcutIcon, uwpAumid } = resolvePathAndTarget(appPath);
+      const { resolvedPath, shortcutIcon, uwpAumid } = await resolvePathAndTarget(appPath);
       const { iconPath } = await extractAndCacheIcon(resolvedPath, true, shortcutIcon, uwpAumid);
       if (iconPath) {
         return { success: true, iconPath, resolvedPath: uwpAumid || resolvedPath };
@@ -4709,7 +4721,7 @@ foreach ($f in $wanted) {
           }
           if (!item.path) continue;
           try {
-            const { resolvedPath, shortcutIcon, uwpAumid } = resolvePathAndTarget(item.path);
+            const { resolvedPath, shortcutIcon, uwpAumid } = await resolvePathAndTarget(item.path);
             const hashKey = uwpAumid || resolvedPath;
             const hash = crypto.createHash('sha1').update(hashKey.toLowerCase()).digest('hex').slice(0, 24);
             activeFiles.add(`${hash}.png`);
@@ -4820,7 +4832,7 @@ foreach ($f in $wanted) {
       extractFallback: async (item) => {
         if (!item?.path || typeof item.path !== 'string') return null;
         try {
-          const { resolvedPath, shortcutIcon, uwpAumid } = resolvePathAndTarget(item.path);
+          const { resolvedPath, shortcutIcon, uwpAumid } = await resolvePathAndTarget(item.path);
           const extracted = await extractAndCacheIcon(resolvedPath, false, shortcutIcon, uwpAumid);
           return extracted.iconPath || null;
         } catch {

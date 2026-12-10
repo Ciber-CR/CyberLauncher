@@ -1,11 +1,12 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { StoreAppDiscoveryProgress } from '../shared/storeApps';
 import type { DesktopCyberBotCatalog } from '../shared/desktopCyberBot';
+import type { ElectronAPI } from '../src/electron-api';
 
 // =====================================
 // Electron API Bridge — Expone funciones seguras al mundo del navegador (React)
 // =====================================
-contextBridge.exposeInMainWorld('electronAPI', {
+const electronAPI: ElectronAPI = {
   // --- Lanzar aplicación (.exe, .lnk, URL, etc.) ---
   launchApp: (appPath: string, isAdmin?: boolean, keepWindowOpen?: boolean) => ipcRenderer.invoke('launch-app', appPath, isAdmin, keepWindowOpen),
   getUwpApps: (onProgress?: (progress: StoreAppDiscoveryProgress) => void) => {
@@ -260,7 +261,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('open-hud-action', handler);
     return () => { ipcRenderer.removeListener('open-hud-action', handler); };
   },
-});
+};
+
+contextBridge.exposeInMainWorld('electronAPI', electronAPI);
 
 contextBridge.exposeInMainWorld('trayMenu', {
   onState: (cb: (state: any) => void) => {

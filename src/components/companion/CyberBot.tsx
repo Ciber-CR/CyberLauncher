@@ -182,14 +182,15 @@ export const CyberBot: React.FC<CyberBotProps> = ({
   }, [enabled, canHoverAssist, placement.hidden, activeMessage, isDragging]);
 
   // The layout only allocates speech space once a message exists. Check after it measures.
+  const farewellMessageId = farewell?.message?.id;
   useEffect(() => {
-    if (!farewellActive || !farewell?.message) return;
+    if (!farewellActive || !farewellMessageId) return;
     const frame = window.requestAnimationFrame(() => {
       const bubble = bubbleRef.current;
       if (!bubble || getComputedStyle(bubble).visibility !== 'visible') onFarewellUnavailable?.();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [farewellActive, farewell?.message?.id, placement.hidden, placement.bubbleVisible, onFarewellUnavailable]);
+  }, [farewellActive, farewellMessageId, placement.hidden, placement.bubbleVisible, onFarewellUnavailable]);
 
   useEffect(() => {
     if (!enabled || reducedMotion || isDragging || placement.hidden || idleAway) setTravelTilt(0);

@@ -13,6 +13,7 @@ export function useCyberBotPresence(
   const [vanishStyle, setVanishStyle] = useState<CyberBotVanishStyle>('phase');
   const [documentVisible, setDocumentVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
   const cycleRef = useRef<ReturnType<typeof createCyberBotIdleCycle> | null>(null);
+  const allowVanish = options?.allowVanish ?? false;
 
   useEffect(() => {
     setIdleState('awake');
@@ -21,7 +22,7 @@ export function useCyberBotPresence(
     const cycle = createCyberBotIdleCycle((state, style) => {
       setIdleState(state);
       setVanishStyle(style);
-    }, Math.random, { allowVanish: options?.allowVanish ?? false });
+    }, Math.random, { allowVanish });
     cycleRef.current = cycle;
     const wake = () => cycle.wake();
     const unsubscribe = window.electronAPI?.onLauncherShown?.(() => {
@@ -42,7 +43,7 @@ export function useCyberBotPresence(
       for (const event of events) window.removeEventListener(event, wake, true);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [enabled]);
+  }, [enabled, allowVanish]);
 
   useEffect(() => {
     const current = cycleRef.current;

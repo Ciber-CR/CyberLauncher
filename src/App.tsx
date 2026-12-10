@@ -1958,7 +1958,7 @@ export default function App() {
       active = false;
       clearTimeout(delayDebounce);
     };
-  }, [searchQuery, searchScope]);
+  }, [searchQuery, searchScope, isTerminalOpen]);
 
 
 
@@ -3074,12 +3074,32 @@ export default function App() {
   });
 
   const cyberBot = useCyberBot({ t, language, dailyLaunchCount, playCyberBeep, ready: isConfigLoaded });
+  // Stable members of the CyberBot controller, bound once so effects can depend
+  // on exactly what they read instead of on the object recreated every render.
+  const {
+    dismissMessage: botDismissMessage,
+    enabled: botEnabled,
+    toggleEnabled: botToggleEnabled,
+    bannersEnabled: botBannersEnabled,
+    chatterLevel: botChatterLevel,
+    quietHours: botQuietHours,
+    sayPhrase: botSayPhrase,
+    deliverPhrase: botDeliverPhrase,
+    say: botSay,
+    activeMessage: botActiveMessage,
+    advanceNamePrompt: botAdvanceNamePrompt,
+    updatePreferredName: botUpdatePreferredName,
+    dismissNamePromptForever: botDismissNamePromptForever,
+    preferredName: botPreferredName,
+    namePromptState: botNamePromptState,
+    namePromptAfter: botNamePromptAfter,
+  } = cyberBot;
   const openCyberBotPrompt = useCallback(() => {
     setIsCyberBotAvatarHidden(false);
-    cyberBot.dismissMessage();
+    botDismissMessage();
     playCyberBeep();
     setIsCyberBotPromptOpen(true);
-  }, [cyberBot.dismissMessage]);
+  }, [botDismissMessage]);
 
   const [cyberBotNameDraft, setCyberBotNameDraft] = useState(cyberBot.preferredName);
   const [nameEntryRequested, setNameEntryRequested] = useState(false);
@@ -3109,10 +3129,11 @@ export default function App() {
   }, []);
   const isWindowVisible = useLauncherVisibility();
   const cyberBotFarewell = useCyberBotFarewell(cyberBot.enabled);
+  const { start: botFarewellStart, cancel: botFarewellCancel } = cyberBotFarewell;
   const [suppressCyberBotHoverPreview, setSuppressCyberBotHoverPreview] = useState(false);
   const canPreviewCyberBotDisable = cyberBot.enabled && !suppressCyberBotHoverPreview;
   const handleCyberBotToggle = useCallback(() => {
-    if (cyberBot.enabled) {
+    if (botEnabled) {
       const control = document.querySelector<HTMLElement>('[data-cyberbot-control]');
       const avatar = control?.querySelector<HTMLElement>('[data-cyberbot-presence]');
       const assembly = control?.querySelector<SVGElement>('[data-part="botAssembly"]');
@@ -3122,12 +3143,12 @@ export default function App() {
         && getComputedStyle(control).visibility === 'visible'
         && avatar.dataset.cyberbotPresence === 'awake'
         && Number(getComputedStyle(assembly).opacity) > 0.9;
-      cyberBotFarewell.start(t('cyberbot_farewell'), visible);
-    } else cyberBotFarewell.cancel();
+      botFarewellStart(t('cyberbot_farewell'), visible);
+    } else botFarewellCancel();
     setIsCyberBotAvatarHidden(false);
     setIsCyberBotPromptOpen(false);
-    cyberBot.toggleEnabled();
-  }, [cyberBot.enabled, cyberBot.toggleEnabled, cyberBotFarewell.start, cyberBotFarewell.cancel, isWindowVisible, t]);
+    botToggleEnabled();
+  }, [botEnabled, botToggleEnabled, botFarewellStart, botFarewellCancel, isWindowVisible, t]);
   useEffect(() => {
     if (isConfigLoaded) window.electronAPI?.setDesktopCyberBotPreload?.(cyberBot.preloadFloating);
   }, [isConfigLoaded, cyberBot.preloadFloating]);
@@ -3137,7 +3158,7 @@ export default function App() {
   useEffect(() => {
     if (isConfigLoaded) void window.electronAPI?.registerCyberBotShortcut?.(cyberBotShortcut, cyberBot.floatingEnabled);
   }, [isConfigLoaded, cyberBotShortcut, cyberBot.floatingEnabled]);
-  useEffect(() => { if (!isWindowVisible) cyberBotFarewell.cancel(); }, [isWindowVisible, cyberBotFarewell.cancel]);
+  useEffect(() => { if (!isWindowVisible) botFarewellCancel(); }, [isWindowVisible, botFarewellCancel]);
 
   const lastPinnedLaunchAtRef = useRef(0);
   const lastPinnedLaunchHintAtRef = useRef(0);
@@ -3164,20 +3185,20 @@ export default function App() {
       cancelPendingPinBlurReminder();
     }
     const channel = chooseLaunchSpeechChannel({
-      botEnabled: cyberBot.enabled,
-      bannersEnabled: cyberBot.bannersEnabled,
-      chatterLevel: cyberBot.chatterLevel,
-      quietHours: cyberBot.quietHours,
+      botEnabled: botEnabled,
+      bannersEnabled: botBannersEnabled,
+      chatterLevel: botChatterLevel,
+      quietHours: botQuietHours,
     }, windowHidden, isCyberBotSpeechVisible, !!window.electronAPI?.showDesktopToast);
     const pinHintDue = pinned && !windowHidden && shouldMentionPinOnLaunch(now, lastPinnedLaunchHintAtRef.current);
     const topic = pinHintDue
       ? (isAdmin ? 'launch_admin_pinned' : 'launch_pinned')
       : (isAdmin ? 'launch_admin' : 'launch');
     if (channel === 'inline') {
-      const shown = cyberBot.sayPhrase(topic, { params: { name }, durationMs: pinHintDue ? 6500 : 4000, priority: 'normal' });
+      const shown = botSayPhrase(topic, { params: { name }, durationMs: pinHintDue ? 6500 : 4000, priority: 'normal' });
       if (shown && pinHintDue) lastPinnedLaunchHintAtRef.current = now;
     } else if (channel === 'floating') {
-      cyberBot.deliverPhrase(topic, { name }, text => {
+      botDeliverPhrase(topic, { name }, text => {
         void window.electronAPI!.showDesktopToast!({
           type: 'info',
           source: 'launch',
@@ -3187,7 +3208,7 @@ export default function App() {
         return true;
       });
     }
-  }, [cyberBot.enabled, cyberBot.bannersEnabled, cyberBot.chatterLevel, cyberBot.quietHours, cyberBot.sayPhrase, cyberBot.deliverPhrase, isCyberBotSpeechVisible, cancelPendingPinBlurReminder, t]);
+  }, [botEnabled, botBannersEnabled, botChatterLevel, botQuietHours, botSayPhrase, botDeliverPhrase, isCyberBotSpeechVisible, cancelPendingPinBlurReminder, t]);
 
   const reportLaunchFailure = useCallback((name: string, detail: string, action?: 'open-hud-clock' | 'search-store', code?: LaunchResult['code']) => {
     setNotification({
@@ -3214,7 +3235,7 @@ export default function App() {
   const topicCooldownsRef = useRef<Record<string, number>>({});
 
   useEffect(() => {
-    if (!cyberBot.enabled) return;
+    if (!botEnabled) return;
 
     let targetTopic: CyberBotTopic | null = null;
 
@@ -3253,7 +3274,7 @@ export default function App() {
       // Switching between DIFFERENT panels triggers immediately!
       if (now - lastSpoken < 18000) return;
 
-      const shown = cyberBot.sayPhrase(targetTopic, {
+      const shown = botSayPhrase(targetTopic, {
         priority: 'low',
         durationMs: 5000,
       });
@@ -3272,8 +3293,8 @@ export default function App() {
     isAddingApp,
     openedViaDrop,
     isAddingCategory,
-    cyberBot.enabled,
-    cyberBot.sayPhrase,
+    botEnabled,
+    botSayPhrase,
   ]);
 
   const addToHistory = useCallback((name: string, path: string, type: 'app' | 'file' | 'folder' | 'uwp', icon?: string, preferProvidedPath = false) => {
@@ -3483,10 +3504,10 @@ export default function App() {
       }
     }
     const deliverySettings = {
-      botEnabled: cyberBot.enabled,
-      bannersEnabled: cyberBot.bannersEnabled,
-      chatterLevel: cyberBot.chatterLevel,
-      quietHours: cyberBot.quietHours,
+      botEnabled: botEnabled,
+      bannersEnabled: botBannersEnabled,
+      chatterLevel: botChatterLevel,
+      quietHours: botQuietHours,
     };
     const botAvailable = isWindowVisible && isCyberBotSpeechVisible;
     const showFloating = isElectron && window.electronAPI?.showDesktopToast;
@@ -3494,7 +3515,7 @@ export default function App() {
     if (imminentTask) {
       let countdownSpoken = false;
       if (botAvailable && chooseNotificationChannel(deliverySettings, { critical: false, essential: true }) === 'bot') {
-        countdownSpoken = cyberBot.say({
+        countdownSpoken = botSay({
           id: `scheduled_countdown_${imminentTask.id}`,
           presentation: 'notice',
           text: t('notif_scheduled_imminent', { seconds: imminentTask.remainingSeconds.toString() }),
@@ -3565,7 +3586,7 @@ export default function App() {
         }
         : undefined;
       if (botAvailable && chooseNotificationChannel(deliverySettings, { critical: notification.level === 'critical', essential: notification.essential }) === 'bot') {
-        const accepted = cyberBot.say({
+        const accepted = botSay({
           id: noticeLedgerRef.current.id(notification),
           presentation: 'notice',
           text: notification.message,
@@ -3634,7 +3655,7 @@ export default function App() {
     }
 
     if (isElectron) void window.electronAPI?.hideDesktopToast?.();
-  }, [language, imminentTask, notification, desktopUpdateStage, desktopUpdateTitle, t, cyberBot.enabled, cyberBot.bannersEnabled, cyberBot.chatterLevel, cyberBot.quietHours, cyberBot.say, isWindowVisible, isCyberBotSpeechVisible, handleLaunchImminentNow, handleCancelImminentTask, openStoreSearchAction]);
+  }, [language, imminentTask, notification, desktopUpdateStage, desktopUpdateTitle, t, botEnabled, botBannersEnabled, botChatterLevel, botQuietHours, botSay, isWindowVisible, isCyberBotSpeechVisible, handleLaunchImminentNow, handleCancelImminentTask, openStoreSearchAction]);
 
   // Register desktop toast IPC action listeners (Cancel, Launch now, Open HUD)
   useEffect(() => {
@@ -4839,7 +4860,7 @@ export default function App() {
       if (config.autoBackupFolder !== undefined) {
         setAutoBackupFolder(typeof config.autoBackupFolder === 'string' ? config.autoBackupFolder : '');
       }
-      if (config.cyberBotSettings) cyberBot.restoreSettings(config.cyberBotSettings);
+      if (config.cyberBotSettings) restoreCyberBotSettings(config.cyberBotSettings);
       if (config.showTrayRecents !== undefined) {
         setShowTrayRecents(config.showTrayRecents !== false);
         localStorage.setItem('showTrayRecents', (config.showTrayRecents !== false).toString());
@@ -4866,7 +4887,7 @@ export default function App() {
       console.log('[CONFIG] Estado actualizado desde disco');
     });
     return cleanup;
-  }, []);
+  }, [restoreCyberBotSettings]);
 
   // Listen for system health alerts (toast and notification action clicks)
   useEffect(() => {
@@ -5818,8 +5839,8 @@ export default function App() {
     if (!isElectron || !window.electronAPI?.onBackupCompleted) return;
     const cleanup = window.electronAPI.onBackupCompleted((data) => {
       setAutoBackupLast(data.at);
-      if (cyberBot.enabled) {
-        cyberBot.sayPhrase('backup_success', {
+      if (botEnabled) {
+        botSayPhrase('backup_success', {
           priority: 'normal',
           durationMs: 5000,
         });
@@ -5829,7 +5850,7 @@ export default function App() {
       }
     });
     return cleanup;
-  }, [isElectron, settingsTab, cyberBot.enabled, cyberBot.sayPhrase]);
+  }, [settingsTab, botEnabled, botSayPhrase]);
 
   useEffect(() => {
     if (settingsTab === 'backup' && isElectron) {
@@ -6277,9 +6298,9 @@ export default function App() {
   const namePromptDue = isCyberBotNamePromptDue(cyberBot.preferredName, cyberBot.namePromptState, cyberBot.namePromptAfter);
 
   useEffect(() => {
-    if (!setupInviteDue || namePromptDue || !isConfigLoaded || !cyberBot.enabled || cyberBot.chatterLevel !== 'full'
-      || !isWindowVisible || !isCyberBotSpeechVisible || isAnyModalOpen || notification || cyberBot.activeMessage) return;
-    if (cyberBot.quietHours.enabled && isInQuietHours(cyberBot.quietHours.from, cyberBot.quietHours.to)) return;
+    if (!setupInviteDue || namePromptDue || !isConfigLoaded || !botEnabled || botChatterLevel !== 'full'
+      || !isWindowVisible || !isCyberBotSpeechVisible || isAnyModalOpen || notification || botActiveMessage) return;
+    if (botQuietHours.enabled && isInQuietHours(botQuietHours.from, botQuietHours.to)) return;
 
     let disposed = false;
     let timer: number;
@@ -6296,7 +6317,7 @@ export default function App() {
         }
       }
       if (disposed) return;
-      const shown = cyberBot.say({
+      const shown = botSay({
         id: 'cyberbot_setup_invitation',
         text: t('cyberbot_setup_invite'),
         emotion: 'launcher',
@@ -6330,13 +6351,13 @@ export default function App() {
     };
     timer = window.setTimeout(offer, 8000);
     return () => { disposed = true; window.clearTimeout(timer); };
-  }, [setupInviteDue, namePromptDue, isConfigLoaded, cyberBot.enabled, cyberBot.chatterLevel, cyberBot.quietHours,
-    cyberBot.activeMessage, cyberBot.say, isWindowVisible, isCyberBotSpeechVisible, isAnyModalOpen, notification, t]);
+  }, [setupInviteDue, namePromptDue, isConfigLoaded, botEnabled, botChatterLevel, botQuietHours,
+    botActiveMessage, botSay, isWindowVisible, isCyberBotSpeechVisible, isAnyModalOpen, notification, t, getUncategorizedStorageName]);
 
   // Opening a work context suspends optional name entry without spending an opt-out.
   useEffect(() => {
-    if ((isAnyModalOpen || isTerminalOpen) && cyberBot.activeMessage?.id === 'cyberbot_name_invitation') cyberBot.dismissMessage();
-  }, [isAnyModalOpen, isTerminalOpen, cyberBot.activeMessage?.id, cyberBot.dismissMessage]);
+    if ((isAnyModalOpen || isTerminalOpen) && botActiveMessage?.id === 'cyberbot_name_invitation') botDismissMessage();
+  }, [isAnyModalOpen, isTerminalOpen, botActiveMessage?.id, botDismissMessage]);
 
   const [namePromptCheckTick, setNamePromptCheckTick] = useState(0);
   useEffect(() => {
@@ -6346,10 +6367,10 @@ export default function App() {
   }, [cyberBot.enabled, cyberBot.preferredName, cyberBot.namePromptState]);
 
   useEffect(() => {
-    if (!isConfigLoaded || !cyberBot.enabled || !isWindowVisible || !isCyberBotSpeechVisible || isAnyModalOpen || isTerminalOpen || isCyberBotContextParked || notification) return;
-    if (cyberBot.activeMessage && (!nameEntryRequested || cyberBot.activeMessage.priority !== 'low')) return;
-    if (!nameEntryRequested && (cyberBot.chatterLevel !== 'full'
-      || (cyberBot.quietHours.enabled && isInQuietHours(cyberBot.quietHours.from, cyberBot.quietHours.to)))) return;
+    if (!isConfigLoaded || !botEnabled || !isWindowVisible || !isCyberBotSpeechVisible || isAnyModalOpen || isTerminalOpen || isCyberBotContextParked || notification) return;
+    if (botActiveMessage && (!nameEntryRequested || botActiveMessage.priority !== 'low')) return;
+    if (!nameEntryRequested && (botChatterLevel !== 'full'
+      || (botQuietHours.enabled && isInQuietHours(botQuietHours.from, botQuietHours.to)))) return;
     if (!namePromptDue) return;
 
     let disposed = false;
@@ -6367,7 +6388,7 @@ export default function App() {
         }
       }
       if (disposed) return;
-      const shown = cyberBot.say({
+      const shown = botSay({
         id: 'cyberbot_name_invitation',
         text: t('cyberbot_name_invite'),
         detail: t('cyberbot_name_invite_detail'),
@@ -6375,7 +6396,7 @@ export default function App() {
         priority: 'normal',
         durationMs: 0,
         essential: nameEntryRequested,
-        onDismiss: cyberBot.advanceNamePrompt,
+        onDismiss: botAdvanceNamePrompt,
         nameEntry: {
           label: t('cyberbot_name_title'),
           placeholder: t('cyberbot_name_placeholder'),
@@ -6383,15 +6404,15 @@ export default function App() {
           onSubmit: (value) => {
             const name = normalizeCyberBotName(value);
             if (!name) return;
-            cyberBot.updatePreferredName(name);
-            cyberBot.say({
+            botUpdatePreferredName(name);
+            botSay({
               text: t('cyberbot_name_confirmed', { userName: name }),
               emotion: 'success', priority: 'normal', durationMs: 5000, essential: true,
             });
           },
         },
-        secondaryAction: { label: t('cyberbot_name_invite_later'), onClick: cyberBot.advanceNamePrompt },
-        tertiaryAction: { label: t('cyberbot_name_invite_never'), onClick: cyberBot.dismissNamePromptForever },
+        secondaryAction: { label: t('cyberbot_name_invite_later'), onClick: botAdvanceNamePrompt },
+        tertiaryAction: { label: t('cyberbot_name_invite_never'), onClick: botDismissNamePromptForever },
       });
       if (shown) setNameEntryRequested(false);
       else timer = window.setTimeout(offer, 15000);
@@ -6399,7 +6420,7 @@ export default function App() {
 
     timer = window.setTimeout(offer, nameEntryRequested ? 1500 : 8000);
     return () => { disposed = true; window.clearTimeout(timer); };
-  }, [isConfigLoaded, cyberBot.enabled, cyberBot.chatterLevel, cyberBot.quietHours, cyberBot.preferredName, cyberBot.namePromptState, cyberBot.namePromptAfter, namePromptDue, cyberBot.activeMessage, cyberBot.say, cyberBot.advanceNamePrompt, cyberBot.updatePreferredName, cyberBot.dismissNamePromptForever, isWindowVisible, isCyberBotSpeechVisible, isAnyModalOpen, isTerminalOpen, isCyberBotContextParked, notification, namePromptCheckTick, nameEntryRequested, t]);
+  }, [isConfigLoaded, botEnabled, botChatterLevel, botQuietHours, botPreferredName, botNamePromptState, botNamePromptAfter, namePromptDue, botActiveMessage, botSay, botAdvanceNamePrompt, botUpdatePreferredName, botDismissNamePromptForever, isWindowVisible, isCyberBotSpeechVisible, isAnyModalOpen, isTerminalOpen, isCyberBotContextParked, notification, namePromptCheckTick, nameEntryRequested, t]);
 
   launcherShownContextRef.current = {
     enabled: cyberBot.enabled,
@@ -6515,7 +6536,7 @@ export default function App() {
         keywords: 'cyberbot bot prompt comandos commands asistente assistant companion casilla',
         icon: <Bot className="w-4 h-4 text-cyan-400" />,
         onSelect: () => {
-          if (!cyberBot.enabled) cyberBot.toggleEnabled();
+          if (!botEnabled) botToggleEnabled();
           openCyberBotPrompt();
         },
       },
@@ -6827,7 +6848,6 @@ export default function App() {
   }, [
     t,
     apps,
-    categories,
     categoriesWithCount,
     getCatDisplayName,
     getAppCategoryLabel,
@@ -6839,6 +6859,11 @@ export default function App() {
     handleImportNative,
     openTerminal,
     handleLaunchApp,
+    getUncategorizedStorageName,
+    openCyberBotPrompt,
+    openStoreImporter,
+    botEnabled,
+    botToggleEnabled,
   ]);
 
   const getGridColumnCount = useCallback((): number => {
@@ -7183,7 +7208,7 @@ export default function App() {
 
     return false;
   }, [
-    isAnyModalOpen, contextMenu, systemContextMenu, searchScope, searchQuery, isTerminalOpen,
+    isAnyModalOpen, contextMenu, systemContextMenu, categoryContextMenu, searchScope, searchQuery, isTerminalOpen,
     filteredApps, favorites, isFavoritesVisible, getGridColumnCount, keyboardNav,
     handleLaunchApp
   ]);
@@ -7688,6 +7713,10 @@ export default function App() {
     };
   }, []);
 
+  // Latest-value ref: the drop listener registers once but must use the current
+  // handler, which reads categories and language.
+  const handleSystemDropRef = useRef<(e: React.DragEvent) => void>(() => {});
+
   useEffect(() => {
     if (!isElectron) return;
 
@@ -7706,7 +7735,7 @@ export default function App() {
         e.preventDefault();
         e.stopPropagation();
         setIsDraggingFromOS(false);
-        handleSystemDrop(e as any);
+        void handleSystemDropRef.current(e as any);
       }
     };
 
@@ -7718,7 +7747,7 @@ export default function App() {
       window.removeEventListener('dragover', handleGlobalDragOver, true);
       window.removeEventListener('drop', handleGlobalDrop, true);
     };
-  }, [isElectron]); // Añadido isElectron como dependencia
+  }, []);
 
   const handleSystemDrop = async (e: React.DragEvent) => {
     e.preventDefault();
@@ -7794,6 +7823,7 @@ export default function App() {
       }
     }
   };
+  handleSystemDropRef.current = handleSystemDrop;
 
   return (
     <div 

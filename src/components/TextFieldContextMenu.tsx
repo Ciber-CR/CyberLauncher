@@ -231,14 +231,16 @@ export const TextFieldContextMenu: React.FC<TextFieldContextMenuProps> = ({ t })
     };
   }, []);
 
+  const menuX = menu?.x;
+  const menuY = menu?.y;
   useLayoutEffect(() => {
-    if (!menu || !menuRef.current) return;
+    if (menuX === undefined || menuY === undefined || !menuRef.current) return;
     const rect = menuRef.current.getBoundingClientRect();
     const pad = 8;
-    const left = Math.max(pad, Math.min(menu.x, window.innerWidth - rect.width - pad));
-    const top = Math.max(pad, Math.min(menu.y, window.innerHeight - rect.height - pad));
+    const left = Math.max(pad, Math.min(menuX, window.innerWidth - rect.width - pad));
+    const top = Math.max(pad, Math.min(menuY, window.innerHeight - rect.height - pad));
     setCoords({ left, top });
-  }, [menu?.x, menu?.y, menu?.canPaste]);
+  }, [menuX, menuY, menu?.canPaste]);
 
   useEffect(() => {
     if (!menu) return;

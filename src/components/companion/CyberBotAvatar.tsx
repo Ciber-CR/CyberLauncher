@@ -96,11 +96,12 @@ export const CyberBotAvatar: React.FC<CyberBotAvatarProps> = ({
     return () => { window.clearTimeout(timer); onMarqueeReadingChange?.(false); };
   }, [review, face, away, marqueeMessage, marqueeRun, measuredMarquee, onMarqueeReadingChange]);
 
+  const returnGestureId = returnGesture?.id;
   useEffect(() => {
-    if (!returnGesture || review) return;
+    if (returnGestureId == null || review) return;
     setIdleExpression('launcher');
     expressionPicker.current?.postponeMarquee();
-  }, [returnGesture?.id, review]);
+  }, [returnGestureId, review]);
 
   useEffect(() => {
     if (review || idleExpression !== 'marquee') return;

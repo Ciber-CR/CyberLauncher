@@ -123,7 +123,7 @@ export default function AboutModal({
     return () => {
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
     };
-  }, []);
+  }, [isElectron]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

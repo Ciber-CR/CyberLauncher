@@ -1,6 +1,6 @@
 import { changeWorkspaceLanguage, normalizeWorkspaceConfig, readWorkspaceCache, workspaceSettings } from '../shared/i18n/workspace';
 import { DEFAULT_LANGUAGE, LANGUAGES, languageInfo, resolveLanguage } from '../shared/i18n/languages';
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, type ReactNode } from 'react';
+import React, { useState, useEffect, useEffectEvent, useLayoutEffect, useRef, useCallback, useMemo, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { translations, TranslationKey } from './locales';
 import { formatRelativeTime } from './historyRelativeTime';
@@ -829,23 +829,24 @@ const ClockHUD = ({
     setScheduledTasks(prev => prev.filter(t => t.id !== taskId));
   };
 
+  // Reads the latest form state on each key press without re-subscribing the listener.
+  const onTimerKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key !== 'Enter') return;
+    // If dropdown is open, don't trigger add
+    if (isAppDropdownOpen) return;
+    if (!canSchedule) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    handleAddTask();
+  });
+
   useEffect(() => {
     if (!isOpen) return;
 
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter') return;
-      // If dropdown is open, don't trigger add
-      if (isAppDropdownOpen) return;
-      if (!canSchedule) return;
-
-      e.preventDefault();
-      e.stopPropagation();
-      handleAddTask();
-    };
-
-    window.addEventListener('keydown', handleGlobalKeyDown);
-    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, [isOpen, isAppDropdownOpen, canSchedule, timerMinutes, timerSeconds, selectedType, selectedAppId, customCommand, apps]);
+    window.addEventListener('keydown', onTimerKeyDown);
+    return () => window.removeEventListener('keydown', onTimerKeyDown);
+  }, [isOpen]);
 
   const formatRemaining = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -4395,6 +4396,10 @@ export default function App() {
     };
     const timer = setTimeout(saveAll, 200);
     return () => clearTimeout(timer);
+    // powerSchedule ticks every second, so it stays out of the deps on purpose:
+    // structural changes are persisted by the powerScheduleSignature effect and
+    // the final countdown snapshot is written on beforeunload.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     apps, categories, favoriteIds, taskbarAppIds,
     bgType, bgImage, customImageUrl, customSlotImage, bgColor,
@@ -7558,7 +7563,10 @@ export default function App() {
     searchQuery, categoriesWithCount, isRecordingAppShortcut, isSystemHUDOpen, isStorageHUDOpen,
     contextMenu, systemContextMenu, categoryContextMenu, keyboardNav, isAnyModalOpen, isTerminalOpen, handleCyberKeyboardNav,
     handleCreateCategory, handleSaveCategory, handleConfirmDeleteCategory, handleResetMostUsed, handleResetRecents,
-    submitAppForm, openTerminal, closeTerminal, handleConfirmPowerAction, toggleMoreMenu, updateNotice.pending, openUpdateNotice
+    submitAppForm, openTerminal, closeTerminal, handleConfirmPowerAction, toggleMoreMenu, updateNotice.pending, openUpdateNotice,
+    backupToDelete, backupToRestore, browseDropdownOpen, handleConfirmDeleteBackup, handleConfirmRestoreBackup,
+    isAlwaysOnTop, isClockHUDOpen, isCyberBotPromptOpen, isMoreMenuOpen, isPowerMenuOpen, isRelinkingShortcut,
+    missingShortcut, powerConfirmAction, triggerPinFlash,
   ]);
 
   const getBackgroundStyle = () => {

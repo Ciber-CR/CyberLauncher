@@ -2796,7 +2796,16 @@ export default function App() {
   const openStoreImporter = useCallback(() => setIsStoreImporterOpen(true), []);
   const closeStoreImporter = useCallback(() => setIsStoreImporterOpen(false), []);
 
-  const submitAppForm = () => {
+  // Declared before the handlers that depend on them; both only read t, categories and language.
+  const getCatDisplayName = useCallback((cat: Pick<CategoryRecord, 'id' | 'name' | 'nameCustomized'>) => {
+    return resolveCategoryDisplayName(cat, t, categories);
+  }, [t, categories]);
+
+  const getUncategorizedStorageName = useCallback(() => {
+    return categories.find(c => c.id === UNCATEGORIZED_ID)?.name || getPresetCategoryName(UNCATEGORIZED_ID, language);
+  }, [categories, language]);
+
+  const submitAppForm = useCallback(() => {
     if (isAddingApp) {
       const name = editForm.name.trim();
       const path = editForm.path.trim();
@@ -2862,7 +2871,7 @@ export default function App() {
       setEditingApp(null);
       setBrowseDropdownOpen(false);
     }
-  };
+  }, [isAddingApp, editForm, editingApp, categories, language, getUncategorizedStorageName]);
 
   const canSubmitAppForm = !isAddingApp || (editForm.name.trim().length > 0 && editForm.path.trim().length > 0);
 
@@ -2878,7 +2887,7 @@ export default function App() {
     notifySettingsSaved();
   };
 
-  const handleCreateCategory = (e?: React.FormEvent) => {
+  const handleCreateCategory = useCallback((e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const trimmedName = newCategoryForm.name.trim();
     if (!trimmedName) return;
@@ -2896,9 +2905,9 @@ export default function App() {
       message: t('category_created_notif', { name: trimmedName }),
       type: 'success'
     });
-  };
+  }, [newCategoryForm, t]);
 
-  const handleSaveCategory = () => {
+  const handleSaveCategory = useCallback(() => {
     if (!editingCategory || editingCategory.id === ALL_CATEGORY_ID || editingCategory.id === UNCATEGORIZED_ID) return;
     const trimmedName = editCategoryForm.name.trim();
     if (!trimmedName) return;
@@ -2912,9 +2921,9 @@ export default function App() {
       )));
     }
     setEditingCategory(null);
-  };
+  }, [editingCategory, editCategoryForm, categories]);
 
-  const handleConfirmDeleteCategory = (targetCategory: CategoryRecord) => {
+  const handleConfirmDeleteCategory = useCallback((targetCategory: CategoryRecord) => {
     if (!targetCategory || targetCategory.id === ALL_CATEGORY_ID || targetCategory.id === UNCATEGORIZED_ID) return;
     const deletedName = targetCategory.name;
     const deletedDisplayName = getCatDisplayName(targetCategory);
@@ -2932,7 +2941,7 @@ export default function App() {
       message: t('category_deleted_notif', { name: deletedDisplayName }),
       type: 'info'
     });
-  };
+  }, [getCatDisplayName, getUncategorizedStorageName, categories, activeCategory, t]);
 
   const handleDeleteCategory = () => {
     if (!editingCategory || editingCategory.id === 'all' || editingCategory.id === UNCATEGORIZED_ID) return;
@@ -5916,12 +5925,17 @@ export default function App() {
     }
   };
 
-  const handleConfirmRestoreBackup = async (item: BackupItem) => {
+  // Latest-value ref: applyImportData reads most of the workspace state, so
+  // memoizing it would cascade through half the component.
+  const applyImportDataRef = useRef(applyImportData);
+  applyImportDataRef.current = applyImportData;
+
+  const handleConfirmRestoreBackup = useCallback(async (item: BackupItem) => {
     if (!isElectron || !window.electronAPI?.restoreBackup) return;
     try {
       const res = await window.electronAPI.restoreBackup(item.file);
       if (res?.success && res.content) {
-        applyImportData(res.content);
+        applyImportDataRef.current(res.content);
         setNotification({
           message: t('backup_auto_notif_restored', { file: item.file }),
           type: 'success'
@@ -5940,9 +5954,9 @@ export default function App() {
     } finally {
       setBackupToRestore(null);
     }
-  };
+  }, [t]);
 
-  const handleConfirmDeleteBackup = async (item: BackupItem) => {
+  const handleConfirmDeleteBackup = useCallback(async (item: BackupItem) => {
     if (!isElectron || !window.electronAPI?.deleteBackup) return;
     try {
       const res = await window.electronAPI.deleteBackup(item.file);
@@ -5967,7 +5981,7 @@ export default function App() {
     } finally {
       setBackupToDelete(null);
     }
-  };
+  }, [t]);
 
   const formatBytes = (bytes: number): string => {
     if (!bytes || bytes <= 0) return '0 B';
@@ -6066,10 +6080,6 @@ export default function App() {
     window.electronAPI!.getMonitors().then(setMonitors).catch(() => {});
   }, [isSettingsOpen]);
 
-  const getCatDisplayName = useCallback((cat: Pick<CategoryRecord, 'id' | 'name' | 'nameCustomized'>) => {
-    return resolveCategoryDisplayName(cat, t, categories);
-  }, [t, categories]);
-
   const getAppCategoryLabel = useCallback((rawCategoryName: string) => {
     return resolveAppCategoryDisplayName(rawCategoryName, categories, t);
   }, [categories, t]);
@@ -6089,10 +6099,6 @@ export default function App() {
       }),
     });
   }, [isConfigLoaded, apps, favoriteIds, language, enableTooltips, getAppCategoryLabel, cyberBot.rememberFloatingPosition]);
-
-  const getUncategorizedStorageName = useCallback(() => {
-    return categories.find(c => c.id === UNCATEGORIZED_ID)?.name || getPresetCategoryName(UNCATEGORIZED_ID, language);
-  }, [categories, language]);
 
   const editableCategoryOptions = useMemo<CustomSelectOption[]>(() => {
     const locale = intlLocale;

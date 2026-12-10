@@ -83,8 +83,8 @@ export function runWindowsPowerShell(script: string, input: unknown, timeout = 1
 }
 
 export type UwpManifestIcon = { status: 'found'; path: string } | { status: 'missing'; reason: string };
-export async function lookupUwpManifestIcon(aumid: string): Promise<UwpManifestIcon> {
-  const result = JSON.parse(await runWindowsPowerShell(UWP_ICON_SCRIPT, { aumid }));
+export async function lookupUwpManifestIcon(aumid: string, timeout = 10000): Promise<UwpManifestIcon> {
+  const result = JSON.parse(await runWindowsPowerShell(UWP_ICON_SCRIPT, { aumid }, timeout));
   if (result?.status === 'found' && typeof result.path === 'string' && path.isAbsolute(result.path)) return result;
   if (result?.status === 'missing' && typeof result.reason === 'string') return result;
   throw new Error('Invalid UWP icon lookup response');

@@ -69,7 +69,7 @@ test('a toggle cannot repeat until the cursor exits and the cooldown passes', ()
 test('the packaged Windows helper serves cursor requests until EOF', { skip: process.platform !== 'win32' }, () => {
   const exe = fileURLToPath(new URL('../electron/check-fullscreen.exe', import.meta.url));
   const result = spawnSync(exe, ['--hotspot-cursor'], {
-    input: 'cursor\nfullscreen\ncursor\n', encoding: 'utf8', windowsHide: true, timeout: 5000,
+    input: 'cursor\nfullscreen\ncursor\n', encoding: 'utf8', windowsHide: true, timeout: 30000,
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);

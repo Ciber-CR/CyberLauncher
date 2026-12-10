@@ -53,6 +53,18 @@ These are build-time defines and internal flags that are not configurable by env
 - `--remote-debugging-port` is only passed by `npm run cyberbot:review:inspect` on loopback.
 - `CSC_IDENTITY_AUTO_DISCOVERY` is set by the release workflow to keep local signing out of CI.
 
+## Quality guards
+
+`npm run lint` typechecks the project. `npm run lint:hooks` runs ESLint over `src/` with the classic
+React hook rules (`rules-of-hooks` as an error, `exhaustive-deps` as a warning), and CI runs both.
+
+Keep the hook guard at zero findings. It is clean today, and a new warning is usually a real stale
+closure or a dependency that should be named explicitly. When a dependency is intentionally omitted,
+explain why next to the directive that suppresses it instead of leaving the warning unresolved.
+
+`npm run i18n:check` validates the six catalogs and `npm run docs:check` validates documentation links,
+quoted catalog keys and settings tab names.
+
 ## Related
 
 - [Building from source](../README.md#building-from-source-developers)

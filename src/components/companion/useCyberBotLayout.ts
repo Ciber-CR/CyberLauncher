@@ -17,6 +17,7 @@ export function useCyberBotLayout({ enabled, position, offset, messageId, wideSp
   const [layout, setLayout] = useState<CyberBotLayout & { hasObstacles: boolean; canLand: boolean; anchorLeft: number; anchorTop: number }>({
     left: 0, top: 0, bubbleWidth: 390, bubbleVisible: false, hidden: true, align: 'right', hasObstacles: false, canLand: false, anchorLeft: 0, anchorTop: 0,
   });
+  const { x: offsetX, y: offsetY } = offset;
 
   useLayoutEffect(() => {
     if (!enabled) return;
@@ -30,7 +31,7 @@ export function useCyberBotLayout({ enabled, position, offset, messageId, wideSp
       const floor = document.querySelector<HTMLElement>(FLOOR);
       const measurable = floor ? [...elements, floor] : elements;
       const floorTop = floor?.getBoundingClientRect().top ?? height - 57;
-      const anchor = getCyberBotAnchor(width, height, position, offset, floorTop);
+      const anchor = getCyberBotAnchor(width, height, position, { x: offsetX, y: offsetY }, floorTop);
       const obstacles: CyberBotRect[] = elements.map(element => {
         const w = element.offsetWidth;
         const h = element.offsetHeight;
@@ -105,7 +106,7 @@ export function useCyberBotLayout({ enabled, position, offset, messageId, wideSp
       observer.disconnect();
       window.removeEventListener('resize', schedule);
     };
-  }, [enabled, position, offset.x, offset.y, messageId, wideSpeech, isPromptOpen, bubbleRef]);
+  }, [enabled, position, offsetX, offsetY, messageId, wideSpeech, isPromptOpen, bubbleRef]);
 
   return layout;
 }

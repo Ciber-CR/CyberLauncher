@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { CyberBotReturnGesture, CyberBotReturnKind } from '../cyberBotReturn';
 
 export function useCyberBotReturnGesture(
@@ -7,11 +7,15 @@ export function useCyberBotReturnGesture(
 ) {
   const [pending, setPending] = useState<CyberBotReturnGesture | null>(null);
   const [reaction, setReaction] = useState<CyberBotReturnKind | null>(null);
+  const signalRef = useRef(signal);
+  signalRef.current = signal;
   // Each signal has one short opportunity. Never replay after a drag, alert or hidden window.
+  // Keyed by id on purpose: a new object with the same id must not restart the opportunity.
   useLayoutEffect(() => {
-    setPending(signal ?? null);
+    const current = signalRef.current;
+    setPending(current ?? null);
     setReaction(null);
-    if (!signal) return;
+    if (!current) return;
     const timer = window.setTimeout(() => setPending(null), 2200);
     return () => window.clearTimeout(timer);
   }, [signal?.id]);

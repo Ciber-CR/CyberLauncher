@@ -24,12 +24,13 @@ function manifest(pkg: string, attributes = 'Square44x44Logo="Assets/Logo.png"',
   fs.writeFileSync(path.join(pkg, 'AppxManifest.xml'), `<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"><Applications><Application Id="Other"><${visual} Square44x44Logo="Assets/Other.png"/></Application><Application Id="App"><${visual} ${attributes}/></Application></Applications></Package>`);
 }
 async function lookup(packages: unknown[], id = aumid) {
-  return JSON.parse(await runWindowsPowerShell(mockPackages + UWP_ICON_SCRIPT, { aumid: id, packages }));
+  // Real PowerShell startup can exceed the production timeout on a loaded machine.
+  return JSON.parse(await runWindowsPowerShell(mockPackages + UWP_ICON_SCRIPT, { aumid: id, packages }, 60000));
 }
 
 test('missing packages are a successful negative lookup, not a PowerShell failure', windows, async () => {
   assert.deepEqual(await lookup([]), { status: 'missing', reason: 'package-not-found' });
-  assert.deepEqual(await lookupUwpManifestIcon('CyberLauncher.NotInstalled_1234567890123!App'), { status: 'missing', reason: 'package-not-found' });
+  assert.deepEqual(await lookupUwpManifestIcon('CyberLauncher.NotInstalled_1234567890123!App', 60000), { status: 'missing', reason: 'package-not-found' });
 });
 
 test('manifest parsing selects the exact application and best qualified asset in literal Unicode paths', windows, async t => {

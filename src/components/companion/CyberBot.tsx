@@ -155,11 +155,12 @@ export const CyberBot: React.FC<CyberBotProps> = ({
     setManualOffset({ x: 0, y: 0 });
   }, [position, x, y]);
 
+  const hasDisplayedMessage = !!displayedMessage;
   useEffect(() => {
     // An idle disappearance can reverse immediately, so it must not reroute
     // system speech away from CyberBot as an actually obstructed layout would.
-    onSpeechVisibilityChange?.(enabled && !placement.hidden && ((!displayedMessage && !isPromptOpen) || placement.bubbleVisible));
-  }, [enabled, placement.hidden, placement.bubbleVisible, !!displayedMessage, isPromptOpen, onSpeechVisibilityChange]);
+    onSpeechVisibilityChange?.(enabled && !placement.hidden && ((!hasDisplayedMessage && !isPromptOpen) || placement.bubbleVisible));
+  }, [enabled, placement.hidden, placement.bubbleVisible, hasDisplayedMessage, isPromptOpen, onSpeechVisibilityChange]);
 
   useEffect(() => {
     if (placement.hidden || layoutReady) return;

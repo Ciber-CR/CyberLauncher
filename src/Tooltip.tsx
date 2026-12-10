@@ -81,7 +81,6 @@ const Tooltip: FC<TooltipProps> = ({ label, placement = 'bottom', delay = DEFAUL
         : { right: -4, top: ay, marginTop: -4, borderTop: `1px solid ${BORDER}`, borderRight: `1px solid ${BORDER}` };
     }
     setPos({ left, top, arrow });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anchor, placement]);
 
   useEffect(() => {

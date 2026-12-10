@@ -86,9 +86,6 @@ const electronAPI: ElectronAPI = {
   systemPowerAction: (action: 'shutdown' | 'restart' | 'sleep' | 'lock' | 'signout', force?: boolean) =>
     ipcRenderer.invoke('system-power-action', action, force),
 
-  // --- Menú contextual nativo ---
-  showTextContextMenu: (x: number, y: number) => ipcRenderer.invoke('show-text-context-menu', { x, y }),
-
   // --- Exportar/Importar configuración con diálogos nativos ---
   exportConfig: (jsonData: string) => ipcRenderer.invoke('export-config', jsonData),
   importConfig: () => ipcRenderer.invoke('import-config'),

@@ -422,7 +422,7 @@ export function useCyberBot({ t, dailyLaunchCount = 0, playCyberBeep, ready = tr
       }, msg.presentation === 'notice' ? duration : cyberBotSpeechLifetime(duration, msg.text, msg.detail));
     }
     return true;
-  }, [enabled, chatterLevel, quietHours, t]);
+  }, [enabled, chatterLevel, quietHours]);
 
   const deliverPhrase = useCallback((
     topic: CyberBotTopic,

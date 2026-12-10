@@ -2633,7 +2633,7 @@ export default function App() {
     } else {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
-  }, [isElectron]);
+  }, []);
 
   useEffect(() => {
     if (isMoreMenuOpen && focusMoreMenuOnOpen.current) focusMoreMenuItem(0);
@@ -3361,13 +3361,14 @@ export default function App() {
       });
     }
     playCyberBeep();
-  }, [apps, addToHistory, record24hLaunch, playCyberBeep, reportLaunchFailure, t]);
+  }, [apps, addToHistory, record24hLaunch, reportLaunchFailure, t]);
   const executeScheduledTaskRef = useRef(executeScheduledTask);
   executeScheduledTaskRef.current = executeScheduledTask;
+  const hasScheduledTasks = scheduledTasks.length > 0;
 
   // Background Scheduler — only tick while there are active tasks (avoids 1 Hz App re-renders when idle)
   useEffect(() => {
-    if (scheduledTasks.length === 0) return;
+    if (!hasScheduledTasks) return;
 
     const timer = setInterval(() => {
       setScheduledTasks(prev => {
@@ -3378,7 +3379,7 @@ export default function App() {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [scheduledTasks.length > 0]);
+  }, [hasScheduledTasks]);
 
   useEffect(() => {
     const due = scheduledTasks.filter(task => task.remainingSeconds <= 0);
@@ -3401,12 +3402,12 @@ export default function App() {
   // Scheduled-task countdowns live in the renderer — keep Chromium awake in the tray while any are pending.
   useEffect(() => {
     if (!isElectron || !window.electronAPI?.setRendererAwake) return;
-    const awake = scheduledTasks.length > 0 || hasPowerSchedule;
+    const awake = hasScheduledTasks || hasPowerSchedule;
     window.electronAPI.setRendererAwake(awake);
     return () => {
       window.electronAPI?.setRendererAwake(false);
     };
-  }, [scheduledTasks.length > 0, hasPowerSchedule]);
+  }, [hasScheduledTasks, hasPowerSchedule]);
 
   const imminentTask = useMemo(() => {
     const candidates = scheduledTasks.filter(t => t.remainingSeconds > 0 && t.remainingSeconds <= 10);
@@ -4083,7 +4084,7 @@ export default function App() {
     } else {
       setNotification({ message: t('notif_opening_windows_settings'), type: 'info' });
     }
-  }, [isElectron]);
+  }, [t]);
 
   useEffect(() => {
     if (!isConfigLoaded) return;
@@ -4348,7 +4349,7 @@ export default function App() {
   useEffect(() => {
     if (!isElectron || !isConfigLoaded) return;
     void forceSaveConfig();
-  }, [scheduledTasksSignature, forceSaveConfig, isElectron, isConfigLoaded]);
+  }, [scheduledTasksSignature, forceSaveConfig, isConfigLoaded]);
 
   // Persistir la programación de energía en cambios estructurales (crear / cancelar);
   // los ticks no escriben a disco y el cierre guarda el snapshot final vía beforeunload.
@@ -4356,7 +4357,7 @@ export default function App() {
   useEffect(() => {
     if (!isElectron || !isConfigLoaded) return;
     void forceSaveConfig();
-  }, [powerScheduleSignature, forceSaveConfig, isElectron, isConfigLoaded]);
+  }, [powerScheduleSignature, forceSaveConfig, isConfigLoaded]);
 
   useEffect(() => {
     const saveAll = async () => {
@@ -4436,7 +4437,7 @@ export default function App() {
     if (isElectron && window.electronAPI?.updateTraySettings) {
       void window.electronAPI.updateTraySettings({ showTrayRecents, showSuiteRecommendations });
     }
-  }, [showTrayRecents, showSuiteRecommendations, isElectron]);
+  }, [showTrayRecents, showSuiteRecommendations]);
 
   useEffect(() => {
     localStorage.setItem('showHeaderClock', showHeaderClock.toString());
@@ -5192,7 +5193,7 @@ export default function App() {
     } finally {
       setRefreshingAppId(null);
     }
-  }, [language, t]);
+  }, [t]);
 
   const handleRefreshAllIcons = useCallback(async () => {
     if (!isElectron || isRefreshingIcons) return;
@@ -5232,7 +5233,7 @@ export default function App() {
     } finally {
       setIsRefreshingIcons(false);
     }
-  }, [apps, isRefreshingIcons, language, t]);
+  }, [apps, isRefreshingIcons, t]);
 
   const handleResetMostUsed = useCallback(() => {
     setApps(prev => prev.map(a => ({ ...a, usage: 0 })));
@@ -5823,7 +5824,7 @@ export default function App() {
         }
       }).catch(console.error);
     }
-  }, [settingsTab, isElectron]);
+  }, [settingsTab]);
 
   const handleToggleAutoBackup = (enabled: boolean) => {
     setAutoBackupEnabled(enabled);
@@ -6101,7 +6102,7 @@ export default function App() {
         });
       })
       .map(cat => ({ value: cat.name, label: getCatDisplayName(cat) }));
-  }, [categories, getCatDisplayName, language]);
+  }, [categories, getCatDisplayName, intlLocale]);
 
   const resolvedUwpImportCategory = useMemo(() => {
     const candidate = uwpImportCategory
@@ -6147,7 +6148,7 @@ export default function App() {
         const nameB = getCatDisplayName(b);
         return nameA.localeCompare(nameB, locale, { numeric: true, sensitivity: 'base' });
       });
-  }, [categories, apps, language, getCatDisplayName]);
+  }, [categories, apps, intlLocale, getCatDisplayName]);
 
   useEffect(() => {
     if (activeCategory === UNCATEGORIZED_ID && !categoriesWithCount.some(c => c.id === UNCATEGORIZED_ID)) {
@@ -6166,7 +6167,7 @@ export default function App() {
       const cmp = a.name.localeCompare(b.name, locale, { numeric: true, sensitivity: 'base' });
       return appsSortOrder === 'asc' ? cmp : -cmp;
     });
-  }, [apps, activeCategory, categories, searchQuery, language, appsSortOrder]);
+  }, [apps, activeCategory, categories, searchQuery, intlLocale, appsSortOrder]);
 
   useEffect(() => {
     if (newlyAddedAppId === null) return;

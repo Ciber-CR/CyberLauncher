@@ -5045,20 +5045,6 @@ foreach ($f in $wanted) {
   });
 
   // --- Menú contextual nativo de edición de texto ---
-  ipcMain.handle('show-text-context-menu', (_event, { x, y }: { x: number, y: number }) => {
-    const webContents = _event.sender;
-
-    const contextMenu = Menu.buildFromTemplate([
-      { label: nativeText('native_cut'), accelerator: 'CmdOrCtrl+X', click: () => webContents.cut() },
-      { label: nativeText('native_copy'), accelerator: 'CmdOrCtrl+C', click: () => webContents.copy() },
-      { label: nativeText('native_paste'), accelerator: 'CmdOrCtrl+V', click: () => webContents.paste() },
-      { type: 'separator' },
-      { label: nativeText('native_delete'), click: () => webContents.delete() },
-      { type: 'separator' },
-      { label: nativeText('native_select_all'), accelerator: 'CmdOrCtrl+A', click: () => webContents.selectAll() },
-    ]);
-    contextMenu.popup({ x, y });
-  });
 
   // --- Obtener ruta del archivo de config (diagnostico) ---
   ipcMain.handle('get-config-path', () => CONFIG_FILE);

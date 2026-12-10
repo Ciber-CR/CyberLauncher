@@ -75,7 +75,6 @@ export interface ElectronAPI {
   onLauncherShown: (callback: () => void) => () => void;
   onLauncherHidden?: (callback: () => void) => () => void;
   showCyberBotAvatarContextMenu?: () => Promise<boolean>;
-  showTextContextMenu: (x: number, y: number) => Promise<void>;
   setAlwaysOnTop: (enabled: boolean) => Promise<{ success: boolean }>;
   setRendererAwake: (awake: boolean) => Promise<{ success: boolean; awake: boolean }>;
   reportDisplayHeartbeat?: (report: { visibility: 'visible' | 'hidden'; rootMounted: boolean; surfaceMounted: boolean; surfaceChildren: number; surfaceOpacity: number | null; devicePixelRatio: number }) => void;

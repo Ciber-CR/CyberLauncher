@@ -4832,7 +4832,7 @@ foreach ($f in $wanted) {
       extractFallback: async (item) => {
         if (!item?.path || typeof item.path !== 'string') return null;
         try {
-            const { resolvedPath, shortcutIcon, uwpAumid } = await resolvePathAndTarget(item.path);
+          const { resolvedPath, shortcutIcon, uwpAumid } = await resolvePathAndTarget(item.path);
           const extracted = await extractAndCacheIcon(resolvedPath, false, shortcutIcon, uwpAumid);
           return extracted.iconPath || null;
         } catch {

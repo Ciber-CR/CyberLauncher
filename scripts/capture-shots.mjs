@@ -63,6 +63,40 @@ async function assertScene(page, check, what) {
   if (!result?.ok) throw new Error(`Capture assertion failed: ${result?.why || what}.`);
 }
 
+/**
+ * Launch history for the throwaway profile: repeated entries rank the
+ * most-used panel and recent timestamps fill the most-recent panel, so the
+ * featured capture never shows empty placeholder panels.
+ */
+function seedHistoryFor(lang) {
+  const es = lang === 'es';
+  const names = es
+    ? [['Calculadora', 8], ['Bloc de notas', 5], ['Paint', 3], ['PowerShell', 4], ['Explorador de archivos', 2], ['Información del sistema', 1]]
+    : [['Calculator', 8], ['Notepad', 5], ['Paint', 3], ['PowerShell', 4], ['File Explorer', 2], ['System Info', 1]];
+  const paths = [
+    'C:\\Windows\\System32\\calc.exe',
+    'C:\\Windows\\System32\\notepad.exe',
+    'C:\\Windows\\system32\\mspaint.exe',
+    'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
+    'C:\\Windows\\explorer.exe',
+    'C:\\Windows\\System32\\msinfo32.exe',
+  ];
+  const now = Date.now();
+  const items = [];
+  names.forEach(([name, count], appIndex) => {
+    for (let k = 0; k < count; k++) {
+      items.push({
+        id: `hist-${appIndex}-${k}`,
+        name,
+        path: paths[appIndex],
+        type: 'app',
+        timestamp: now - (appIndex * 7 + k * 3) * 60_000,
+      });
+    }
+  });
+  return items;
+}
+
 async function captureLang(lang, outDir, manifest) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), `cyberlauncher-shots-${lang}-`));
   let app;
@@ -76,7 +110,7 @@ async function captureLang(lang, outDir, manifest) {
       env,
     });
 
-    const page = await waitForMainWindow(app);
+    let page = await waitForMainWindow(app);
     await configureBounds(app, 1280, 800);
 
     // 1. Onboarding in target language.
@@ -90,9 +124,42 @@ async function captureLang(lang, outDir, manifest) {
     await onboarding.locator('button[type="submit"]').click();
     await onboarding.waitFor({ state: 'hidden' });
     await page.waitForTimeout(450);
+    // Seed launch history and per-app usage, then reload, so the most-used
+    // and most-recent panels show real entries; a fresh profile would show
+    // empty placeholders. Most-used ranks apps by `usage`, most-recent by the
+    // deduplicated history entries.
+    await page.evaluate((items) => {
+      localStorage.setItem('cyber_launch_history', JSON.stringify(items));
+    }, seedHistoryFor(lang));
+
+    // Most-used ranks apps by the usage stored in the native config, and the
+    // main process keeps that config in memory: patching the file under a
+    // running app gets overwritten on the next save. Close the app, patch the
+    // file on disk, then relaunch so the boot read carries the seeded usage.
+    await app.close();
+    app = null;
+    const usageCounts = [9, 6, 4, 3, 2, 1];
+    const configPath = path.join(dataDir, 'cyber-launcher-config.json');
+    try {
+      const cfg = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+      const holder = Array.isArray(cfg.apps) ? cfg : (cfg.settings && Array.isArray(cfg.settings.apps) ? cfg.settings : null);
+      if (holder) {
+        holder.apps.forEach((app, index) => {
+          if (index < usageCounts.length) app.usage = usageCounts[index];
+        });
+        fs.writeFileSync(configPath, JSON.stringify(cfg, null, 2), 'utf8');
+      }
+    } catch { /* keep defaults if the config is unreadable */ }
+    app = await electron.launch({
+      args: [path.resolve(import.meta.dirname, '..')],
+      env,
+    });
+    page = await waitForMainWindow(app);
+    await configureBounds(app, 1280, 800);
+    await page.locator('[data-app-card="true"]').first().waitFor({ state: 'visible', timeout: 10000 });
+    await page.waitForTimeout(450);
     // The featured composition must show the categories sidebar, shortcut
-    // cards, the recents and most-used panels and the taskbar floor; the
-    // launch history stays empty on a fresh profile and is not asserted.
+    // cards, populated recents and most-used panels and the taskbar floor.
     await assertScene(
       page,
       () => {
@@ -101,9 +168,13 @@ async function captureLang(lang, outDir, manifest) {
         const recentsBox = document.querySelector('[class~="group/recents"]');
         const mostusedBox = document.querySelector('[class~="group/mostused"]');
         const floor = document.querySelector('[data-cyberbot-floor]');
+        const recents = document.querySelectorAll('[class~="group/recents"] button[data-access-marquee-card="true"]').length;
+        const mostused = document.querySelectorAll('[class~="group/mostused"] button[data-access-marquee-card="true"]').length;
         if (!categories) return { ok: false, why: 'the categories sidebar is missing' };
         if (cards < 1) return { ok: false, why: 'no shortcut card is rendered' };
         if (!recentsBox || !mostusedBox) return { ok: false, why: 'the recents or most-used panel is missing' };
+        if (recents < 1) return { ok: false, why: 'the most-recent panel is empty' };
+        if (mostused < 1) return { ok: false, why: 'the most-used panel is empty' };
         if (!floor) return { ok: false, why: 'the taskbar floor is missing' };
         return { ok: true };
       },

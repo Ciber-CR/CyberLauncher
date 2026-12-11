@@ -53,6 +53,16 @@ async function capture(page, outDir, filename, meta, manifest) {
   console.log(`Captured ${filename} (${Math.round(stat.size / 1024)} KB)`);
 }
 
+/**
+ * Refuses to publish pixels whose content does not match the running app
+ * (SUITE-CAPTURES "Verify before saving"). `check` runs in the renderer and
+ * returns { ok, why }.
+ */
+async function assertScene(page, check, what) {
+  const result = await page.evaluate(check);
+  if (!result?.ok) throw new Error(`Capture assertion failed: ${result?.why || what}.`);
+}
+
 async function captureLang(lang, outDir, manifest) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), `cyberlauncher-shots-${lang}-`));
   let app;
@@ -80,6 +90,25 @@ async function captureLang(lang, outDir, manifest) {
     await onboarding.locator('button[type="submit"]').click();
     await onboarding.waitFor({ state: 'hidden' });
     await page.waitForTimeout(450);
+    // The featured composition must show the categories sidebar, shortcut
+    // cards, the recents and most-used panels and the taskbar floor; the
+    // launch history stays empty on a fresh profile and is not asserted.
+    await assertScene(
+      page,
+      () => {
+        const categories = document.querySelector('[data-categories-scroll="true"]');
+        const cards = document.querySelectorAll('[data-app-card="true"]').length;
+        const recentsBox = document.querySelector('[class~="group/recents"]');
+        const mostusedBox = document.querySelector('[class~="group/mostused"]');
+        const floor = document.querySelector('[data-cyberbot-floor]');
+        if (!categories) return { ok: false, why: 'the categories sidebar is missing' };
+        if (cards < 1) return { ok: false, why: 'no shortcut card is rendered' };
+        if (!recentsBox || !mostusedBox) return { ok: false, why: 'the recents or most-used panel is missing' };
+        if (!floor) return { ok: false, why: 'the taskbar floor is missing' };
+        return { ok: true };
+      },
+      'launcher scene',
+    );
     await capture(page, outDir, `launcher-${lang}.png`, { lang, view: 'launcher' }, manifest);
 
     // 2. Settings -> General and Appearance.

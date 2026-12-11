@@ -10,7 +10,7 @@ export default tseslint.config(
     ignores: ['dist/**', 'dist-electron/**', 'release/**', 'node_modules/**', 'artifacts/**', 'scratch/**', 'test-results/**'],
   },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['**/*.{ts,tsx}'],
     languageOptions: { parser: tseslint.parser },
     plugins: { 'react-hooks': reactHooks },
     rules: {

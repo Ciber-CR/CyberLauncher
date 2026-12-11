@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -29,7 +30,7 @@ function parseArgs(argv) {
 }
 
 /** Published gallery dimensions for the maximized workspace views. */
-const WEBSITE_PUBLISH = { width: 1920, height: 1043 };
+export const WEBSITE_PUBLISH = { width: 1920, height: 1043 };
 /** Transparent float windows composite over the app's own canvas token. */
 const WEBSITE_CANVAS_COLOR = '#070b13';
 
@@ -389,7 +390,10 @@ async function main() {
   console.log(`Done: ${manifest.length} screenshots written to ${outDir}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

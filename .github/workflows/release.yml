@@ -44,6 +44,9 @@ jobs:
       - name: Test localization guard
         run: npm run test:i18n
 
+      - name: Check React hook rules
+        run: npm run lint:hooks
+
       - name: Compile and Package Electron App
         # --publish never: packaging only. Artifact upload is handled below.
         # electron-builder otherwise auto-publishes on tags and fails without GH_TOKEN.

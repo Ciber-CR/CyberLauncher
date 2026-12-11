@@ -22,10 +22,30 @@ function parseArgs(argv) {
         .split(',')
         .map((s) => s.trim().toLowerCase())
         .filter((s) => SUPPORTED_LANGS.includes(s));
-    }
+    } else if (arg === '--webp' && argv[i + 1]) opts.webp = argv[++i];
   }
   if (!opts.langs.length) throw new Error(`No valid languages specified. Supported: ${SUPPORTED_LANGS.join(', ')}`);
   return opts;
+}
+
+/** Published gallery dimensions; the PNGs are resized to these exactly. */
+const WEBSITE_PUBLISH = { width: 1920, height: 1043 };
+
+/** Publishes one lossless WebP for a view; sharp is a devDependency. */
+async function exportWebsiteWebp(outDir, webpOut, lang, view, filename) {
+  const sharp = (await import('sharp')).default;
+  fs.mkdirSync(webpOut, { recursive: true });
+  const inPath = path.join(outDir, filename);
+  const outPath = path.join(webpOut, `${view}-${lang}.webp`);
+  let image = sharp(inPath);
+  const meta = await image.metadata();
+  // 125% capture machines already produce the publish size in physical pixels.
+  if (meta.width !== WEBSITE_PUBLISH.width || meta.height !== WEBSITE_PUBLISH.height) {
+    image = image.resize(WEBSITE_PUBLISH.width, WEBSITE_PUBLISH.height, { kernel: 'lanczos3' });
+  }
+  await image.webp({ lossless: true, effort: 6 }).toFile(outPath);
+  const stat = fs.statSync(outPath);
+  console.log(`WebP ${path.basename(outPath)} (${WEBSITE_PUBLISH.width}x${WEBSITE_PUBLISH.height}, ${Math.round(stat.size / 1024)} KB)`);
 }
 
 async function waitForMainWindow(app) {
@@ -97,7 +117,7 @@ function seedHistoryFor(lang) {
   return items;
 }
 
-async function captureLang(lang, outDir, manifest) {
+async function captureLang(lang, outDir, manifest, webpOut) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), `cyberlauncher-shots-${lang}-`));
   let app;
 
@@ -182,7 +202,73 @@ async function captureLang(lang, outDir, manifest) {
     );
     await capture(page, outDir, `launcher-${lang}.png`, { lang, view: 'launcher' }, manifest);
 
-    // 2. Settings -> General and Appearance.
+    // 2. Secondary gallery views: Cyber Terminal and the system/storage HUDs,
+    // driven through the app's own controls (hotkey and header badges).
+    const locale = JSON.parse(
+      fs.readFileSync(path.join(import.meta.dirname, '..', 'shared', 'i18n', 'locales', `${lang}.json`), 'utf8'),
+    );
+    // The CyberBot speech bubble types a marquee message; dismiss it before
+    // capturing so the gallery never shows a half-typed sentence. Its close
+    // button has its own label, distinct from the HUD drawer's.
+    const dismissToast = async () => {
+      const close = page.locator(`button[aria-label="${locale.cyberbot_close_message}"]`).first();
+      if (await close.isVisible().catch(() => false)) await close.click();
+      await page.waitForTimeout(250);
+    };
+
+    await page.keyboard.press('Control+j');
+    await page.waitForSelector('[data-cyber-terminal]', { state: 'visible', timeout: 8000 });
+    await page.waitForTimeout(600);
+    // Run real commands so the terminal shows output, not a bare prompt, and
+    // keep everything neutral: `cd C:\` moves the cwd chip off the capture
+    // machine's home path, and the ISO date format avoids leaking the system
+    // locale into the other language's capture (SUITE-CAPTURES).
+    await page.locator('[data-cyber-terminal]').click();
+    // Move off the home path first, then Clear-Host so no prompt line exposes
+    // the capture machine's profile path (SUITE-CAPTURES).
+    await page.keyboard.type('cd C:\\');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(400);
+    await page.keyboard.type('Clear-Host');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+    await page.keyboard.type('Get-Date -Format "yyyy-MM-dd HH:mm"; 1..3 | ForEach-Object { "step {0} ok" -f $_ }');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(900);
+    await dismissToast();
+    await capture(page, outDir, `terminal-${lang}.png`, { lang, view: 'terminal' }, manifest);
+    // The close hotkey is captured inside the container, so refocus it after
+    // the bubble dismissal moved focus to the close button.
+    await page.locator('[data-cyber-terminal]').click();
+    await page.keyboard.press('Control+j');
+    await page.waitForSelector('[data-cyber-terminal]', { state: 'hidden', timeout: 5000 }).catch(() => {});
+
+    for (const [badge, title, filename] of [
+      [locale.hud_system, locale.hud_system_title, `system-${lang}.png`],
+      [locale.hud_storage, locale.hud_storage_title, `storage-${lang}.png`],
+    ]) {
+      await page.locator(`button[aria-label="${badge}"]`).first().click();
+      await page.getByText(title, { exact: true }).first().waitFor({ state: 'visible', timeout: 8000 });
+      await page.waitForTimeout(600);
+      await dismissToast();
+      await capture(page, outDir, filename, { lang, view: filename.split('-')[0] }, manifest);
+      // Close the drawer through its own header button; the HUDs have no
+      // scrim, and the bubble close shares the tooltip label only nowhere.
+      await page
+        .locator(`div.fixed.right-0 button[aria-label="${locale.tooltip_close}"]`)
+        .first()
+        .click();
+      await page.waitForTimeout(400);
+    }
+
+    if (webpOut) {
+      await exportWebsiteWebp(outDir, webpOut, lang, 'main', `launcher-${lang}.png`);
+      await exportWebsiteWebp(outDir, webpOut, lang, 'terminal', `terminal-${lang}.png`);
+      await exportWebsiteWebp(outDir, webpOut, lang, 'system', `system-${lang}.png`);
+      await exportWebsiteWebp(outDir, webpOut, lang, 'storage', `storage-${lang}.png`);
+    }
+
+    // 3. Settings -> General and Appearance.
     await page.keyboard.press('Control+,');
     const activeTab = page.locator('button[aria-current="true"]');
     await activeTab.waitFor({ state: 'visible' });
@@ -206,8 +292,9 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
 
   const manifest = [];
+  const webpOut = opts.webp ? path.resolve(process.cwd(), opts.webp) : null;
   for (const lang of opts.langs) {
-    await captureLang(lang, outDir, manifest);
+    await captureLang(lang, outDir, manifest, webpOut);
   }
 
   fs.writeFileSync(

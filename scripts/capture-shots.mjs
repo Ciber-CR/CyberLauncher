@@ -28,24 +28,65 @@ function parseArgs(argv) {
   return opts;
 }
 
-/** Published gallery dimensions; the PNGs are resized to these exactly. */
+/** Published gallery dimensions for the maximized workspace views. */
 const WEBSITE_PUBLISH = { width: 1920, height: 1043 };
+/** Transparent float windows composite over the app's own canvas token. */
+const WEBSITE_CANVAS_COLOR = '#070b13';
 
 /** Publishes one lossless WebP for a view; sharp is a devDependency. */
-async function exportWebsiteWebp(outDir, webpOut, lang, view, filename) {
+async function exportWebsiteWebp(outDir, webpOut, lang, view, filename, dims = WEBSITE_PUBLISH) {
   const sharp = (await import('sharp')).default;
   fs.mkdirSync(webpOut, { recursive: true });
   const inPath = path.join(outDir, filename);
   const outPath = path.join(webpOut, `${view}-${lang}.webp`);
   let image = sharp(inPath);
-  const meta = await image.metadata();
-  // 125% capture machines already produce the publish size in physical pixels.
-  if (meta.width !== WEBSITE_PUBLISH.width || meta.height !== WEBSITE_PUBLISH.height) {
-    image = image.resize(WEBSITE_PUBLISH.width, WEBSITE_PUBLISH.height, { kernel: 'lanczos3' });
+  if (dims) {
+    const meta = await image.metadata();
+    // 125% capture machines already produce the publish size in physical pixels.
+    if (meta.width !== dims.width || meta.height !== dims.height) {
+      image = image.resize(dims.width, dims.height, { kernel: 'lanczos3' });
+    }
   }
   await image.webp({ lossless: true, effort: 6 }).toFile(outPath);
   const stat = fs.statSync(outPath);
-  console.log(`WebP ${path.basename(outPath)} (${WEBSITE_PUBLISH.width}x${WEBSITE_PUBLISH.height}, ${Math.round(stat.size / 1024)} KB)`);
+  console.log(`WebP ${path.basename(outPath)} (${Math.round(stat.size / 1024)} KB)`);
+}
+
+/** Waits for a Playwright window whose URL contains the given fragment. */
+async function waitForWindowBy(app, urlPart, timeoutMs = 8000) {
+  const started = Date.now();
+  for (;;) {
+    const win = app.windows().find((w) => w.url().includes(urlPart));
+    if (win) return win;
+    if (Date.now() - started > timeoutMs) throw new Error(`Window ${urlPart} never appeared.`);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
+/** Waits until a native window with the given URL fragment is visible. */
+async function waitForWindowVisible(app, urlPart, timeoutMs = 10000) {
+  const started = Date.now();
+  for (;;) {
+    const visible = await app.evaluate(({ BrowserWindow }, part) => {
+      return BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.isVisible() && w.webContents.getURL().includes(part));
+    }, urlPart);
+    if (visible) return;
+    if (Date.now() - started > timeoutMs) throw new Error(`Window ${urlPart} never became visible.`);
+    await new Promise((r) => setTimeout(r, 150));
+  }
+}
+
+/** Captures a transparent float window over the app canvas token. */
+async function captureFloatWindow(win, outDir, filename, lang, view, manifest) {
+  const alphaPath = path.join(outDir, `.alpha-${view}-${lang}.png`);
+  await win.screenshot({ path: alphaPath, omitBackground: true });
+  const sharp = (await import('sharp')).default;
+  const finalPath = path.join(outDir, filename);
+  await sharp(alphaPath).flatten({ background: WEBSITE_CANVAS_COLOR }).png().toFile(finalPath);
+  fs.rmSync(alphaPath, { force: true });
+  const stat = fs.statSync(finalPath);
+  manifest.push({ file: filename, lang, view, bytes: stat.size });
+  console.log(`Captured ${filename} (${Math.round(stat.size / 1024)} KB)`);
 }
 
 async function waitForMainWindow(app) {
@@ -122,7 +163,7 @@ async function captureLang(lang, outDir, manifest, webpOut) {
   let app;
 
   try {
-    const env = { ...process.env, CYBERLAUNCHER_USER_DATA_DIR: dataDir };
+    const env = { ...process.env, CYBERLAUNCHER_USER_DATA_DIR: dataDir, CYBERLAUNCHER_SHOTS_HOOK: '1' };
     delete env.ELECTRON_RUN_AS_NODE;
 
     app = await electron.launch({
@@ -261,14 +302,9 @@ async function captureLang(lang, outDir, manifest, webpOut) {
       await page.waitForTimeout(400);
     }
 
-    if (webpOut) {
-      await exportWebsiteWebp(outDir, webpOut, lang, 'main', `launcher-${lang}.png`);
-      await exportWebsiteWebp(outDir, webpOut, lang, 'terminal', `terminal-${lang}.png`);
-      await exportWebsiteWebp(outDir, webpOut, lang, 'system', `system-${lang}.png`);
-      await exportWebsiteWebp(outDir, webpOut, lang, 'storage', `storage-${lang}.png`);
-    }
-
-    // 3. Settings -> General and Appearance.
+    // 3. Settings -> General and Appearance. Captured before the float
+    // windows: hiding and re-showing the main window destabilizes focus,
+    // and the settings capture needs it stable.
     await page.keyboard.press('Control+,');
     const activeTab = page.locator('button[aria-current="true"]');
     await activeTab.waitFor({ state: 'visible' });
@@ -278,8 +314,57 @@ async function captureLang(lang, outDir, manifest, webpOut) {
     await tabs.nth(1).click();
     await page.waitForTimeout(250);
     await capture(page, outDir, `settings-appearance-${lang}.png`, { lang, view: 'settings-appearance' }, manifest);
-
     await page.keyboard.press('Escape');
+
+    // 4. Desktop CyberBot companion with its search bubble open, then closed
+    // again so the float never leaks into later captures. The companion only
+    // presents while the launcher window is hidden, so hide it around this.
+    await app.evaluate(() => globalThis.__cyberLauncherShots?.hideLauncher());
+    await page.waitForTimeout(400);
+    await app.evaluate(() => globalThis.__cyberLauncherShots?.openCompanionSearch());
+    // openSearch expands the session: the avatar window also loads the page,
+    // so wait for the bubble window specifically (hash #bubble).
+    const botPage = await waitForWindowBy(app, 'cyberbot-desktop.html#bubble', 10000);
+    await botPage.waitForLoadState('domcontentloaded');
+    // The transparent bubble mounts only once both renderer halves report
+    // ready; capture after it is actually on screen and painted.
+    await waitForWindowVisible(app, 'cyberbot-desktop.html#bubble');
+    await botPage.waitForTimeout(800);
+    await captureFloatWindow(botPage, outDir, `cyberbot-${lang}.png`, lang, 'cyberbot', manifest);
+    await app.evaluate(() => globalThis.__cyberLauncherShots?.toggleCompanion());
+    await app.evaluate(() => globalThis.__cyberLauncherShots?.showLauncher());
+    await page.waitForTimeout(400);
+
+    // 5. Custom tray menu with the Quick Launch flyout open. The window is
+    // transparent, so it composites over the canvas like the companion.
+    await app.evaluate(() => globalThis.__cyberLauncherShots?.showTrayMenu());
+    const trayPage = await waitForWindowBy(app, 'tray-menu.html');
+    await trayPage.waitForLoadState('domcontentloaded');
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const released = await trayPage
+        .evaluate(() => !document.querySelector('#stage')?.classList.contains('is-offscreen'))
+        .catch(() => false);
+      if (released) break;
+      await new Promise((r) => setTimeout(r, 500));
+      await app.evaluate(() => globalThis.__cyberLauncherShots?.revealTrayMenu());
+    }
+    await trayPage.waitForSelector('#stage:not(.is-offscreen)', { state: 'visible', timeout: 10000 });
+    await trayPage.hover('[data-flyout-trigger="suite"]').catch(async () => {
+      await trayPage.hover('[data-flyout-trigger]').catch(() => {});
+    });
+    await trayPage.waitForTimeout(450);
+    await captureFloatWindow(trayPage, outDir, `tray-menu-${lang}.png`, lang, 'tray-menu', manifest);
+    await app.evaluate(() => globalThis.__cyberLauncherShots?.hideTrayMenu());
+    await page.waitForTimeout(300);
+
+    if (webpOut) {
+      await exportWebsiteWebp(outDir, webpOut, lang, 'main', `launcher-${lang}.png`);
+      await exportWebsiteWebp(outDir, webpOut, lang, 'terminal', `terminal-${lang}.png`);
+      await exportWebsiteWebp(outDir, webpOut, lang, 'system', `system-${lang}.png`);
+      await exportWebsiteWebp(outDir, webpOut, lang, 'storage', `storage-${lang}.png`);
+      await exportWebsiteWebp(outDir, webpOut, lang, 'cyberbot', `cyberbot-${lang}.png`, null);
+      await exportWebsiteWebp(outDir, webpOut, lang, 'tray-menu', `tray-menu-${lang}.png`, null);
+    }
   } finally {
     if (app) await app.close();
     fs.rmSync(dataDir, { recursive: true, force: true });

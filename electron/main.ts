@@ -3875,6 +3875,39 @@ function setupIpcHandlers() {
       return result;
     },
   });
+  // Capture-only hook (SUITE-CAPTURES): the tray menu opens on a tray
+  // right-click and the desktop companion on its global hotkey, neither of
+  // which Playwright can drive from outside the app. Under an explicit env
+  // flag this exposes the same show paths so website captures are real app
+  // pixels instead of a staged mock.
+  if (process.env.CYBERLAUNCHER_SHOTS_HOOK === '1') {
+    (globalThis as unknown as {
+      __cyberLauncherShots?: {
+        showTrayMenu: () => void;
+        revealTrayMenu: () => void;
+        hideTrayMenu: () => void;
+        openCompanionSearch: () => void;
+        toggleCompanion: () => void;
+        hideLauncher: () => void;
+        showLauncher: () => void;
+      };
+    }).__cyberLauncherShots = {
+      showTrayMenu: () => { showCustomTrayMenu(undefined); },
+      revealTrayMenu: () => { revealTrayMenuWin(); },
+      hideTrayMenu: () => { hideCustomTrayMenu(); },
+      openCompanionSearch: () => { desktopCyberBot?.openSearch(); },
+      toggleCompanion: () => { desktopCyberBot?.toggle(); },
+      // The desktop companion only presents while the launcher is hidden, so
+      // captures hide and restore the main window around it.
+      hideLauncher: () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.hide(); },
+      showLauncher: () => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.show();
+          mainWindow.focus();
+        }
+      },
+    };
+  }
   // --- Obtener configuraciones del indexador global ---
   ipcMain.handle('get-indexer-settings', async () => {
     return loadIndexerSettings();

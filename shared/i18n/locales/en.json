@@ -1116,6 +1116,7 @@
   "native_menu_settings": "Settings...",
   "native_menu_floatingCyberBotOpen": "Open floating CyberBot",
   "native_menu_floatingCyberBotHide": "Hide floating CyberBot",
+  "native_menu_floatingCyberBot": "Floating CyberBot",
   "native_menu_statusVisible": "On screen · Visible",
   "native_menu_statusHidden": "In tray · Hidden",
   "native_menu_recentsTitle": "Recent Shortcuts",

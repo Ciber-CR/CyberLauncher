@@ -635,6 +635,9 @@ test('Reduced motion is honored globally across CSS, library animation, and the 
   const toastCss = readFileSync('src/components/companion/desktop/toast-window.css', 'utf8');
   for (const fragment of globalReset) assert.ok(toastCss.includes(fragment), `toast-window.css missing ${fragment}`);
 
+  const trayCss = readFileSync('public/tray/tray-menu.css', 'utf8');
+  for (const fragment of globalReset) assert.ok(trayCss.includes(fragment), `tray-menu.css missing ${fragment}`);
+
   const mainSource = readFileSync('src/main.tsx', 'utf8');
   assert.ok(mainSource.includes("from 'motion/react'"));
   assert.ok(mainSource.includes("from 'framer-motion'"));
@@ -643,6 +646,32 @@ test('Reduced motion is honored globally across CSS, library animation, and the 
   const terminalSource = readFileSync('src/CyberTerminal.tsx', 'utf8');
   assert.ok(terminalSource.includes("cursorBlink: !window.matchMedia('(prefers-reduced-motion: reduce)').matches"));
   assert.equal(terminalSource.includes('cursorBlink: true,'), false);
+});
+
+test('Tray menu exposes the floating CyberBot as a persisted enable toggle', () => {
+  for (const code of ['en', 'es', 'de', 'fr', 'it', 'pt'] as const) {
+    assert.ok(translations[code].native_menu_floatingCyberBot, `${code} missing tray floating CyberBot label`);
+  }
+  assert.equal(translations.en.native_menu_floatingCyberBot, 'Floating CyberBot');
+  assert.equal(translations.es.native_menu_floatingCyberBot, 'CyberBot flotante');
+
+  const nativeSource = readFileSync('shared/i18n/native.ts', 'utf8');
+  assert.ok(nativeSource.includes("native_menu_floatingCyberBot: translate(language, 'native_menu_floatingCyberBot')"));
+
+  const trayJs = readFileSync('public/tray/tray-menu.js', 'utf8');
+  assert.ok(trayJs.includes("action: 'set-floating-cyberbot-enabled'"));
+  assert.ok(trayJs.includes("label: t('native_menu_floatingCyberBot')"));
+  assert.ok(trayJs.includes("btn.setAttribute('role', 'menuitemcheckbox')"));
+  assert.ok(trayJs.includes("sw.className = 'item-toggle' + (def.toggle ? ' on' : '')"));
+  assert.equal(trayJs.includes("action: 'toggle-floating-cyberbot'"), false);
+
+  const trayCss = readFileSync('public/tray/tray-menu.css', 'utf8');
+  assert.ok(trayCss.includes('.item-toggle.on .item-toggle-knob'));
+
+  const mainSource = readFileSync('electron/main.ts', 'utf8');
+  assert.ok(mainSource.includes("action === 'set-floating-cyberbot-enabled'"));
+  assert.ok(mainSource.includes('floatingEnabled: enabled'));
+  assert.ok(mainSource.includes('registerCyberBotGlobalShortcut(currentCyberBotShortcut, enabled)'));
 });
 
 test('Semantic surface tokens back the migrated launcher surfaces', () => {

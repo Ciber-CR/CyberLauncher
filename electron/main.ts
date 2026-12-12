@@ -2434,6 +2434,14 @@ function createTray() {
 // IPC Handlers for custom tray menu
 ipcMain.on('tray-menu-action', (_event, action, payload) => {
   const fromTrayMenu = _event.sender === trayMenuWin?.webContents;
+
+  // The enable toggle keeps the menu open so the switch flips in place;
+  // registerCyberBotGlobalShortcut pushes the fresh tray state.
+  if (action === 'set-floating-cyberbot-enabled') {
+    if (fromTrayMenu && typeof payload === 'boolean') setFloatingCyberBotEnabled(payload);
+    return;
+  }
+
   hideCustomTrayMenu();
 
   if (action === 'quit') {
@@ -2446,11 +2454,6 @@ ipcMain.on('tray-menu-action', (_event, action, payload) => {
     showMainWindow();
     updateCustomTrayMenuState();
     applyRendererThrottling();
-    return;
-  }
-
-  if (action === 'set-floating-cyberbot-enabled') {
-    if (fromTrayMenu && typeof payload === 'boolean') setFloatingCyberBotEnabled(payload);
     return;
   }
 
@@ -2906,6 +2909,7 @@ function setFloatingCyberBotEnabled(enabled: boolean): void {
     console.error('[CYBERBOT] Could not persist floating state from tray:', error);
   }
   registerCyberBotGlobalShortcut(currentCyberBotShortcut, enabled);
+  if (enabled) desktopCyberBot?.show();
 }
 
 function registerCyberBotGlobalShortcut(shortcut: string, enabled: boolean) {

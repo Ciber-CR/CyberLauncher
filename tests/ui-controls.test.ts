@@ -667,11 +667,25 @@ test('Tray menu exposes the floating CyberBot as a persisted enable toggle', () 
 
   const trayCss = readFileSync('public/tray/tray-menu.css', 'utf8');
   assert.ok(trayCss.includes('.item-toggle.on .item-toggle-knob'));
+  assert.ok(trayCss.includes('width: 44px;'));
+  assert.ok(trayCss.includes('height: 24px;'));
+  assert.ok(trayCss.includes('width: 18px;'));
+  assert.ok(trayCss.includes('transform: translateX(20px);'));
+  assert.ok(trayCss.includes('background: #5e6672;'));
 
   const mainSource = readFileSync('electron/main.ts', 'utf8');
   assert.ok(mainSource.includes("action === 'set-floating-cyberbot-enabled'"));
   assert.ok(mainSource.includes('floatingEnabled: enabled'));
   assert.ok(mainSource.includes('registerCyberBotGlobalShortcut(currentCyberBotShortcut, enabled)'));
+
+  // The toggle is handled before the menu closes so it stays open in place.
+  const handler = mainSource.slice(mainSource.indexOf("ipcMain.on('tray-menu-action'"));
+  assert.ok(handler.indexOf("action === 'set-floating-cyberbot-enabled'") < handler.indexOf('hideCustomTrayMenu();'));
+  assert.ok(mainSource.includes('if (enabled) desktopCyberBot?.show();'));
+
+  const desktopWindowSource = readFileSync('electron/desktop-cyberbot-window.ts', 'utf8');
+  assert.ok(desktopWindowSource.includes('const show = () => {'));
+  assert.ok(desktopWindowSource.includes('setRequested(session, true);'));
 });
 
 test('Semantic surface tokens back the migrated launcher surfaces', () => {

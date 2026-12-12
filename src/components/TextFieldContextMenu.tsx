@@ -242,6 +242,15 @@ export const TextFieldContextMenu: React.FC<TextFieldContextMenuProps> = ({ t })
     setCoords({ left, top });
   }, [menuX, menuY, menu?.canPaste]);
 
+  // Move keyboard focus into the menu so arrows work from the first item.
+  useLayoutEffect(() => {
+    if (!menu || !menuRef.current) return;
+    if (menuRef.current.contains(document.activeElement)) return;
+    menuRef.current
+      .querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')
+      ?.focus();
+  }, [menu]);
+
   useEffect(() => {
     if (!menu) return;
     const handlePointerDown = (e: MouseEvent) => {
@@ -249,6 +258,22 @@ export const TextFieldContextMenu: React.FC<TextFieldContextMenuProps> = ({ t })
       closeMenu();
     };
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+        const items = menuRef.current
+          ? [...menuRef.current.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)')]
+          : [];
+        if (items.length === 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+        let nextIndex: number;
+        if (e.key === 'Home') nextIndex = 0;
+        else if (e.key === 'End') nextIndex = items.length - 1;
+        else if (e.key === 'ArrowDown') nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length;
+        else nextIndex = currentIndex < 0 ? items.length - 1 : (currentIndex - 1 + items.length) % items.length;
+        items[nextIndex]?.focus();
+        return;
+      }
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
@@ -476,14 +501,16 @@ export const TextFieldContextMenu: React.FC<TextFieldContextMenuProps> = ({ t })
     >
       {items.map((item) => {
         if (item.type === 'separator') {
-          return <div key={item.id} className="my-1 h-px bg-white/10" />;
+          return <div key={item.id} role="separator" className="my-1 h-px bg-white/10" />;
         }
         return (
           <button
             key={item.id}
             type="button"
             role="menuitem"
+            tabIndex={-1}
             disabled={item.disabled}
+            onMouseEnter={(e) => { if (!item.disabled) e.currentTarget.focus(); }}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => runAction(item.id)}
             className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs flex items-center justify-between gap-4 transition-colors ${

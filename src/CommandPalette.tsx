@@ -156,6 +156,11 @@ export function CommandPalette({
                 value={query}
                 placeholder={placeholder}
                 aria-label={placeholder}
+                role="combobox"
+                aria-expanded={rows.length > 0}
+                aria-controls="command-palette-listbox"
+                aria-activedescendant={activeIndex >= 0 && rows[activeIndex] ? `command-palette-option-${activeIndex}` : undefined}
+                aria-autocomplete="list"
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowDown') {
@@ -164,6 +169,13 @@ export function CommandPalette({
                   } else if (e.key === 'ArrowUp') {
                     e.preventDefault();
                     moveActive(-1);
+                  } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    if (firstSelectableIndex >= 0) setActiveIndex(firstSelectableIndex);
+                  } else if (e.key === 'End') {
+                    e.preventDefault();
+                    const lastSelectableIndex = selectableIndices.at(-1);
+                    if (lastSelectableIndex !== undefined) setActiveIndex(lastSelectableIndex);
                   } else if (e.key === 'Enter') {
                     e.preventDefault();
                     const command = rows[activeIndex];
@@ -190,6 +202,7 @@ export function CommandPalette({
             {/* Commands List */}
             <div
               ref={listRef}
+              id="command-palette-listbox"
               role="listbox"
               aria-label={label}
               className="min-h-0 overflow-y-auto p-2 space-y-0.5 custom-scrollbar"
@@ -219,6 +232,7 @@ export function CommandPalette({
                         data-command-index={index}
                         type="button"
                         role="option"
+                        tabIndex={-1}
                         aria-selected={selected}
                         aria-disabled={cmd.disabled || undefined}
                         disabled={cmd.disabled}

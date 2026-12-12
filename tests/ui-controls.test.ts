@@ -19,6 +19,9 @@ import { translations } from '../src/locales';
 import { useDialogFocusTrap } from '../src/components/useDialogFocusTrap';
 import AboutModal from '../src/AboutModal';
 import { MissingShortcutModal } from '../src/components/MissingShortcutModal';
+import { CommandPalette } from '../src/CommandPalette';
+import { CyberBotPrompt } from '../src/components/companion/CyberBotPrompt';
+import { TextFieldContextMenu } from '../src/components/TextFieldContextMenu';
 
 test('CustomSelect renders accessible combobox trigger without native select element', () => {
   const markup = renderToStaticMarkup(
@@ -495,6 +498,121 @@ test('useDialogFocusTrap focuses the panel, traps Tab, handles Escape, and resto
     await act(async () => root.unmount());
     assert.equal(doc.activeElement, outside, 'focus returns to the element that had it before open');
   } finally {
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete (globalThis as any)[key];
+    }
+    win.close();
+  }
+});
+
+test('CommandPalette input is a combobox linked to the active option', () => {
+  const markup = renderToStaticMarkup(
+    React.createElement(CommandPalette, {
+      t: (key) => translations.en[key],
+      isOpen: true,
+      onClose: () => { },
+      label: 'Commands',
+      placeholder: 'Search commands',
+      noResults: 'No results',
+      navigateHint: 'Navigate',
+      executeHint: 'Run',
+      closeHint: 'Close',
+      commands: [
+        { id: 'open-settings', group: 'General', label: 'Settings', onSelect: () => { } },
+        { id: 'open-terminal', group: 'General', label: 'Terminal', disabled: true, disabledReason: 'Unavailable', onSelect: () => { } },
+      ],
+    })
+  );
+
+  assert.ok(markup.includes('role="combobox"'));
+  assert.ok(markup.includes('aria-controls="command-palette-listbox"'));
+  assert.ok(markup.includes('aria-activedescendant="command-palette-option-0"'));
+  assert.ok(markup.includes('id="command-palette-listbox"'));
+  assert.ok(markup.includes('role="option"'));
+  assert.ok(markup.includes('aria-selected="true"'));
+  assert.ok(markup.includes('id="command-palette-option-0"'));
+  assert.ok(markup.includes('tabindex="-1"'), 'options stay out of the tab order behind the combobox input');
+});
+
+test('CyberBot prompt input is a combobox linked to its listbox', () => {
+  const markup = renderToStaticMarkup(
+    React.createElement(CyberBotPrompt, {
+      isOpen: true,
+      onClose: () => { },
+      t: (key) => translations.en[key],
+      apps: [{ id: 1, name: 'Affinity', category: 'Design', usage: 10, path: 'C:\\Affinity.exe' }],
+      favoriteIds: [1],
+      onLaunchApp: () => { },
+    })
+  );
+
+  assert.ok(markup.includes('role="combobox"'));
+  assert.ok(markup.includes('aria-controls="cyberbot-prompt-listbox"'));
+  assert.ok(markup.includes('id="cyberbot-prompt-listbox"'));
+  assert.ok(markup.includes('role="listbox"'));
+  if (markup.includes('cyberbot-prompt-option-')) {
+    assert.ok(markup.includes('aria-activedescendant="cyberbot-prompt-option-0"'));
+    assert.ok(markup.includes('id="cyberbot-prompt-option-0"'));
+    assert.ok(markup.includes('aria-selected="true"'));
+  }
+});
+
+test('Text field context menu receives focus and answers arrow keys', async () => {
+  const win = new Window({ url: 'http://localhost' });
+  const globals = ['window', 'document', 'navigator', 'HTMLElement', 'HTMLInputElement', 'HTMLTextAreaElement', 'Node', 'Event', 'IS_REACT_ACT_ENVIRONMENT'];
+  const previous = globals.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+  for (const key of globals) {
+    const value = key === 'IS_REACT_ACT_ENVIRONMENT' ? true : (win as any)[key];
+    Object.defineProperty(globalThis, key, { value, writable: true, configurable: true });
+  }
+  const doc = win.document as unknown as Document;
+  const host = doc.createElement('div');
+  doc.body.append(host);
+  const { createRoot } = await import('react-dom/client');
+  const root = createRoot(host);
+
+  function Harness() {
+    return React.createElement(React.Fragment, null,
+      React.createElement('input', { id: 'field', defaultValue: 'hello' }),
+      React.createElement(TextFieldContextMenu, { t: (key: any) => translations.en[key] }));
+  }
+
+  const keydown = (target: Element, key: string) => {
+    target.dispatchEvent(new (win as any).KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  };
+
+  try {
+    await act(async () => root.render(React.createElement(Harness)));
+    const input = host.querySelector('#field') as HTMLInputElement;
+    assert.ok(input);
+    input.focus();
+    try { input.setSelectionRange(0, 5); } catch { /* happy-dom selection is best-effort */ }
+
+    await act(async () => {
+      input.dispatchEvent(new (win as any).MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    });
+
+    const menu = doc.querySelector('[data-text-field-context-menu]') as HTMLElement;
+    assert.ok(menu, 'context menu should open for the editable field');
+    const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)')];
+    assert.ok(items.length >= 2, 'at least two items should be enabled for a selected field');
+    assert.equal(doc.activeElement, items[0], 'first enabled item receives focus on open');
+
+    await act(async () => { keydown(items[0], 'ArrowDown'); });
+    assert.equal(doc.activeElement, items[1], 'ArrowDown moves to the next item');
+    await act(async () => { keydown(items[1], 'ArrowUp'); });
+    assert.equal(doc.activeElement, items[0], 'ArrowUp moves back to the previous item');
+    await act(async () => { keydown(items[0], 'End'); });
+    assert.equal(doc.activeElement, items.at(-1), 'End jumps to the last item');
+    await act(async () => { keydown(items.at(-1)!, 'Home'); });
+    assert.equal(doc.activeElement, items[0], 'Home jumps to the first item');
+
+    await act(async () => { keydown(items[0], 'Escape'); });
+    assert.equal(doc.querySelector('[data-text-field-context-menu]'), null, 'Escape closes the menu');
+    assert.equal(doc.activeElement, input, 'Escape returns focus to the field');
+  } finally {
+    await act(async () => root.unmount());
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);
       else delete (globalThis as any)[key];

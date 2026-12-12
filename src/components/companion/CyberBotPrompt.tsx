@@ -565,6 +565,20 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
       return;
     }
 
+    if (e.key === 'Home') {
+      e.preventDefault();
+      if (selectableItems.length === 0) return;
+      setActiveIndex(0);
+      return;
+    }
+
+    if (e.key === 'End') {
+      e.preventDefault();
+      if (selectableItems.length === 0) return;
+      setActiveIndex(selectableItems.length - 1);
+      return;
+    }
+
     if (e.key === 'Enter') {
       e.preventDefault();
       if (selectableItems.length > 0 && activeIndex >= 0 && activeIndex < selectableItems.length) {
@@ -634,6 +648,11 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          role="combobox"
+          aria-expanded={selectableItems.length > 0}
+          aria-controls="cyberbot-prompt-listbox"
+          aria-activedescendant={selectableItems[activeIndex] ? `cyberbot-prompt-option-${activeIndex}` : undefined}
+          aria-autocomplete="list"
           aria-label={t(isDesktop ? 'cyberbot_desktop_search' : 'cyberbot_prompt_placeholder')}
           placeholder={t(isDesktop ? 'cyberbot_desktop_search' : 'cyberbot_prompt_placeholder')}
           className="w-full rounded-xl border border-cyan-500/35 bg-slate-950/75 pl-8 pr-7 py-2 text-xs text-white placeholder:text-slate-500 select-text outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 font-cyber transition-all"
@@ -658,6 +677,9 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
       {/* Main Content Area */}
       <div
         ref={listRef}
+        id="cyberbot-prompt-listbox"
+        role="listbox"
+        aria-label={t(isDesktop ? 'cyberbot_desktop_search' : 'cyberbot_prompt_placeholder')}
         className={`overflow-y-auto custom-scrollbar min-h-0 flex-1 px-1.5 space-y-2.5 ${isDesktop ? '' : 'max-h-[min(480px,68vh)]'}`}
       >
         {/* VIEW A: Empty Query (Quick Chips & Frequent Apps) */}
@@ -676,6 +698,10 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
                     <button
                       key={action.id}
                       type="button"
+                      id={`cyberbot-prompt-option-${idx}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      tabIndex={-1}
                       onClick={() => executeItem(action)}
                       onMouseEnter={() => setActiveIndex(idx)}
                       className={`group flex items-center gap-1.5 px-2 py-2 rounded-xl border text-left font-cyber transition-all cursor-pointer ${
@@ -729,6 +755,10 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
                           key={item.id}
                           data-cyberbot-active-item={isSelected || undefined}
                           type="button"
+                          id={`cyberbot-prompt-option-${itemIndex}`}
+                          role="option"
+                          aria-selected={isSelected}
+                          tabIndex={-1}
                           onClick={() => executeItem(item)}
                           onMouseEnter={() => setActiveIndex(itemIndex)}
                           className={`group w-full flex items-center gap-2 px-2 py-1.5 rounded-xl border text-left transition-all cursor-pointer ${
@@ -760,7 +790,7 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
                             isSelected
                               ? 'border-cyan-400/50 bg-cyan-950/70 text-cyan-200 shadow-[0_0_6px_rgba(34,211,238,0.25)]'
                               : 'border-white/10 bg-black/40 text-slate-500 group-hover:text-slate-300'
-                          }`}>
+                          }`} aria-hidden="true">
                             ↵
                           </kbd>
                         </button>
@@ -784,6 +814,10 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
                           key={item.id}
                           data-cyberbot-active-item={isSelected || undefined}
                           type="button"
+                          id={`cyberbot-prompt-option-${itemIndex}`}
+                          role="option"
+                          aria-selected={isSelected}
+                          tabIndex={-1}
                           onClick={() => executeItem(item)}
                           onMouseEnter={() => setActiveIndex(itemIndex)}
                           className={`group w-full flex items-center gap-2 px-2 py-1.5 rounded-xl border text-left transition-all cursor-pointer ${
@@ -815,7 +849,7 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
                             isSelected
                               ? 'border-cyan-400/50 bg-cyan-950/70 text-cyan-200 shadow-[0_0_6px_rgba(34,211,238,0.25)]'
                               : 'border-white/10 bg-black/40 text-slate-500 group-hover:text-slate-300'
-                          }`}>
+                          }`} aria-hidden="true">
                             ↵
                           </kbd>
                         </button>
@@ -844,6 +878,10 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
                       <button
                         key={action.id}
                         type="button"
+                        id={`cyberbot-prompt-option-${idx}`}
+                        role="option"
+                        aria-selected={isSelected}
+                        tabIndex={-1}
                         onClick={() => executeItem(action)}
                         onMouseEnter={() => setActiveIndex(idx)}
                         className={`group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer ${
@@ -890,6 +928,10 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
                         key={item.id}
                         data-cyberbot-active-item={isSelected || undefined}
                         type="button"
+                        id={`cyberbot-prompt-option-${itemIndex}`}
+                        role="option"
+                        aria-selected={isSelected}
+                        tabIndex={-1}
                         onClick={() => executeItem(item)}
                         onMouseEnter={() => setActiveIndex(itemIndex)}
                         className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border text-left transition-all cursor-pointer ${
@@ -917,7 +959,7 @@ export const CyberBotPrompt: React.FC<CyberBotPromptProps> = ({
                           isSelected
                             ? 'border-cyan-400/50 bg-cyan-950/70 text-cyan-200 shadow-[0_0_6px_rgba(34,211,238,0.25)]'
                             : 'border-white/10 bg-black/40 text-slate-500 group-hover:text-slate-300'
-                        }`}>
+                        }`} aria-hidden="true">
                           ↵
                         </kbd>
                       </button>

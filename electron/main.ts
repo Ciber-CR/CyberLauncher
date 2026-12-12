@@ -21,7 +21,7 @@ import { isUriAppTarget, normalizeAppTarget, resolveAppFileTarget } from './app-
 import { createDesktopCyberBotWindow } from './desktop-cyberbot-window';
 import { desktopToastBounds } from './desktop-cyberbot-layout';
 import { formatTrayTooltip } from './tray-tooltip';
-import type { DesktopCyberBotCatalog, DesktopCyberBotContext, DesktopCyberBotPosition } from '../shared/desktopCyberBot';
+import { parseDesktopCyberBotRequestedState, serializeDesktopCyberBotRequestedState, type DesktopCyberBotCatalog, type DesktopCyberBotContext, type DesktopCyberBotPosition } from '../shared/desktopCyberBot';
 import { DEFAULT_FAVORITE_APP_IDS, getDefaultWindowsApps } from '../shared/defaultApps';
 import type { StoreAppDiscoveryProgress } from '../shared/storeApps';
 import { createDisplayDiagnostics } from './display-diagnostics';
@@ -393,6 +393,7 @@ const STATE_FILE = path.join(app.getPath('userData'), 'window-state.json');
 const CONFIG_FILE = path.join(app.getPath('userData'), 'cyber-launcher-config.json');
 const configPersistence = createConfigPersistence(CONFIG_FILE);
 const DESKTOP_CYBERBOT_POSITION_FILE = path.join(app.getPath('userData'), 'cyberbot-desktop-position.json');
+const DESKTOP_CYBERBOT_STATE_FILE = path.join(app.getPath('userData'), 'cyberbot-desktop-state.json');
 
 function getDefaultBackupsDir(): string {
   return path.join(app.getPath('userData'), 'backups');
@@ -2959,6 +2960,24 @@ function getDesktopCyberBotCatalog(): DesktopCyberBotContext {
   };
 }
 
+function loadDesktopCyberBotRequested(): boolean {
+  try {
+    if (!fs.existsSync(DESKTOP_CYBERBOT_STATE_FILE)) return false;
+    return parseDesktopCyberBotRequestedState(fs.readFileSync(DESKTOP_CYBERBOT_STATE_FILE, 'utf-8'));
+  } catch (error) {
+    console.error('[CYBERBOT] Could not read the desktop state:', error);
+  }
+  return false;
+}
+
+function saveDesktopCyberBotRequested(requested: boolean): void {
+  try {
+    writeFileAtomicSync(DESKTOP_CYBERBOT_STATE_FILE, serializeDesktopCyberBotRequestedState(requested));
+  } catch (error) {
+    console.error('[CYBERBOT] Could not save the desktop state:', error);
+  }
+}
+
 function loadDesktopCyberBotPosition(): DesktopCyberBotPosition | null {
   try {
     if (!fs.existsSync(DESKTOP_CYBERBOT_POSITION_FILE)) return null;
@@ -3851,6 +3870,8 @@ function setupIpcHandlers() {
     preloadPath: path.join(__dirname, VITE_DEV_SERVER_URL ? '../public/cyberbot-desktop-preload.cjs' : '../dist/cyberbot-desktop-preload.cjs'),
     getCatalog: getDesktopCyberBotCatalog,
     loadPosition: loadDesktopCyberBotPosition,
+    initialRequested: loadDesktopCyberBotRequested(),
+    onRequestedChange: saveDesktopCyberBotRequested,
     savePosition: position => {
       try {
         writeFileAtomicSync(DESKTOP_CYBERBOT_POSITION_FILE, JSON.stringify(position));

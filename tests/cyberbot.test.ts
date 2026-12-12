@@ -1,4 +1,5 @@
 import { desktopToastLocale } from '../shared/i18n/native';
+import { parseDesktopCyberBotRequestedState, serializeDesktopCyberBotRequestedState } from '../shared/desktopCyberBot';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -1679,4 +1680,29 @@ test('an obstructed farewell switches to confirmation and cancels its old depart
   assert.deepEqual(changes.at(-1), emptyCyberBotFarewell);
   assert.equal(changes.length, 3);
   farewell.dispose();
+});
+
+test('floating CyberBot requested state round-trips and rejects malformed input', () => {
+  assert.equal(parseDesktopCyberBotRequestedState(serializeDesktopCyberBotRequestedState(true)), true);
+  assert.equal(parseDesktopCyberBotRequestedState(serializeDesktopCyberBotRequestedState(false)), false);
+  assert.equal(parseDesktopCyberBotRequestedState(null), false);
+  assert.equal(parseDesktopCyberBotRequestedState(undefined), false);
+  assert.equal(parseDesktopCyberBotRequestedState(''), false);
+  assert.equal(parseDesktopCyberBotRequestedState('not json'), false);
+  assert.equal(parseDesktopCyberBotRequestedState('{}'), false);
+  assert.equal(parseDesktopCyberBotRequestedState('{"open":"yes"}'), false);
+  assert.equal(parseDesktopCyberBotRequestedState('{"open":1}'), false);
+  assert.equal(parseDesktopCyberBotRequestedState('null'), false);
+});
+
+test('floating CyberBot visibility is loaded, saved, and restored by the desktop window', () => {
+  const mainSource = readFileSync('electron/main.ts', 'utf8');
+  assert.ok(mainSource.includes("'cyberbot-desktop-state.json'"));
+  assert.ok(mainSource.includes('initialRequested: loadDesktopCyberBotRequested()'));
+  assert.ok(mainSource.includes('onRequestedChange: saveDesktopCyberBotRequested'));
+
+  const windowSource = readFileSync('electron/desktop-cyberbot-window.ts', 'utf8');
+  assert.ok(windowSource.includes('let rememberedRequested = options.initialRequested ?? false;'));
+  assert.ok(windowSource.includes('requested: rememberedRequested, expanded: false'));
+  assert.ok(windowSource.includes('options.onRequestedChange?.(requested)'));
 });

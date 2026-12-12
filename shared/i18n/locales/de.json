@@ -1116,6 +1116,7 @@
   "native_menu_settings": "Einstellungen...",
   "native_menu_floatingCyberBotOpen": "Schwebenden CyberBot öffnen",
   "native_menu_floatingCyberBotHide": "Schwebenden CyberBot ausblenden",
+  "native_menu_floatingCyberBot": "Schwebender CyberBot",
   "native_menu_statusVisible": "Auf dem Bildschirm · Sichtbar",
   "native_menu_statusHidden": "Im Infobereich · Ausgeblendet",
   "native_menu_recentsTitle": "Letzte Verknüpfungen",

@@ -28,6 +28,7 @@ export function trayMenuLabels(language: LanguageCode) {
     native_menu_settings: translate(language, 'native_menu_settings'),
     native_menu_floatingCyberBotOpen: translate(language, 'native_menu_floatingCyberBotOpen'),
     native_menu_floatingCyberBotHide: translate(language, 'native_menu_floatingCyberBotHide'),
+    native_menu_floatingCyberBot: translate(language, 'native_menu_floatingCyberBot'),
     native_menu_statusVisible: translate(language, 'native_menu_statusVisible'),
     native_menu_statusHidden: translate(language, 'native_menu_statusHidden'),
     native_menu_recentsTitle: translate(language, 'native_menu_recentsTitle'),

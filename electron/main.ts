@@ -2449,6 +2449,11 @@ ipcMain.on('tray-menu-action', (_event, action, payload) => {
     return;
   }
 
+  if (action === 'set-floating-cyberbot-enabled') {
+    if (fromTrayMenu && typeof payload === 'boolean') setFloatingCyberBotEnabled(payload);
+    return;
+  }
+
   if (action === 'toggle-floating-cyberbot') {
     if (fromTrayMenu) toggleFloatingCyberBot();
     return;
@@ -2883,6 +2888,24 @@ function toggleFloatingCyberBot() {
     desktopCyberBot.openSearch();
     hideMainWindow(true);
   } else desktopCyberBot.toggle();
+}
+
+function setFloatingCyberBotEnabled(enabled: boolean): void {
+  try {
+    if (fs.existsSync(CONFIG_FILE)) {
+      const current = parseValidBackupJson(fs.readFileSync(CONFIG_FILE, 'utf-8'));
+      if (current && typeof current === 'object') {
+        const next = {
+          ...current,
+          cyberBotSettings: { ...(current.cyberBotSettings ?? {}), floatingEnabled: enabled },
+        };
+        writeFileAtomicSync(CONFIG_FILE, JSON.stringify(next));
+      }
+    }
+  } catch (error) {
+    console.error('[CYBERBOT] Could not persist floating state from tray:', error);
+  }
+  registerCyberBotGlobalShortcut(currentCyberBotShortcut, enabled);
 }
 
 function registerCyberBotGlobalShortcut(shortcut: string, enabled: boolean) {

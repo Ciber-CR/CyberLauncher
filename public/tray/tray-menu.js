@@ -200,6 +200,18 @@ function makeItem(def) {
     btn.appendChild(sc);
   }
 
+  if (def.toggle !== undefined) {
+    btn.setAttribute('role', 'menuitemcheckbox');
+    btn.setAttribute('aria-checked', def.toggle ? 'true' : 'false');
+    const sw = document.createElement('span');
+    sw.className = 'item-toggle' + (def.toggle ? ' on' : '');
+    sw.setAttribute('aria-hidden', 'true');
+    const knob = document.createElement('span');
+    knob.className = 'item-toggle-knob';
+    sw.appendChild(knob);
+    btn.appendChild(sw);
+  }
+
   if (def.trailingIcon) {
     const ch = document.createElement('span');
     ch.className = 'item-chevron';
@@ -349,15 +361,15 @@ function renderMainView() {
     })
   );
 
-  if (currentState?.floatingCyberBotEnabled) {
-    items.push(makeItem({
-      action: 'toggle-floating-cyberbot',
-      icon: 'bot',
-      label: t(currentState.floatingCyberBotOpen ? 'native_menu_floatingCyberBotHide' : 'native_menu_floatingCyberBotOpen'),
-      shortcut: currentState.floatingCyberBotShortcut,
-      inMainCard: true,
-    }));
-  }
+  items.push(makeItem({
+    action: 'set-floating-cyberbot-enabled',
+    payload: !currentState?.floatingCyberBotEnabled,
+    icon: 'bot',
+    label: t('native_menu_floatingCyberBot'),
+    shortcut: currentState?.floatingCyberBotShortcut,
+    toggle: Boolean(currentState?.floatingCyberBotEnabled),
+    inMainCard: true,
+  }));
 
   // Recent apps (Integrated top 4 apps for 1-click launch + side-by-side flyout for full list)
   if (showRecents) {

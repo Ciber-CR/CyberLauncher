@@ -234,7 +234,7 @@ export default function AboutModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 px-2 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              className="p-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               aria-label={t('tooltip_close')}
             >
               <EscKeyBadge label={t('key_escape')} />

@@ -288,7 +288,7 @@ export default function CyberTerminal({ shell, cwd, onShellChange, onCwdChange, 
       {actionError && <div role="alert" className="text-xs text-red-300 mb-2">{actionError}</div>}
       {status === 'exited' && <div role="status" className="text-xs text-amber-300 mb-2">{t('terminal_process_exited')}: {exitCode}</div>}
       <div ref={containerRef} onClick={focus} aria-label={t('terminal_input_label')} className="flex-1 min-h-0 min-w-0 px-2 py-1 cursor-text" />
-      <div className="mt-2 pt-2 border-t border-white/5 text-[10px] leading-relaxed text-slate-500 select-none">{t('terminal_hint')}</div>
+      <div className="mt-2 pt-2 border-t border-white/5 text-[10px] leading-relaxed text-slate-400 select-none">{t('terminal_hint')}</div>
     </div>
   );
 }

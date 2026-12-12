@@ -4031,7 +4031,28 @@ export default function App() {
   });
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(() => localStorage.getItem('leftSidebarCollapsed') === 'true');
   const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(() => localStorage.getItem('rightSidebarCollapsed') === 'true');
-  const titlebarTooltipPlacement = rightSidebarCollapsed ? 'left' : 'bottom';
+  // Viewport-driven rail collapse: effective state only, the manually chosen
+  // (persisted) preference is kept and restored as soon as the window widens.
+  const [isNarrowViewport, setIsNarrowViewport] = useState(() => window.innerWidth < 1150);
+  const [isVeryNarrowViewport, setIsVeryNarrowViewport] = useState(() => window.innerWidth < 900);
+  useEffect(() => {
+    const narrowQuery = window.matchMedia('(max-width: 1149px)');
+    const veryNarrowQuery = window.matchMedia('(max-width: 899px)');
+    const syncViewport = () => {
+      setIsNarrowViewport(narrowQuery.matches);
+      setIsVeryNarrowViewport(veryNarrowQuery.matches);
+    };
+    syncViewport();
+    narrowQuery.addEventListener('change', syncViewport);
+    veryNarrowQuery.addEventListener('change', syncViewport);
+    return () => {
+      narrowQuery.removeEventListener('change', syncViewport);
+      veryNarrowQuery.removeEventListener('change', syncViewport);
+    };
+  }, []);
+  const isLeftSidebarRailCollapsed = leftSidebarCollapsed || isVeryNarrowViewport;
+  const isRightSidebarRailCollapsed = rightSidebarCollapsed || isNarrowViewport;
+  const titlebarTooltipPlacement = isRightSidebarRailCollapsed ? 'left' : 'bottom';
   const LEFT_SIDEBAR_RAIL_WIDTH = 52;
   const RIGHT_SIDEBAR_RAIL_WIDTH = 52;
   const [isDraggingLeft, setIsDraggingLeft] = useState(false);
@@ -6281,7 +6302,7 @@ export default function App() {
     const ro = new ResizeObserver(() => updateCategoryScrollState());
     ro.observe(el);
     return () => ro.disconnect();
-  }, [categoriesWithCount, sidebarStatsCollapsed, leftSidebarCollapsed, updateCategoryScrollState]);
+  }, [categoriesWithCount, sidebarStatsCollapsed, isLeftSidebarRailCollapsed, updateCategoryScrollState]);
 
   const categoryMaskClass = catScrollState.canScrollTop && catScrollState.canScrollBottom
     ? 'categories-fade-mask-both'
@@ -7953,10 +7974,10 @@ export default function App() {
             {/* --- LEFT SIDEBAR (Categories) --- */}
             <aside 
               ref={leftAsideRef}
-              className={`flex flex-col min-w-0 border-r border-white/5 z-10 ${leftSidebarCollapsed ? 'shrink-0' : 'shrink'} ${!isDraggingLeft && 'transition-[width,background-color] duration-200'}`}
-              style={{ ...getGlassStyle(0.8), width: leftSidebarCollapsed ? LEFT_SIDEBAR_RAIL_WIDTH : leftSidebarWidth }}
+              className={`flex flex-col min-w-0 border-r border-white/5 z-10 ${isLeftSidebarRailCollapsed ? 'shrink-0' : 'shrink'} ${!isDraggingLeft && 'transition-[width,background-color] duration-200'}`}
+              style={{ ...getGlassStyle(0.8), width: isLeftSidebarRailCollapsed ? LEFT_SIDEBAR_RAIL_WIDTH : leftSidebarWidth }}
             >
-        {!leftSidebarCollapsed ? (
+        {!isLeftSidebarRailCollapsed ? (
           <div className="pt-3 pb-2 px-3 flex items-center justify-between min-w-0">
             <Tooltip label={withShortcut(t('tooltip_about'), 'F1')} placement="bottom">
               <button 
@@ -8018,7 +8039,7 @@ export default function App() {
           </div>
         )}
 
-        {!leftSidebarCollapsed ? (
+        {!isLeftSidebarRailCollapsed ? (
           <div className="px-3 pb-2 flex items-center justify-between">
             <span className="text-[11px] font-cyber font-semibold text-slate-400/80 tracking-wider">
               {t('title_categories')}
@@ -8075,7 +8096,7 @@ export default function App() {
           onScroll={updateCategoryScrollState}
           data-categories-scroll="true"
           className={`flex-1 overflow-y-auto ${
-            leftSidebarCollapsed ? 'px-1 pt-1 pb-4 flex flex-col items-center gap-1.5' : 'px-4 pt-2 pb-5 space-y-0.5'
+            isLeftSidebarRailCollapsed ? 'px-1 pt-1 pb-4 flex flex-col items-center gap-1.5' : 'px-4 pt-2 pb-5 space-y-0.5'
           } custom-scrollbar ${categoryMaskClass}`}
         >
           {categoriesWithCount.map((cat, index) => {
@@ -8087,7 +8108,7 @@ export default function App() {
             const hotkey = isUncategorized ? 'Alt+0' : (index < 9 ? `Alt+${index + 1}` : null);
             const displayName = getCatDisplayName(cat);
 
-            if (leftSidebarCollapsed) {
+            if (isLeftSidebarRailCollapsed) {
               return (
                 <Tooltip
                   key={cat.id}
@@ -8252,7 +8273,7 @@ export default function App() {
           })}
         </div>
 
-        {!leftSidebarCollapsed && (
+        {!isLeftSidebarRailCollapsed && (
           <div className="px-6 pt-4 pb-6">
             <Tooltip label={sidebarStatsCollapsed ? t('tooltip_sidebar_stats_expand') : t('tooltip_sidebar_stats_collapse')} placement="right">
               <button
@@ -8324,7 +8345,7 @@ export default function App() {
       </aside>
 
       {/* Resize Handle Left */}
-      {!leftSidebarCollapsed && (
+      {!isLeftSidebarRailCollapsed && (
         <div 
           data-no-hide
           className="launcher-column-divider z-30"
@@ -9497,7 +9518,7 @@ export default function App() {
       </main>
 
       {/* Resize Handle Right */}
-      {!rightSidebarCollapsed && (
+      {!isRightSidebarRailCollapsed && (
         <div 
           data-no-hide
           className="launcher-column-divider z-20"
@@ -9510,19 +9531,19 @@ export default function App() {
       {/* --- RIGHT SIDEBAR (Recent + Most Used) --- */}
       <aside 
         ref={rightAsideRef}
-        className={`launcher-right-sidebar flex flex-col min-w-0 border-l border-white/5 shadow-2xl relative z-30 ${rightSidebarCollapsed ? 'shrink-0' : 'shrink'} ${!isDraggingRight && 'transition-[width,background-color] duration-200'}`}
-        style={{ ...getGlassStyle(0.85), width: rightSidebarCollapsed ? RIGHT_SIDEBAR_RAIL_WIDTH : rightSidebarWidth }}
+        className={`launcher-right-sidebar flex flex-col min-w-0 border-l border-white/5 shadow-2xl relative z-30 ${isRightSidebarRailCollapsed ? 'shrink-0' : 'shrink'} ${!isDraggingRight && 'transition-[width,background-color] duration-200'}`}
+        style={{ ...getGlassStyle(0.85), width: isRightSidebarRailCollapsed ? RIGHT_SIDEBAR_RAIL_WIDTH : rightSidebarWidth }}
       >
-        <div className={`launcher-titlebar pt-3 pb-1 flex ${rightSidebarCollapsed ? 'px-1 flex-col items-center' : 'px-1.5 items-center justify-end'}`}>
-          <div className={`flex min-w-0 gap-y-1 ${rightSidebarCollapsed ? 'flex-col items-center' : 'flex-wrap justify-end items-center gap-x-0.5'}`}>
+        <div className={`launcher-titlebar pt-3 pb-1 flex ${isRightSidebarRailCollapsed ? 'px-1 flex-col items-center' : 'px-1.5 items-center justify-end'}`}>
+          <div className={`flex min-w-0 gap-y-1 ${isRightSidebarRailCollapsed ? 'flex-col items-center' : 'flex-wrap justify-end items-center gap-x-0.5'}`}>
             <Tooltip
-              label={withShortcut(rightSidebarCollapsed ? t('tooltip_right_sidebar_expand') : t('tooltip_right_sidebar_collapse'), 'Ctrl+B')}
-              placement={rightSidebarCollapsed ? 'left' : 'bottom'}
+              label={withShortcut(isRightSidebarRailCollapsed ? t('tooltip_right_sidebar_expand') : t('tooltip_right_sidebar_collapse'), 'Ctrl+B')}
+              placement={isRightSidebarRailCollapsed ? 'left' : 'bottom'}
             >
               <button
                 type="button"
-                aria-label={rightSidebarCollapsed ? t('tooltip_right_sidebar_expand') : t('tooltip_right_sidebar_collapse')}
-                aria-expanded={!rightSidebarCollapsed}
+                aria-label={isRightSidebarRailCollapsed ? t('tooltip_right_sidebar_expand') : t('tooltip_right_sidebar_collapse')}
+                aria-expanded={!isRightSidebarRailCollapsed}
                 aria-keyshortcuts="Control+B"
                 onClick={() => {
                   setIsMoreMenuOpen(false);
@@ -9530,13 +9551,13 @@ export default function App() {
                 }}
                 className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
               >
-                {rightSidebarCollapsed
+                {isRightSidebarRailCollapsed
                   ? <ChevronLeft className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:scale-110 transition-transform" />
                   : <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:scale-110 transition-transform" />}
               </button>
             </Tooltip>
             {updateNotice.pending && (
-              <Tooltip label={withShortcut(t('update_titlebar_button', { version: updateNotice.pending.release.version }), 'Ctrl+U')} placement={rightSidebarCollapsed ? 'left' : 'bottom'}>
+              <Tooltip label={withShortcut(t('update_titlebar_button', { version: updateNotice.pending.release.version }), 'Ctrl+U')} placement={isRightSidebarRailCollapsed ? 'left' : 'bottom'}>
                 <button
                   type="button"
                   aria-label={t('update_titlebar_button', { version: updateNotice.pending.release.version })}
@@ -9548,7 +9569,7 @@ export default function App() {
               </Tooltip>
             )}
 
-            <div className={`flex min-w-0 max-w-full items-center gap-y-1 ${rightSidebarCollapsed ? 'flex-col' : 'flex-wrap justify-end gap-x-0.5'}`}>
+            <div className={`flex min-w-0 max-w-full items-center gap-y-1 ${isRightSidebarRailCollapsed ? 'flex-col' : 'flex-wrap justify-end gap-x-0.5'}`}>
               <Tooltip label={withShortcut(t('cmd_palette_title'), 'Ctrl+K')} placement={titlebarTooltipPlacement}>
                 <button type="button" onClick={() => setIsCommandPaletteOpen(prev => !prev)}
                   className={`${TITLEBAR_TOOL_CLASS} text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10`}
@@ -9616,7 +9637,7 @@ export default function App() {
               </div>
             </div>
 
-            <Tooltip label={withShortcut(t('tooltip_settings'), 'Ctrl+,')} placement={rightSidebarCollapsed ? 'left' : 'bottom'}>
+            <Tooltip label={withShortcut(t('tooltip_settings'), 'Ctrl+,')} placement={isRightSidebarRailCollapsed ? 'left' : 'bottom'}>
               <button 
                 type="button"
                 aria-label={t('tooltip_settings')}
@@ -9660,8 +9681,8 @@ export default function App() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: -4 }}
                     transition={{ duration: 0.12 }}
-                    className={`${rightSidebarCollapsed ? 'fixed z-[70]' : 'absolute right-0 top-full mt-1.5 z-[70]'} w-[224px] p-1.5 rounded-xl bg-[#0c121e]/95 backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none`}
-                    style={rightSidebarCollapsed && moreMenuRef.current
+                    className={`${isRightSidebarRailCollapsed ? 'fixed z-[70]' : 'absolute right-0 top-full mt-1.5 z-[70]'} w-[224px] p-1.5 rounded-xl bg-[#0c121e]/95 backdrop-blur-xl border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.8),0_0_15px_rgba(34,211,238,0.1)] flex flex-col gap-0.5 select-none`}
+                    style={isRightSidebarRailCollapsed && moreMenuRef.current
                       ? (() => {
                           const rect = moreMenuRef.current!.getBoundingClientRect();
                           return { top: rect.top, right: window.innerWidth - rect.left + 8 };
@@ -9963,9 +9984,9 @@ export default function App() {
             )}
 
             {/* Titlebar Divider before Window Controls */}
-            <div className={rightSidebarCollapsed ? 'w-5 h-px bg-white/10 my-0.5' : 'w-[1px] h-3.5 bg-white/10 mx-0.5'} />
+            <div className={isRightSidebarRailCollapsed ? 'w-5 h-px bg-white/10 my-0.5' : 'w-[1px] h-3.5 bg-white/10 mx-0.5'} />
 
-            <Tooltip label={withShortcut(isAlwaysOnTop ? t('tooltip_pin_off') : t('tooltip_pin_on'), 'Alt+P')} placement={rightSidebarCollapsed ? 'left' : 'bottom'}>
+            <Tooltip label={withShortcut(isAlwaysOnTop ? t('tooltip_pin_off') : t('tooltip_pin_on'), 'Alt+P')} placement={isRightSidebarRailCollapsed ? 'left' : 'bottom'}>
               <button 
                 type="button"
                 aria-label={isAlwaysOnTop ? t('tooltip_pin_off') : t('tooltip_pin_on')}
@@ -9991,7 +10012,7 @@ export default function App() {
             </Tooltip>
 
             {/* Win+↓ minimizes to the taskbar; this control hides to the tray, so it carries no shortcut chip. */}
-            <Tooltip label={t('tooltip_minimize')} placement={rightSidebarCollapsed ? 'left' : 'bottom'}>
+            <Tooltip label={t('tooltip_minimize')} placement={isRightSidebarRailCollapsed ? 'left' : 'bottom'}>
               <button 
                 type="button"
                 aria-label={t('tooltip_minimize')}
@@ -10016,11 +10037,11 @@ export default function App() {
           </div>
         </div>
 
-        {!rightSidebarCollapsed && (
-        <div className="flex-1 min-h-0 px-2 pb-2 flex flex-col overflow-hidden">
+        {!isRightSidebarRailCollapsed && (
+        <div className="flex-1 min-h-0 px-2 pb-2 flex flex-col overflow-y-auto custom-scrollbar">
           {/* Más usadas (Top) */}
           <div 
-            className="flex-1 min-h-0 flex flex-col group/mostused"
+            className="flex-1 min-h-[280px] flex flex-col group/mostused"
             onContextMenu={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -10065,7 +10086,7 @@ export default function App() {
                 Array.from({ length: 10 }, (_, index) => {
                   const app = mostUsed[index];
                   if (!app) {
-                    return <div key={`most-used-slot-${index}`} className="flex-1 min-h-0" aria-hidden />;
+                    return <div key={`most-used-slot-${index}`} className="flex-1 min-h-[26px]" aria-hidden />;
                   }
                   const isMostUsedContextActive = !!(contextMenu?.app?.id === app.id && contextMenu?.source === 'most-used');
                   const isMostUsedLaunching = launchingAppIds.has(app.id);
@@ -10078,7 +10099,7 @@ export default function App() {
                       aria-busy={isMostUsedLaunching}
                       onContextMenu={(e) => handleContextMenu(e, app, 'most-used')}
                       onClick={() => { if (!isMostUsedLaunching) handleLaunchApp(app); }}
-                      className={`w-full flex-1 min-h-0 flex items-center justify-between px-1.5 rounded-lg border transition-colors ${isMostUsedLaunching ? 'cursor-wait' : 'cursor-pointer'} ${
+                      className={`w-full flex-1 min-h-[26px] flex items-center justify-between px-1.5 rounded-lg border transition-colors ${isMostUsedLaunching ? 'cursor-wait' : 'cursor-pointer'} ${
                         isMostUsedContextActive
                           ? 'bg-cyan-500/20 border-cyan-400/50 text-white shadow-[0_0_10px_rgba(34,211,238,0.25)] ring-1 ring-cyan-400/40'
                           : 'border-transparent hover:bg-white/5 hover:border-white/10 group'
@@ -10115,7 +10136,7 @@ export default function App() {
 
           {/* Recientes (Bottom) */}
           <div 
-            className="flex-1 min-h-0 flex flex-col group/recents"
+            className="flex-1 min-h-[280px] flex flex-col group/recents"
             onContextMenu={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -10160,7 +10181,7 @@ export default function App() {
                 Array.from({ length: 10 }, (_, index) => {
                   const item = recentLaunches[index];
                   if (!item) {
-                    return <div key={`recent-slot-${index}`} className="flex-1 min-h-0" aria-hidden />;
+                    return <div key={`recent-slot-${index}`} className="flex-1 min-h-[26px]" aria-hidden />;
                   }
                   const appInfo = apps.find(a => a.path === item.path || a.name === item.name);
                   const isRecentContextActive = !!(
@@ -10186,7 +10207,7 @@ export default function App() {
                           recentItem: item
                         });
                       }}
-                      className={`w-full flex-1 min-h-0 flex items-center justify-between px-1.5 rounded-lg border transition-colors cursor-pointer ${
+                      className={`w-full flex-1 min-h-[26px] flex items-center justify-between px-1.5 rounded-lg border transition-colors cursor-pointer ${
                         isRecentContextActive
                           ? 'bg-cyan-500/20 border-cyan-400/50 text-white shadow-[0_0_10px_rgba(34,211,238,0.25)] ring-1 ring-cyan-400/40'
                           : 'border-transparent hover:bg-white/5 hover:border-white/10 text-slate-300'

@@ -48,6 +48,7 @@
   --color-surface-2: #0a101d;
   --color-surface-3: #080d1a;
   --color-surface-4: #0d1520;
+  --color-surface-5: #0b1324;
   --color-accent: #22d3ee;
   --color-accent-strong: #06b6d4;
   --color-line: rgb(255 255 255 / 0.1);
@@ -531,7 +532,7 @@ button[disabled] .btn-kbd {
   }
 
   ::picker(select) {
-    background: rgba(10, 16, 29, 0.96);
+    background: color-mix(in srgb, var(--color-surface-2) 96%, transparent);
     color: #f1f5f9;
     border: 1px solid rgba(34, 211, 238, 0.35);
     border-radius: 12px;

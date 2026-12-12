@@ -64,7 +64,7 @@ test('Checkbox renders custom cyan and amber states around accessible input', ()
     })
   );
   assert.ok(checkedCyan.includes('checked=""'));
-  assert.ok(checkedCyan.includes('bg-[#06b6d4]'));
+  assert.ok(checkedCyan.includes('bg-accent-strong'));
   assert.ok(checkedCyan.includes('opacity-100 scale-100'));
 
   const checkedAmber = renderToStaticMarkup(
@@ -636,7 +636,42 @@ test('Semantic surface tokens back the migrated launcher surfaces', () => {
   const selectSource = readFileSync('src/components/CustomSelect.tsx', 'utf8');
   assert.ok(selectSource.includes('bg-surface-2/95'));
   assert.ok(selectSource.includes('bg-surface-3/80'));
+  assert.ok(selectSource.includes('bg-surface-5'));
   assert.equal(selectSource.includes('bg-[#0a101d]'), false);
   assert.equal(selectSource.includes('bg-[#080d1a]'), false);
+  assert.equal(selectSource.includes('bg-[#0b1324]'), false);
+  assert.ok(css.includes('--color-surface-5: #0b1324;'));
+  assert.ok(css.includes('color-mix(in srgb, var(--color-surface-2) 96%, transparent)'));
+
+  const toggleSource = readFileSync('src/components/ToggleSwitch.tsx', 'utf8');
+  assert.ok(toggleSource.includes('bg-accent-strong'));
+  assert.equal(toggleSource.includes('bg-[#06b6d4]'), false);
+});
+
+test('Rails collapse on narrow viewports without touching the saved preference', () => {
+  const appSource = readFileSync('src/App.tsx', 'utf8');
+
+  assert.ok(appSource.includes("window.matchMedia('(max-width: 1149px)')"));
+  assert.ok(appSource.includes("window.matchMedia('(max-width: 899px)')"));
+  assert.ok(appSource.includes('const isLeftSidebarRailCollapsed = leftSidebarCollapsed || isVeryNarrowViewport;'));
+  assert.ok(appSource.includes('const isRightSidebarRailCollapsed = rightSidebarCollapsed || isNarrowViewport;'));
+  // The persisted preference still drives localStorage and config saves untouched.
+  assert.ok(appSource.includes("localStorage.setItem('leftSidebarCollapsed', leftSidebarCollapsed.toString())"));
+  assert.ok(appSource.includes("localStorage.setItem('rightSidebarCollapsed', rightSidebarCollapsed.toString())"));
+  // Rendered rails (past the aside refs) use the effective state.
+  const renderRegion = appSource.slice(appSource.indexOf('ref={leftAsideRef}'));
+  assert.ok(renderRegion.includes('isLeftSidebarRailCollapsed'));
+  assert.ok(renderRegion.includes('isRightSidebarRailCollapsed'));
+  assert.ok(renderRegion.includes('width: isLeftSidebarRailCollapsed ? LEFT_SIDEBAR_RAIL_WIDTH'));
+});
+
+test('Right rail lists keep a readable minimum height instead of crushing', () => {
+  const appSource = readFileSync('src/App.tsx', 'utf8');
+
+  assert.ok(appSource.includes('flex-1 min-h-0 px-2 pb-2 flex flex-col overflow-y-auto custom-scrollbar'));
+  assert.ok(appSource.includes('flex-1 min-h-[280px] flex flex-col group/mostused'));
+  assert.ok(appSource.includes('flex-1 min-h-[280px] flex flex-col group/recents'));
+  assert.ok(appSource.includes('flex-1 min-h-[26px]" aria-hidden'));
+  assert.ok(appSource.includes('w-full flex-1 min-h-[26px] flex items-center justify-between'));
 });
 

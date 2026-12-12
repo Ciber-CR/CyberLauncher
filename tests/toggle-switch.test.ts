@@ -31,7 +31,7 @@ test('ToggleSwitch renders CyberGems suite-standard geometry and states', () => 
   );
 
   assert.ok(onMarkup.includes('aria-checked="true"'));
-  assert.ok(onMarkup.includes('bg-[#06b6d4]'));
+  assert.ok(onMarkup.includes('bg-accent-strong'));
   assert.ok(onMarkup.includes('shadow-[0_0_12px_rgba(6,182,212,0.45)]'));
   assert.ok(onMarkup.includes('translate-x-[20px] bg-white'));
   assert.ok(onMarkup.includes('M3.2 8.35 6.45 11.45 12.8 4.7'));

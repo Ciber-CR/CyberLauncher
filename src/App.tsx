@@ -524,7 +524,7 @@ const FooterDateTime = React.memo(({ locale, title, onClick, activeTasksCount = 
       <button
         type="button"
         onClick={onClick}
-        className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-slate-200 transition-colors focus:outline-none group select-none"
+        className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-slate-200 transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 group select-none"
       >
         <Clock className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-300 shrink-0" />
         <span className="text-[13px] font-mono tracking-wide text-slate-400 group-hover:text-slate-300 tabular-nums shrink-0">
@@ -958,7 +958,7 @@ const ClockHUD = ({
                                 <Tooltip label={t('hud_clock_cancel')} placement="left">
                                   <button
                                     onClick={() => handleRemoveTask(task.id)}
-                                    className="w-7 h-7 shrink-0 rounded-lg border border-red-500/10 hover:border-red-500/40 text-red-500/70 hover:text-red-400 hover:bg-red-500/10 transition-all flex items-center justify-center focus:outline-none cursor-pointer"
+                                    className="w-7 h-7 shrink-0 rounded-lg border border-red-500/10 hover:border-red-500/40 text-red-500/70 hover:text-red-400 hover:bg-red-500/10 transition-all flex items-center justify-center focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -1044,7 +1044,7 @@ const ClockHUD = ({
                     <button
                       type="button"
                       onClick={() => setStatusPanelOpen(prev => !prev)}
-                      className={`p-1.5 rounded-lg border transition-all shrink-0 focus:outline-none ${
+                      className={`p-1.5 rounded-lg border transition-all shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 ${
                         statusPanelOpen
                           ? 'border-cyan-500/40 text-cyan-400 bg-cyan-500/10'
                           : 'border-white/10 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/30 hover:bg-cyan-500/10'
@@ -1063,7 +1063,7 @@ const ClockHUD = ({
                   <button 
                     type="button"
                     onClick={onClose}
-                    className="p-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none shrink-0 inline-flex items-center gap-1.5 cursor-pointer"
+                    className="p-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 shrink-0 inline-flex items-center gap-1.5 cursor-pointer"
                     aria-label={t('tooltip_close')}
                   >
                     <EscKeyBadge label={t('key_escape')} />
@@ -1256,7 +1256,7 @@ const ClockHUD = ({
                               handleAddTask();
                             }
                           }}
-                          className="bg-transparent text-center text-white font-digits font-bold text-4xl w-full focus:outline-none tabular-nums leading-none"
+                          className="bg-transparent text-center text-white font-digits font-bold text-4xl w-full focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 tabular-nums leading-none"
                         />
                       </div>
                       <div className="text-cyan-500/50 font-digits font-bold text-3xl pb-1">:</div>
@@ -1274,7 +1274,7 @@ const ClockHUD = ({
                               handleAddTask();
                             }
                           }}
-                          className="bg-transparent text-center text-white font-digits font-bold text-4xl w-full focus:outline-none tabular-nums leading-none"
+                          className="bg-transparent text-center text-white font-digits font-bold text-4xl w-full focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 tabular-nums leading-none"
                         />
                       </div>
                     </div>
@@ -1442,7 +1442,7 @@ const SystemHUD = ({ isOpen, onClose, activationShortcut, dailyLaunchCount, show
                   type="button"
                   onClick={onClose}
                   aria-label={t('tooltip_close')}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none shrink-0 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 shrink-0 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1592,7 +1592,7 @@ const StorageHUD = ({ isOpen, onClose, t }: { isOpen: boolean, onClose: () => vo
                   type="button"
                   onClick={onClose}
                   aria-label={t('tooltip_close')}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none shrink-0 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 shrink-0 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -7940,7 +7940,7 @@ export default function App() {
                 type="button"
                 aria-label={t('tooltip_about')}
                 onClick={() => setIsAboutOpen(true)}
-                className="group relative flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none"
+                className="group relative flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
               >
                 <span className="relative flex-shrink-0">
                   <CyberLogo className="w-[26.6px] h-[26.6px] drop-shadow-[0_0_5px_rgba(34,211,238,0.24)]" />
@@ -7956,8 +7956,10 @@ export default function App() {
             <Tooltip label={withShortcut(t('tooltip_left_sidebar_collapse'), 'Alt+B')} placement="bottom">
               <button
                 type="button"
+                aria-label={t('tooltip_left_sidebar_collapse')}
+                aria-keyshortcuts="Alt+B"
                 onClick={() => setLeftSidebarCollapsed(true)}
-                className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none shrink-0"
+                className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 shrink-0"
               >
                 <ChevronLeft className="w-3.5 h-3.5 text-slate-400 group-hover:text-white" />
               </button>
@@ -7970,7 +7972,7 @@ export default function App() {
                 type="button"
                 aria-label={t('tooltip_about')}
                 onClick={() => setIsAboutOpen(true)}
-                className="group relative flex items-center justify-center w-7 h-7 cursor-pointer focus:outline-none"
+                className="group relative flex items-center justify-center w-7 h-7 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
               >
                 <CyberLogo className="w-[22.8px] h-[22.8px] drop-shadow-[0_0_5px_rgba(34,211,238,0.24)]" />
                 {updateNotice.pending && (
@@ -7981,8 +7983,10 @@ export default function App() {
             <Tooltip label={withShortcut(t('tooltip_left_sidebar_expand'), 'Alt+B')} placement="right">
               <button
                 type="button"
+                aria-label={t('tooltip_left_sidebar_expand')}
+                aria-keyshortcuts="Alt+B"
                 onClick={() => setLeftSidebarCollapsed(false)}
-                className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none"
+                className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
               >
                 <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white" />
               </button>
@@ -8082,6 +8086,9 @@ export default function App() {
                 >
                   <button
                     type="button"
+                    aria-label={`${displayName} (${cat.count})`}
+                    aria-current={isCatActive || undefined}
+                    aria-keyshortcuts={hotkey || undefined}
                     onClick={() => setActiveCategory(cat.id)}
                     onContextMenu={(e) => {
                       if (isCanEditOrDelete) {
@@ -8177,7 +8184,7 @@ export default function App() {
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   {isCanEditOrDelete && (
                     <Tooltip label={t('tooltip_edit_category')} placement="top">
-                      <Pencil className={`w-3 h-3 ${isCatContextActive ? 'opacity-100 text-blue-400' : 'opacity-0 group-hover:opacity-100 text-slate-500 hover:text-blue-400'} transition-all cursor-pointer`}
+                      <Pencil className={`w-3 h-3 ${isCatContextActive ? 'opacity-100 text-blue-400' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100 text-slate-500 hover:text-blue-400'} transition-all cursor-pointer`}
                         onClick={(e) => {
                           e.stopPropagation();
                           setEditCategoryForm({ name: cat.name, color: cat.color });
@@ -8227,12 +8234,14 @@ export default function App() {
             <Tooltip label={sidebarStatsCollapsed ? t('tooltip_sidebar_stats_expand') : t('tooltip_sidebar_stats_collapse')} placement="right">
               <button
                 type="button"
+                aria-label={sidebarStatsCollapsed ? t('tooltip_sidebar_stats_expand') : t('tooltip_sidebar_stats_collapse')}
+                aria-expanded={!sidebarStatsCollapsed}
                 onClick={() => {
                   const next = !sidebarStatsCollapsed;
                   setSidebarStatsCollapsed(next);
                   localStorage.setItem('sidebarStatsCollapsed', next.toString());
                 }}
-                className="flex items-center justify-center gap-2 w-full opacity-30 hover:opacity-60 transition-opacity cursor-pointer focus:outline-none group"
+                className="flex items-center justify-center gap-2 w-full opacity-30 hover:opacity-60 transition-opacity cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 group"
               >
                 <div className="h-px bg-gradient-to-r from-transparent via-slate-400 to-transparent flex-1" />
                 <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform duration-300 ${sidebarStatsCollapsed ? 'rotate-180' : 'rotate-0'}`} />
@@ -8581,7 +8590,7 @@ export default function App() {
                 }
 
               }}
-                  className={`w-full min-w-0 bg-transparent text-white py-3 text-sm focus:outline-none block ${
+                  className={`w-full min-w-0 bg-transparent text-white py-3 text-sm focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 block ${
                     searchScope === 'system' ? 'caret-emerald-400/80' : 'caret-cyan-400/80'
                   } placeholder:text-slate-500`}
                 />
@@ -8610,7 +8619,7 @@ export default function App() {
                         setSearchQuery('');
                         searchInputRef.current?.focus();
                       }}
-                      className="flex items-center justify-center text-slate-400 hover:text-red-400 hover:scale-110 active:scale-95 transition-all focus:outline-none cursor-pointer p-1"
+                      className="flex items-center justify-center text-slate-400 hover:text-red-400 hover:scale-110 active:scale-95 transition-all focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 cursor-pointer p-1"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -8620,12 +8629,13 @@ export default function App() {
                 <Tooltip label={withShortcut(t('tooltip_search_scope_toggle'), 'Tab')} placement="bottom">
                   <button
                     type="button"
+                    aria-pressed={searchScope === 'system'}
                     onClick={(e) => {
                       e.stopPropagation();
                       setSearchScope(prev => prev === 'cyber' ? 'system' : 'cyber');
                       if (isTerminalOpen) closeTerminal();
                     }}
-                    className="flex items-center focus:outline-none cursor-pointer"
+                    className="flex items-center focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 cursor-pointer"
                   >
                     <span className={`launcher-search-scope text-[9px] font-cyber font-bold px-2 py-0.5 rounded border transition-all duration-300 ${
                       searchScope === 'system'
@@ -8691,6 +8701,8 @@ export default function App() {
                 {/* Grupo de Filtro por Tipo */}
                 <div className="flex items-center gap-1 bg-black/40 p-1 rounded-lg border border-white/5 flex-wrap">
                   <button
+                    type="button"
+                    aria-pressed={searchTypeFilter === 'all'}
                     onClick={() => setSearchTypeFilter('all')}
                     className={`px-2.5 py-1 text-[10px] font-cyber font-bold tracking-wider rounded-md transition-all duration-300 cursor-pointer ${
                       searchTypeFilter === 'all'
@@ -8701,6 +8713,8 @@ export default function App() {
                     {t('search_filter_mixed')} <span className={searchTypeFilter === 'all' ? 'text-emerald-400/60' : 'text-slate-500'}>({searchTypeCounts.all})</span>
                   </button>
                   <button
+                    type="button"
+                    aria-pressed={searchTypeFilter === 'apps'}
                     onClick={() => setSearchTypeFilter('apps')}
                     className={`flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-cyber font-bold tracking-wider rounded-md transition-all duration-300 cursor-pointer ${
                       searchTypeFilter === 'apps'
@@ -8712,6 +8726,8 @@ export default function App() {
                     {t('search_filter_apps')} <span className={searchTypeFilter === 'apps' ? 'text-emerald-400/60' : 'text-slate-500'}>({searchTypeCounts.apps})</span>
                   </button>
                   <button
+                    type="button"
+                    aria-pressed={searchTypeFilter === 'folders'}
                     onClick={() => setSearchTypeFilter('folders')}
                     className={`flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-cyber font-bold tracking-wider rounded-md transition-all duration-300 cursor-pointer ${
                       searchTypeFilter === 'folders'
@@ -8723,6 +8739,8 @@ export default function App() {
                     {t('search_filter_folders')} <span className={searchTypeFilter === 'folders' ? 'text-emerald-400/60' : 'text-slate-500'}>({searchTypeCounts.folders})</span>
                   </button>
                   <button
+                    type="button"
+                    aria-pressed={searchTypeFilter === 'files'}
                     onClick={() => setSearchTypeFilter('files')}
                     className={`flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-cyber font-bold tracking-wider rounded-md transition-all duration-300 cursor-pointer ${
                       searchTypeFilter === 'files'
@@ -8845,7 +8863,7 @@ export default function App() {
                           }`}>
                             {displayName}
                           </div>
-                          <div className="text-[10px] text-slate-500 font-mono truncate select-all group-hover:text-slate-400 transition-all duration-300">
+                          <div className="text-[10px] text-slate-400 font-mono truncate select-all group-hover:text-slate-300 transition-all duration-300">
                             {item.path}
                           </div>
                         </div>
@@ -8853,16 +8871,18 @@ export default function App() {
 
                       {/* Right: Actions */}
                       <div className={`flex items-center gap-2 shrink-0 transition-opacity duration-300 ${
-                        isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                        isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100'
                       }`}>
                         {isExecutable && (
                           <Tooltip label={t('app_admin_title')} placement="top">
                             <button
+                              type="button"
+                              aria-label={t('app_admin_title')}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 void handleLaunchExternalItem(item, true);
                               }}
-                              className="p-1.5 rounded-lg border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 hover:border-red-500/40 focus:outline-none transition-all duration-300 cursor-pointer"
+                              className="p-1.5 rounded-lg border border-red-500/20 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 hover:border-red-500/40 focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 transition-all duration-300 cursor-pointer"
                             >
                               <Shield className="w-3.5 h-3.5" />
                             </button>
@@ -8870,6 +8890,8 @@ export default function App() {
                         )}
                         <Tooltip label={item.type === 'folder' ? t('search_action_open_folder') : t('search_action_open_location')} placement="top">
                           <button
+                            type="button"
+                            aria-label={item.type === 'folder' ? t('search_action_open_folder') : t('search_action_open_location')}
                             onClick={(e) => {
                               e.stopPropagation();
                               if (isElectron) {
@@ -8880,13 +8902,15 @@ export default function App() {
                                 }
                               }
                             }}
-                            className="p-1.5 rounded-lg border border-cyan-500/20 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 hover:border-cyan-500/40 focus:outline-none transition-all duration-300 cursor-pointer"
+                            className="p-1.5 rounded-lg border border-cyan-500/20 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 hover:border-cyan-500/40 focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 transition-all duration-300 cursor-pointer"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </button>
                         </Tooltip>
                         <Tooltip label={t('search_action_add_launcher')} placement="top">
                           <button
+                            type="button"
+                            aria-label={t('search_action_add_launcher')}
                             onClick={(e) => {
                               e.stopPropagation();
                               const newApp = {
@@ -8903,7 +8927,7 @@ export default function App() {
                               setSearchQuery('');
                               setSearchScope('cyber');
                             }}
-                            className="p-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 hover:border-emerald-500/40 focus:outline-none transition-all duration-300 cursor-pointer"
+                            className="p-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 hover:border-emerald-500/40 focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 transition-all duration-300 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -8934,7 +8958,7 @@ export default function App() {
                       });
                     }}
                     aria-expanded={!isFavoritesCollapsed}
-                    className="group/favhdr inline-flex items-center gap-2 text-[11px] font-cyber font-bold text-slate-400 hover:text-slate-200 tracking-widest drop-shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:text-cyan-300"
+                    className="group/favhdr inline-flex items-center gap-2 text-[11px] font-cyber font-bold text-slate-400 hover:text-slate-200 tracking-widest drop-shadow-sm cursor-pointer transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 focus-visible:text-cyan-300"
                   >
                     <Star className="w-4 h-4 fill-slate-400 group-hover/favhdr:fill-slate-200 transition-colors" />
                     <span>{t('title_favorites')}</span>
@@ -9017,8 +9041,16 @@ export default function App() {
                         <div
                           role="button"
                           tabIndex={0}
+                          aria-label={app.name}
                           aria-busy={isFavLaunching}
                           aria-disabled={isFavLaunching}
+                          onKeyDown={(e) => {
+                            if (e.key !== 'Enter' && e.key !== ' ') return;
+                            e.preventDefault();
+                            if (isDraggingFavRef.current || isFavLaunching) return;
+                            setKeyboardNav(null);
+                            handleLaunchApp(app);
+                          }}
                           data-no-hide
                           data-nav-fav-index={favIdx}
                           onContextMenu={(e: any) => handleContextMenu(e, app, 'favorites')}
@@ -9091,6 +9123,7 @@ export default function App() {
                 >
                   <button 
                     onClick={() => setViewMode('grid')}
+                    aria-pressed={viewMode === 'grid'}
                     aria-label={`${t('tooltip_view_grid')} (Ctrl+1)`}
                     aria-keyshortcuts="Control+1"
                     className={`p-1.5 rounded-md transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-white/10 text-slate-100' : 'text-slate-400 hover:text-slate-200'}`}
@@ -9109,6 +9142,7 @@ export default function App() {
                 >
                   <button 
                     onClick={() => setViewMode('list')}
+                    aria-pressed={viewMode === 'list'}
                     aria-label={`${t('tooltip_view_list')} (Ctrl+2)`}
                     aria-keyshortcuts="Control+2"
                     className={`p-1.5 rounded-md transition-colors cursor-pointer ${viewMode === 'list' ? 'bg-white/10 text-slate-100' : 'text-slate-400 hover:text-slate-200'}`}
@@ -9122,6 +9156,7 @@ export default function App() {
                 >
                   <button 
                     onClick={() => setAppsSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
+                    aria-pressed={appsSortOrder === 'desc'}
                     aria-label={appsSortOrder === 'asc' ? t('tooltip_sort_order_asc') : t('tooltip_sort_order_desc')}
                     className="p-1.5 rounded-md text-slate-400 hover:text-slate-200 hover:bg-white/5 transition-colors cursor-pointer"
                   >
@@ -9364,12 +9399,48 @@ export default function App() {
             
             {filteredApps.length === 0 && (
               <div className="text-center py-16 text-slate-400 flex flex-col items-center gap-4">
-                <Package className="w-12 h-12 opacity-20" />
+                <Package className="w-12 h-12 opacity-20" aria-hidden="true" />
                 <div className="space-y-1">
-                  <p className="text-sm font-medium text-slate-300">{t('apps_empty_title')}</p>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">{t('apps_empty_hint')}</p>
+                  {searchQuery ? (
+                    <>
+                      <p className="text-sm font-medium text-slate-300">{t('cyberbot_prompt_no_results', { query: searchQuery })}</p>
+                      <p className="text-xs text-slate-400 max-w-sm mx-auto">{t('apps_no_results_hint')}</p>
+                    </>
+                  ) : activeCategory !== ALL_CATEGORY_ID ? (
+                    <>
+                      <p className="text-sm font-medium text-slate-300">{t('apps_empty_title')}</p>
+                      <p className="text-xs text-slate-400 max-w-sm mx-auto">{t('apps_empty_category_hint')}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium text-slate-300">{t('apps_empty_title')}</p>
+                      <p className="text-xs text-slate-400 max-w-sm mx-auto">{t('apps_empty_hint')}</p>
+                    </>
+                  )}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap justify-center">
+                  {searchQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        searchInputRef.current?.focus();
+                      }}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-cyber font-bold tracking-wider bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition-colors"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                      {t('clear_search')}
+                    </button>
+                  ) : activeCategory !== ALL_CATEGORY_ID ? (
+                    <button
+                      type="button"
+                      onClick={() => setActiveCategory(ALL_CATEGORY_ID)}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-cyber font-bold tracking-wider bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition-colors"
+                    >
+                      <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+                      {t('cat_all')}
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => {
@@ -9380,17 +9451,19 @@ export default function App() {
                     }}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-cyber font-bold tracking-wider bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition-colors"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-4 h-4" aria-hidden="true" />
                     {t('tooltip_add_app')}
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleRestoreDefaultApps}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-cyber font-bold tracking-wider bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition-colors"
-                  >
-                    <RotateCcw className="w-4 h-4 text-cyan-400" />
-                    {t('apps_restore_defaults_btn')}
-                  </button>
+                  {!searchQuery && activeCategory === ALL_CATEGORY_ID && (
+                    <button
+                      type="button"
+                      onClick={handleRestoreDefaultApps}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-cyber font-bold tracking-wider bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition-colors"
+                    >
+                      <RotateCcw className="w-4 h-4 text-cyan-400" aria-hidden="true" />
+                      {t('apps_restore_defaults_btn')}
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -9425,11 +9498,14 @@ export default function App() {
             >
               <button
                 type="button"
+                aria-label={rightSidebarCollapsed ? t('tooltip_right_sidebar_expand') : t('tooltip_right_sidebar_collapse')}
+                aria-expanded={!rightSidebarCollapsed}
+                aria-keyshortcuts="Control+B"
                 onClick={() => {
                   setIsMoreMenuOpen(false);
                   setRightSidebarCollapsed(prev => !prev);
                 }}
-                className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none"
+                className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
               >
                 {rightSidebarCollapsed
                   ? <ChevronLeft className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:scale-110 transition-transform" />
@@ -9519,8 +9595,11 @@ export default function App() {
 
             <Tooltip label={withShortcut(t('tooltip_settings'), 'Ctrl+,')} placement={rightSidebarCollapsed ? 'left' : 'bottom'}>
               <button 
+                type="button"
+                aria-label={t('tooltip_settings')}
+                aria-keyshortcuts="Control+,"
                 onClick={() => setIsSettingsOpen(true)}
-                className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none"
+                className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
               >
                 <Settings className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:scale-110 transition-transform" />
               </button>
@@ -9543,7 +9622,7 @@ export default function App() {
                   aria-keyshortcuts="Alt+M"
                   aria-haspopup="true"
                   aria-expanded={isMoreMenuOpen}
-                  className={`relative flex items-center justify-center w-7 h-7 rounded-md transition-colors group cursor-pointer focus:outline-none ${
+                  className={`relative flex items-center justify-center w-7 h-7 rounded-md transition-colors group cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 ${
                     isMoreMenuOpen ? 'bg-white/15 text-white' : 'hover:bg-white/10 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -9865,8 +9944,12 @@ export default function App() {
 
             <Tooltip label={withShortcut(isAlwaysOnTop ? t('tooltip_pin_off') : t('tooltip_pin_on'), 'Alt+P')} placement={rightSidebarCollapsed ? 'left' : 'bottom'}>
               <button 
+                type="button"
+                aria-label={isAlwaysOnTop ? t('tooltip_pin_off') : t('tooltip_pin_on')}
+                aria-pressed={isAlwaysOnTop}
+                aria-keyshortcuts="Alt+P"
                 onClick={() => setIsAlwaysOnTop(!isAlwaysOnTop)}
-                className={`flex items-center justify-center w-7 h-7 rounded-md transition-all group focus:outline-none cursor-pointer ${
+                className={`flex items-center justify-center w-7 h-7 rounded-md transition-all group focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 cursor-pointer ${
                   isPinFlashing 
                     ? 'bg-red-500/30 text-red-400 border border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.7)] animate-bounce' 
                     : isAlwaysOnTop 
@@ -9887,6 +9970,8 @@ export default function App() {
             {/* Win+↓ minimizes to the taskbar; this control hides to the tray, so it carries no shortcut chip. */}
             <Tooltip label={t('tooltip_minimize')} placement={rightSidebarCollapsed ? 'left' : 'bottom'}>
               <button 
+                type="button"
+                aria-label={t('tooltip_minimize')}
                 onClick={() => {
                   setIsMoreMenuOpen(false);
                   setIsHelpSubmenuOpen(false);
@@ -9900,7 +9985,7 @@ export default function App() {
                     setIsAppActive(false);
                   }
                 }}
-                className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none"
+                className="flex items-center justify-center w-7 h-7 hover:bg-white/10 rounded-md transition-colors group cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
               >
                 <Shrink className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:scale-110 transition-transform" />
               </button>
@@ -9929,8 +10014,9 @@ export default function App() {
                 <Tooltip label={t('ctx_reset_most_used')} placement="left">
                   <button
                     type="button"
+                    aria-label={t('ctx_reset_most_used')}
                     onClick={() => setConfirmResetType('most-used')}
-                    className="opacity-0 group-hover/mostused:opacity-100 hover:opacity-100 text-slate-500 hover:text-cyan-400 transition-all p-0.5 rounded cursor-pointer"
+                    className="opacity-0 group-hover/mostused:opacity-100 group-focus-within/mostused:opacity-100 focus-visible:opacity-100 hover:opacity-100 text-slate-500 hover:text-cyan-400 transition-all p-0.5 rounded cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
                   </button>
@@ -9947,7 +10033,7 @@ export default function App() {
                     <p className="text-[11px] font-medium text-slate-300 leading-snug">
                       {t('hud_most_used_empty_title')}
                     </p>
-                    <p className="text-[10px] text-slate-500 leading-relaxed max-w-[190px]">
+                    <p className="text-[10px] text-slate-400 leading-relaxed max-w-[190px]">
                       {t('hud_most_used_empty_hint')}
                     </p>
                   </div>
@@ -10023,8 +10109,9 @@ export default function App() {
                 <Tooltip label={t('ctx_reset_recents')} placement="left">
                   <button
                     type="button"
+                    aria-label={t('ctx_reset_recents')}
                     onClick={() => setConfirmResetType('recent')}
-                    className="opacity-0 group-hover/recents:opacity-100 hover:opacity-100 text-slate-500 hover:text-cyan-400 transition-all p-0.5 rounded cursor-pointer"
+                    className="opacity-0 group-hover/recents:opacity-100 group-focus-within/recents:opacity-100 focus-visible:opacity-100 hover:opacity-100 text-slate-500 hover:text-cyan-400 transition-all p-0.5 rounded cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
                   </button>
@@ -10041,7 +10128,7 @@ export default function App() {
                     <p className="text-[11px] font-medium text-slate-300 leading-snug">
                       {t('hud_history_empty_title')}
                     </p>
-                    <p className="text-[10px] text-slate-500 leading-relaxed max-w-[190px]">
+                    <p className="text-[10px] text-slate-400 leading-relaxed max-w-[190px]">
                       {t('hud_history_empty_hint')}
                     </p>
                   </div>
@@ -10197,6 +10284,7 @@ export default function App() {
                     <button 
                       type="button"
                       data-taskbar-btn
+                      aria-label={app.name}
                       aria-busy={isTaskbarLaunching}
                       aria-disabled={isTaskbarLaunching}
                       data-context-active={isTaskbarContextActive ? "true" : "false"}
@@ -10205,7 +10293,7 @@ export default function App() {
                         if (isTaskbarDraggingRef.current || isTaskbarLaunching) return;
                         handleLaunchApp(app);
                       }}
-                      className={`group relative focus:outline-none p-1 ${isTaskbarLaunching ? 'cursor-wait' : 'cursor-pointer active:cursor-grabbing'} select-none rounded-lg transition-[background-color,box-shadow,border-color] duration-150 ${
+                      className={`group relative focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 p-1 ${isTaskbarLaunching ? 'cursor-wait' : 'cursor-pointer active:cursor-grabbing'} select-none rounded-lg transition-[background-color,box-shadow,border-color] duration-150 ${
                         isTaskbarContextActive
                           ? 'bg-cyan-500/25 ring-2 ring-cyan-400/80 shadow-[0_0_12px_rgba(34,211,238,0.6)]'
                           : isBeingDragged
@@ -10225,7 +10313,7 @@ export default function App() {
                       </div>
                       <div
                         data-taskbar-indicator
-                        className={`absolute -bottom-2 left-1/2 -translate-x-1/2 flex justify-center ${isTaskbarContextActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'} transition-opacity pointer-events-none`}
+                        className={`absolute -bottom-2 left-1/2 -translate-x-1/2 flex justify-center ${isTaskbarContextActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100'} transition-opacity pointer-events-none`}
                       >
                         <div className="w-4 h-1 rounded-t-sm bg-cyan-400 shadow-[0_0_10px_#22d3ee]" />
                       </div>
@@ -10358,7 +10446,7 @@ export default function App() {
                         type="button"
                         onClick={() => setIsPowerMenuOpen(false)}
                         aria-label={t('power_confirm_cancel')}
-                        className="p-1 rounded-md text-slate-500 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus:outline-none"
+                        className="p-1 rounded-md text-slate-500 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -10661,7 +10749,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setAdvancedOptionsOpen(prev => !prev)}
-                      className={`p-1.5 rounded-lg border transition-all shrink-0 focus:outline-none ${
+                      className={`p-1.5 rounded-lg border transition-all shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 ${
                         advancedOptionsOpen
                           ? 'border-cyan-500/40 text-cyan-400 bg-cyan-500/10'
                           : 'border-white/10 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/30 hover:bg-cyan-500/10'
@@ -10682,7 +10770,7 @@ export default function App() {
                       type="button"
                       onClick={() => { setEditingApp(null); setIsAddingApp(false); setIsResolvingIcon(false); setBrowseDropdownOpen(false); }}
                       aria-label={t('confirm_reset_btn_cancel')}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none shrink-0 cursor-pointer"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 shrink-0 cursor-pointer"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -10788,7 +10876,7 @@ export default function App() {
                     <label className="text-xs font-bold text-slate-400 tracking-wider mb-2 block min-w-[max-content]">{t('app_field_name')}</label>
                     <input
                       type="text"
-                      className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500/50 transition-colors"
+                      className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 focus:border-blue-500/50 transition-colors"
                       value={editForm.name}
                       onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
                       onContextMenu={handleInputContextMenu}
@@ -10820,7 +10908,7 @@ export default function App() {
                           id="shortcut-target"
                           type="text"
                           autoFocus={hasPackagedAppTarget}
-                          className="flex-1 min-w-0 bg-black/30 border border-white/10 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500/50 transition-colors font-mono"
+                          className="flex-1 min-w-0 bg-black/30 border border-white/10 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 focus:border-blue-500/50 transition-colors font-mono"
                           value={editForm.path}
                           onFocus={() => setIsEditingAppTarget(true)}
                           onBlur={() => setIsEditingAppTarget(false)}
@@ -10866,6 +10954,7 @@ export default function App() {
                           <Tooltip label={browseDropdownOpen ? null : t('tooltip_browse_options')} placement="top">
                             <button
                               type="button"
+                              aria-label={t('tooltip_browse_options')}
                               onClick={() => {
                                 if (browseHoverTimeoutRef.current) clearTimeout(browseHoverTimeoutRef.current);
                                 if (browseDropdownOpen && isBrowsePinnedRef.current) {
@@ -11018,7 +11107,7 @@ export default function App() {
                           onChange={(e) => setEditForm({ ...editForm, iconPath: e.target.value })}
                           onContextMenu={handleInputContextMenu}
                           placeholder={t('app_icon_placeholder')}
-                          className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white placeholder:text-white/20 focus:outline-none focus:border-blue-500/50 transition-colors truncate"
+                          className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white placeholder:text-white/20 focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 focus:border-blue-500/50 transition-colors truncate"
                         />
                         {isElectron ? (
                           <>
@@ -11193,7 +11282,7 @@ export default function App() {
                     type="button"
                     onClick={() => setIsSettingsOpen(false)}
                     aria-label={t('tooltip_close')}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none cursor-pointer"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -11710,7 +11799,7 @@ export default function App() {
                                 </Tooltip>
 
                                 {/* Hover overlay with centered Examinar button */}
-                                <div className="absolute inset-0 opacity-0 group-hover/customslot:opacity-100 transition-opacity bg-black/60 backdrop-blur-[2px] flex items-center justify-center px-2 pointer-events-none group-hover/customslot:pointer-events-auto z-10">
+                                <div className="absolute inset-0 opacity-0 group-hover/customslot:opacity-100 group-focus-within/customslot:opacity-100 transition-opacity bg-black/60 backdrop-blur-[2px] flex items-center justify-center px-2 pointer-events-none group-hover/customslot:pointer-events-auto group-focus-within/customslot:pointer-events-auto z-10">
                                   <button
                                     type="button"
                                     onClick={async (e) => {
@@ -11919,7 +12008,7 @@ export default function App() {
                                 setHotspotCorners([...hotspotCorners, corner]);
                               }
                             }}
-                            className={`absolute w-10 h-10 flex items-center justify-center transition-all focus:outline-none ${
+                            className={`absolute w-10 h-10 flex items-center justify-center transition-all focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 ${
                               hotspotCorners.includes(corner) 
                                 ? 'bg-cyan-500/30 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.5)] z-10' 
                                 : 'bg-white/5 border-white/20 hover:bg-white/10'
@@ -13395,7 +13484,7 @@ export default function App() {
                                   aria-label={t('idx_remove_folder')}
                                   onClick={() => handleRemoveFolder(folderPath)}
                                   disabled={!indexerSettings.enabled}
-                                  className="opacity-0 group-hover:opacity-100 disabled:opacity-0 p-1 rounded hover:bg-red-500/10 text-slate-500 hover:text-red-400 transition-all cursor-pointer"
+                                  className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-within:opacity-100 disabled:opacity-0 p-1 rounded hover:bg-red-500/10 text-slate-500 hover:text-red-400 transition-all cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -13458,7 +13547,7 @@ export default function App() {
                     type="button"
                     onClick={() => setIsAddingCategory(false)}
                     aria-label={t('confirm_reset_btn_cancel')}
-                    className="p-1.5 hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white focus:outline-none cursor-pointer"
+                    className="p-1.5 hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -13544,7 +13633,7 @@ export default function App() {
                     type="button"
                     onClick={() => setEditingCategory(null)}
                     aria-label={t('confirm_reset_btn_cancel')}
-                    className="p-1.5 hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white focus:outline-none cursor-pointer"
+                    className="p-1.5 hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>

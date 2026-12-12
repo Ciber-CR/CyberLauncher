@@ -471,6 +471,8 @@
   "cat_utils": "Utilità",
   "apps_empty_title": "Ancora nessun collegamento",
   "apps_empty_hint": "Aggiungi collegamenti a programmi, file o URL per iniziare.",
+  "apps_no_results_hint": "Prova con un altro termine di ricerca oppure cancella la ricerca per vedere di nuovo tutto.",
+  "apps_empty_category_hint": "Questa categoria non contiene ancora collegamenti. Aggiungine uno o scegli un'altra categoria.",
   "hud_system_title": "RISORSE DI SISTEMA",
   "hud_system_performance": "PRESTAZIONI",
   "hud_system_ram": "Memoria (RAM)",

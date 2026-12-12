@@ -97,7 +97,7 @@ const ConfirmDialogFrame: React.FC<ConfirmDialogFrameProps> = ({
             type="button"
             onClick={onCancel}
             aria-label={closeLabel}
-            className="p-1.5 hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white focus:outline-none cursor-pointer"
+            className="p-1.5 hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -512,7 +512,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
                   type="button"
                   onClick={onCancelPowerAction}
                   aria-label={t('power_confirm_cancel')}
-                  className="absolute top-3.5 right-3.5 p-1.5 rounded-lg hover:bg-white/10 transition-colors text-slate-500 hover:text-white focus:outline-none cursor-pointer"
+                  className="absolute top-3.5 right-3.5 p-1.5 rounded-lg hover:bg-white/10 transition-colors text-slate-500 hover:text-white focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>

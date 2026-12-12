@@ -471,6 +471,8 @@
   "cat_utils": "Dienstprogramme",
   "apps_empty_title": "Noch keine Verknüpfungen",
   "apps_empty_hint": "Fügen Sie Verknüpfungen zu Programmen, Dateien oder URLs hinzu.",
+  "apps_no_results_hint": "Versuchen Sie einen anderen Suchbegriff oder löschen Sie die Suche, um wieder alles zu sehen.",
+  "apps_empty_category_hint": "Diese Kategorie enthält noch keine Verknüpfungen. Fügen Sie eine hinzu oder wählen Sie eine andere Kategorie.",
   "hud_system_title": "SYSTEMRESSOURCEN",
   "hud_system_performance": "LEISTUNG",
   "hud_system_ram": "Arbeitsspeicher (RAM)",

@@ -471,6 +471,8 @@
   "cat_utils": "Utilities",
   "apps_empty_title": "No shortcuts yet",
   "apps_empty_hint": "Add shortcuts to your programs, files, or URLs to get started.",
+  "apps_no_results_hint": "Try a different search term, or clear the search to see everything again.",
+  "apps_empty_category_hint": "This category has no shortcuts yet. Add one or pick another category.",
   "hud_system_title": "SYSTEM RESOURCES",
   "hud_system_performance": "PERFORMANCE",
   "hud_system_ram": "Memory (RAM)",

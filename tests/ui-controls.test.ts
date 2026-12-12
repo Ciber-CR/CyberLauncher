@@ -293,3 +293,59 @@ test('Collapsible favorites, scheduler inline shortcut search, and tray pin popu
   assert.equal(trayTipHtml.includes('onerror='), false);
 });
 
+test('Launcher controls that remove the focus outline keep a visible focus indicator', () => {
+  for (const path of ['src/App.tsx', 'src/components/AppConfirmModals.tsx', 'src/components/companion/CyberSpeechBubble.tsx']) {
+    const source = readFileSync(path, 'utf8');
+    const offenders = source.split('\n')
+      .map((line, index) => ({ line, number: index + 1 }))
+      .filter(({ line }) => line.includes('focus:outline-none')
+        && !line.includes('focus-visible:outline')
+        && !line.includes('focus:ring')
+        && !line.includes('focus:bg-'))
+      .map(({ number }) => number);
+    assert.deepEqual(offenders, [], `${path} lines without a focus indicator: ${offenders.join(', ')}`);
+  }
+});
+
+test('Titlebar and list toggles carry explicit names and pressed state', () => {
+  const appSource = readFileSync('src/App.tsx', 'utf8');
+
+  assert.ok(appSource.includes('aria-pressed={isAlwaysOnTop}'));
+  assert.ok(appSource.includes("aria-label={isAlwaysOnTop ? t('tooltip_pin_off') : t('tooltip_pin_on')}"));
+  assert.ok(appSource.includes("aria-label={t('tooltip_settings')}"));
+  assert.ok(appSource.includes("aria-label={t('tooltip_minimize')}"));
+  assert.ok(appSource.includes("aria-label={t('tooltip_left_sidebar_collapse')}"));
+  assert.ok(appSource.includes("aria-label={t('tooltip_left_sidebar_expand')}"));
+  assert.ok(appSource.includes("aria-label={`${displayName} (${cat.count})`}"));
+  assert.ok(appSource.includes("aria-pressed={searchScope === 'system'}"));
+  assert.ok(appSource.includes("aria-pressed={searchTypeFilter === 'all'}"));
+  assert.ok(appSource.includes("aria-pressed={viewMode === 'grid'}"));
+  assert.ok(appSource.includes("aria-pressed={appsSortOrder === 'desc'}"));
+  assert.ok(appSource.includes("aria-label={t('ctx_reset_most_used')}"));
+  assert.ok(appSource.includes("aria-label={t('tooltip_browse_options')}"));
+  assert.ok(appSource.includes('aria-label={app.name}'));
+});
+
+test('Favorites cards are named and operable from the keyboard', () => {
+  const appSource = readFileSync('src/App.tsx', 'utf8');
+
+  assert.ok(appSource.includes("if (e.key !== 'Enter' && e.key !== ' ') return;"));
+  assert.ok(translations.en.apps_no_results_hint);
+  assert.ok(translations.es.apps_no_results_hint);
+  assert.ok(translations.en.apps_empty_category_hint);
+  assert.ok(appSource.includes("t('apps_no_results_hint')"));
+  assert.ok(appSource.includes('!searchQuery && activeCategory === ALL_CATEGORY_ID'));
+});
+
+test('Hover-only launcher actions also reveal on keyboard focus', () => {
+  const appSource = readFileSync('src/App.tsx', 'utf8');
+  const offenders = appSource.split('\n')
+    .filter((line) => /opacity-0 group-hover:opacity-100(?! group-focus-within| focus-within)/.test(line));
+  assert.deepEqual(offenders, []);
+});
+
+test('Tooltips show on keyboard focus by default', () => {
+  const tooltipSource = readFileSync('src/Tooltip.tsx', 'utf8');
+  assert.ok(tooltipSource.includes('showOnFocus = true'));
+});
+

@@ -38,7 +38,7 @@ function labelText(node: ReactNode): string {
 }
 
 /** CyberGems-style tooltip (ported from CyberNotes). Clones the child without wrapping layout. */
-const Tooltip: FC<TooltipProps> = ({ label, placement = 'bottom', delay = DEFAULT_DELAY, showOnFocus = false, children }) => {
+const Tooltip: FC<TooltipProps> = ({ label, placement = 'bottom', delay = DEFAULT_DELAY, showOnFocus = true, children }) => {
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

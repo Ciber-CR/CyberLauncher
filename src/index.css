@@ -42,6 +42,19 @@
   --font-digits: "Orbitron", sans-serif;
 }
 
+/* Keyboard focus for controls that do not draw their own ring (utility
+   focus-visible classes win over this base rule where present). */
+@layer base {
+  button:focus-visible,
+  a:focus-visible,
+  [role="button"]:focus-visible,
+  [role="switch"]:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid rgb(34 211 238 / 0.7);
+    outline-offset: 2px;
+  }
+}
+
 html,
 body,
 #root {

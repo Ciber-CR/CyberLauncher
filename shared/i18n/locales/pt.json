@@ -471,6 +471,8 @@
   "cat_utils": "Utilitários",
   "apps_empty_title": "Ainda não há atalhos",
   "apps_empty_hint": "Adicione atalhos para seus programas, arquivos ou URLs para começar.",
+  "apps_no_results_hint": "Experimente outro termo de pesquisa ou limpe a pesquisa para ver tudo novamente.",
+  "apps_empty_category_hint": "Esta categoria ainda não tem atalhos. Adicione um ou escolha outra categoria.",
   "hud_system_title": "RECURSOS DO SISTEMA",
   "hud_system_performance": "DESEMPENHO",
   "hud_system_ram": "Memória (RAM)",

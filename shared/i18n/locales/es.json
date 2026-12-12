@@ -471,6 +471,8 @@
   "cat_utils": "Utilidades",
   "apps_empty_title": "Aún no hay accesos",
   "apps_empty_hint": "Añade accesos a tus programas, archivos o URLs para empezar.",
+  "apps_no_results_hint": "Prueba con otro término de búsqueda o borra la búsqueda para verlo todo de nuevo.",
+  "apps_empty_category_hint": "Esta categoría aún no tiene accesos. Añade uno o elige otra categoría.",
   "hud_system_title": "RECURSOS DEL SISTEMA",
   "hud_system_performance": "RENDIMIENTO",
   "hud_system_ram": "Memoria (RAM)",

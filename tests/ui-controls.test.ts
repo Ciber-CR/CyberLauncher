@@ -688,6 +688,29 @@ test('Tray menu exposes the floating CyberBot as a persisted enable toggle', () 
   assert.ok(desktopWindowSource.includes('setRequested(session, true);'));
 });
 
+test('Informative secondary text keeps slate-400 contrast in Settings and the palette', () => {
+  const appSource = readFileSync('src/App.tsx', 'utf8');
+  const settingsStart = appSource.indexOf('settings-panel');
+  const settingsEnd = appSource.indexOf('ADD CATEGORY MODAL');
+  assert.ok(settingsStart > 0 && settingsEnd > settingsStart, 'settings region markers must exist');
+  const settingsRegion = appSource.slice(settingsStart, settingsEnd);
+  assert.equal(settingsRegion.includes('text-slate-500'), false, 'Settings descriptions must not use slate-500');
+  assert.equal(settingsRegion.includes('text-slate-600'), false, 'Settings descriptions must not use slate-600');
+  assert.ok(settingsRegion.includes('text-slate-400'));
+
+  const paletteSource = readFileSync('src/CommandPalette.tsx', 'utf8');
+  assert.equal(paletteSource.includes('slate-500'), false, 'CommandPalette must not use slate-500');
+  assert.equal(paletteSource.includes('text-slate-600'), false, 'CommandPalette disabled reasons must stay readable');
+  assert.ok(paletteSource.includes('placeholder:text-slate-400'));
+
+  const css = readFileSync('src/index.css', 'utf8');
+  assert.equal(css.includes('#64748b'), false, 'index.css must not use the slate-500 hex for footer/pill text');
+
+  for (const path of ['src/AboutModal.tsx', 'src/CyberTerminal.tsx', 'src/UpdateNotice.tsx']) {
+    assert.equal(readFileSync(path, 'utf8').includes('text-slate-500'), false, `${path} must not use slate-500`);
+  }
+});
+
 test('Semantic surface tokens back the migrated launcher surfaces', () => {
   const css = readFileSync('src/index.css', 'utf8');
   assert.ok(css.includes('--color-surface-0: #0a0f18;'));

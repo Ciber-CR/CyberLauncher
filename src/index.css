@@ -828,3 +828,17 @@ button[disabled] .btn-kbd {
 
 .update-progress::-webkit-progress-bar { background: var(--color-slate-800); }
 .update-progress::-webkit-progress-value { background: var(--color-cyan-400); }
+
+/* Global reduced-motion reset: looped and vestibular CSS animation stops,
+   state changes become instant. Library-driven animation is covered by
+   MotionConfig in main.tsx; the specialized blocks above still apply. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

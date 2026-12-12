@@ -51,7 +51,7 @@ export default function CyberTerminal({ shell, cwd, onShellChange, onCwdChange, 
     const id = crypto.randomUUID();
     const terminal = new Terminal({
       allowTransparency: true,
-      cursorBlink: true,
+      cursorBlink: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       cursorStyle: 'bar',
       fontFamily: 'JetBrains Mono, Consolas, monospace',
       fontSize: 13,

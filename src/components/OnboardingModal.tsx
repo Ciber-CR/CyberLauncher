@@ -1,6 +1,6 @@
 import { LANGUAGES } from '../../shared/i18n/languages';
 import { translations } from '../locales';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Globe, Sparkles, Bot, BotOff, Layers } from 'lucide-react';
 import { BASIC_CATEGORY_PRESETS, type CategoryLang } from '../../shared/categories';
@@ -8,6 +8,7 @@ import { CYBERBOT_NAME_MAX_LENGTH, normalizeCyberBotName } from './companion/cyb
 import { EnterKeyBadge, EscKeyBadge } from '../KeyBadge';
 import { ToggleSwitch } from './ToggleSwitch';
 import type { TranslationKey } from '../locales';
+import { useDialogFocusTrap } from './useDialogFocusTrap';
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -41,6 +42,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 }) => {
   const [assistantEnabled, setAssistantEnabled] = useState(initialCyberBotEnabled);
   const [nameDraft, setNameDraft] = useState(initialName);
+  const panelRef = useRef<HTMLFormElement>(null);
+  useDialogFocusTrap(panelRef, isOpen);
 
   useEffect(() => {
     if (isOpen) {
@@ -89,6 +92,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           className="fixed inset-0 z-[170] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
         >
           <motion.form
+            ref={panelRef}
+            tabIndex={-1}
             initial={{ scale: 0.95, opacity: 0, y: 12 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.96, opacity: 0, y: 8 }}

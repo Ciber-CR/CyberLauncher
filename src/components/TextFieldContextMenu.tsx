@@ -471,7 +471,7 @@ export const TextFieldContextMenu: React.FC<TextFieldContextMenuProps> = ({ t })
       aria-label={t('text_menu_aria')}
       data-no-hide
       style={{ top: coords.top, left: coords.left }}
-      className="fixed z-[300] min-w-[208px] rounded-xl bg-[#0d131f]/95 backdrop-blur-2xl border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.8)] p-1.5 select-none animate-in fade-in zoom-in-95 duration-100"
+      className="fixed z-[300] min-w-[208px] rounded-xl bg-surface-1/95 backdrop-blur-2xl border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.8)] p-1.5 select-none animate-in fade-in zoom-in-95 duration-100"
       onContextMenu={(e) => e.preventDefault()}
     >
       {items.map((item) => {

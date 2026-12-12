@@ -344,7 +344,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         disabled={disabled}
         onClick={() => (isOpen ? closeMenu(true) : openMenu('selected'))}
         onKeyDown={handleTriggerKeyDown}
-        className={`w-full flex items-center justify-between gap-2 text-left bg-[#080d1a]/80 border ${sizeStyles} transition-[border-color,box-shadow,background-color,opacity] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 disabled:opacity-40 disabled:cursor-not-allowed ${
+        className={`w-full flex items-center justify-between gap-2 text-left bg-surface-3/80 border ${sizeStyles} transition-[border-color,box-shadow,background-color,opacity] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 disabled:opacity-40 disabled:cursor-not-allowed ${
           isOpen
             ? 'border-cyan-400/75 bg-[#0b1324] text-white shadow-[0_0_0_2px_rgba(34,211,238,0.16),0_0_16px_rgba(34,211,238,0.16)]'
             : 'border-white/10 hover:border-cyan-500/40 text-slate-100'
@@ -380,7 +380,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
               width: `${coords.width}px`,
               maxHeight: `${coords.maxHeight}px`,
             }}
-            className={`z-[200] overflow-y-auto overflow-x-hidden rounded-xl bg-[#0a101d]/95 backdrop-blur-2xl border border-cyan-500/35 p-1 shadow-[0_14px_38px_rgba(0,0,0,0.72),0_0_20px_rgba(34,211,238,0.14)] cyber-select-listbox ${menuClassName}`}
+            className={`z-[200] overflow-y-auto overflow-x-hidden rounded-xl bg-surface-2/95 backdrop-blur-2xl border border-cyan-500/35 p-1 shadow-[0_14px_38px_rgba(0,0,0,0.72),0_0_20px_rgba(34,211,238,0.14)] cyber-select-listbox ${menuClassName}`}
           >
             {options.map((opt, idx) => {
               const isSelected = opt.value === value;

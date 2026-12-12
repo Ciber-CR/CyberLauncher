@@ -40,6 +40,17 @@
   --font-brand: "Outfit", "Space Grotesk", "Segoe UI Variable", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   /* Digits only: clock, timers, counters */
   --font-digits: "Orbitron", sans-serif;
+
+  /* Semantic surfaces and accent (first token layer; values match the
+     long-standing literal palette so adopting them changes no pixels). */
+  --color-surface-0: #0a0f18;
+  --color-surface-1: #0d131f;
+  --color-surface-2: #0a101d;
+  --color-surface-3: #080d1a;
+  --color-surface-4: #0d1520;
+  --color-accent: #22d3ee;
+  --color-accent-strong: #06b6d4;
+  --color-line: rgb(255 255 255 / 0.1);
 }
 
 /* Keyboard focus for controls that do not draw their own ring (utility
@@ -61,12 +72,13 @@ body,
   margin: 0;
   width: 100%;
   height: 100%;
-  background-color: #0a0f18;
+  background-color: var(--color-surface-0);
   color-scheme: dark;
 }
 
 body {
   overflow: hidden;
+  background-color: var(--color-surface-0);
   /* Desktop chrome: titles/labels are not text fields */
   cursor: default;
   user-select: none;

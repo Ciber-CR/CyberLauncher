@@ -484,6 +484,21 @@ export function createDesktopCyberBotWindow(options: DesktopCyberBotOptions) {
     showWhenReady(session);
   };
 
+  // Shows the avatar without expanding the bubble or grabbing focus.
+  const show = () => {
+    cancelPreload();
+    const session = prepare();
+    if (!session.requested) {
+      session.catalog = options.getCatalog();
+      const { display, avatar } = initialPosition(session.catalog);
+      session.display = display;
+      session.avatar = avatar;
+      updatePlacement(session);
+    }
+    setRequested(session, true);
+    showWhenReady(session);
+  };
+
   const refreshCatalog = () => {
     if (!active) return;
     active.catalog = options.getCatalog();
@@ -508,5 +523,5 @@ export function createDesktopCyberBotWindow(options: DesktopCyberBotOptions) {
     if (active.bubbleVisible) bounds.push(active.bubbleWindow.getBounds());
     return bounds;
   };
-  return { refreshCatalog, toggle, openSearch, isRequested, setPreloadEnabled, destroy, getVisibleBounds, setLauncherVisible };
+  return { refreshCatalog, toggle, openSearch, show, isRequested, setPreloadEnabled, destroy, getVisibleBounds, setLauncherVisible };
 }

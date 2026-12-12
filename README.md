@@ -69,7 +69,7 @@
 
 The Start menu was never built to find things: it searches a subset of your apps, ignores your files and buries everything three clicks deep. CyberLauncher opens full-screen on a hotkey and searches apps, shortcuts, Microsoft Store apps and files across every drive as you type. Press `Ctrl+J` and the same panel becomes a real PowerShell or CMD session; schedule launches and commands with countdown alerts; keep RAM and disk in the top bar, check every drive's free space in the Storage HUD, and let CyberBot narrate what is happening from the corner. Portable mode, per-app shortcuts and automatic configuration backups round it out. Built with **Electron + React + TypeScript**.
 
-*Free and open source (GPLv3): no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it.*
+*Free and open source (GPL-3.0-only): no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it.*
 
 
 - **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberLauncher does not send your data anywhere by itself. The only automatic connections are listed there, and none of them carries personal data.

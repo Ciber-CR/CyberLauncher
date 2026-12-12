@@ -37,6 +37,7 @@ import type { UwpImportAppPreview, UwpImportPins } from './components/UwpImportC
 import { StoreImporterCard } from './components/StoreImporterCard';
 import { StoreImporterModal } from './components/StoreImporterModal';
 import { AppConfirmModals } from './components/AppConfirmModals';
+import { useDialogFocusTrap } from './components/useDialogFocusTrap';
 import { CyberAnalogClock } from './components/CyberAnalogClock';
 import { MODAL_SHADOW_AMBER, MODAL_SHADOW_CYAN } from './components/modalTheme';
 
@@ -887,7 +888,7 @@ const ClockHUD = ({
               initial={false}
               animate={{ width: statusPanelOpen ? 300 : 0, opacity: statusPanelOpen ? 1 : 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-              className={`h-full overflow-hidden shrink-0 bg-[#070b13]/95 backdrop-blur-2xl ${statusPanelOpen ? 'border-l border-cyan-500/15' : ''}`}
+              className={`h-full overflow-hidden shrink-0 bg-surface-3/95 backdrop-blur-2xl ${statusPanelOpen ? 'border-l border-cyan-500/15' : ''}`}
             >
               <div className="w-[300px] h-full flex flex-col overflow-hidden">
                 <div className="px-4 py-4 border-b border-cyan-500/20 flex items-center justify-between shrink-0">
@@ -1037,7 +1038,7 @@ const ClockHUD = ({
             </motion.div>
 
             {/* Main panel: schedule form */}
-            <div className="w-[420px] max-w-[100vw] h-full bg-[#070b13]/95 backdrop-blur-2xl border-l border-cyan-500/20 flex flex-col overflow-hidden">
+            <div className="w-[420px] max-w-[100vw] h-full bg-surface-3/95 backdrop-blur-2xl border-l border-cyan-500/20 flex flex-col overflow-hidden">
               <div className="px-5 py-4 border-b border-cyan-500/20 flex items-center justify-between shrink-0 gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <Tooltip label={statusPanelOpen ? t('hud_clock_status_hide') : t('hud_clock_status_show')} placement="bottom">
@@ -1370,6 +1371,8 @@ const SystemHUD = ({ isOpen, onClose, activationShortcut, dailyLaunchCount, show
   const [memUsed, setMemUsed] = useState<number>(0);
   const [cpuInfo, setCpuInfo] = useState<{ model: string; cores: number } | null>(null);
   const [uptime, setUptime] = useState<number>(0);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -1424,16 +1427,21 @@ const SystemHUD = ({ isOpen, onClose, activationShortcut, dailyLaunchCount, show
             className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
           />
           <motion.div 
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="system-hud-title"
+            tabIndex={-1}
             initial={{ x: '100%', opacity: 0.9 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: '100%', opacity: 0.9 }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
             onClick={(e) => e.stopPropagation()}
             data-cyberbot-obstacle="right"
-            className="fixed right-0 top-0 bottom-0 w-[420px] max-w-[100vw] z-50 bg-[#070b13]/95 backdrop-blur-2xl border-l border-cyan-500/20 shadow-2xl flex flex-col overflow-hidden select-none"
+            className="fixed right-0 top-0 bottom-0 w-[420px] max-w-[100vw] z-50 bg-surface-3/95 backdrop-blur-2xl border-l border-cyan-500/20 shadow-2xl flex flex-col overflow-hidden select-none outline-none"
           >
             <div className="px-5 py-4 border-b border-cyan-500/20 flex items-center justify-between shrink-0 gap-3">
-              <h2 className="text-sm font-cyber font-bold text-white tracking-widest truncate flex items-center gap-2">
+              <h2 id="system-hud-title" className="text-sm font-cyber font-bold text-white tracking-widest truncate flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-cyan-400 shrink-0" />
                 {t('hud_system_title')}
               </h2>
@@ -1537,6 +1545,8 @@ const SystemHUD = ({ isOpen, onClose, activationShortcut, dailyLaunchCount, show
 
 const StorageHUD = ({ isOpen, onClose, t }: { isOpen: boolean, onClose: () => void, t: (key: any, variables?: any) => string }) => {
   const [disksList, setDisksList] = useState<Array<{ drive: string; total: number; free: number; used: number; percent: number }>>([]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -1574,16 +1584,21 @@ const StorageHUD = ({ isOpen, onClose, t }: { isOpen: boolean, onClose: () => vo
             className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
           />
           <motion.div 
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="storage-hud-title"
+            tabIndex={-1}
             initial={{ x: '100%', opacity: 0.9 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: '100%', opacity: 0.9 }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
             onClick={(e) => e.stopPropagation()}
             data-cyberbot-obstacle="right"
-            className="fixed right-0 top-0 bottom-0 w-[420px] max-w-[100vw] z-50 bg-[#070b13]/95 backdrop-blur-2xl border-l border-cyan-500/20 shadow-2xl flex flex-col overflow-hidden select-none"
+            className="fixed right-0 top-0 bottom-0 w-[420px] max-w-[100vw] z-50 bg-surface-3/95 backdrop-blur-2xl border-l border-cyan-500/20 shadow-2xl flex flex-col overflow-hidden select-none outline-none"
           >
             <div className="px-5 py-4 border-b border-cyan-500/20 flex items-center justify-between shrink-0 gap-3">
-              <h2 className="text-sm font-cyber font-bold text-white tracking-widest truncate flex items-center gap-2">
+              <h2 id="storage-hud-title" className="text-sm font-cyber font-bold text-white tracking-widest truncate flex items-center gap-2">
                 <HardDrive className="w-4 h-4 text-cyan-400 shrink-0" />
                 {t('hud_storage_title')}
               </h2>
@@ -2584,6 +2599,14 @@ export default function App() {
   const [editCategoryForm, setEditCategoryForm] = useState({ name: '', color: '' });
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [newCategoryForm, setNewCategoryForm] = useState({ name: '', color: '#38bdf8' });
+  const appDrawerPanelRef = useRef<HTMLDivElement>(null);
+  const settingsPanelRef = useRef<HTMLDivElement>(null);
+  const addCategoryPanelRef = useRef<HTMLDivElement>(null);
+  const editCategoryPanelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(appDrawerPanelRef, Boolean(editingApp || isAddingApp));
+  useDialogFocusTrap(settingsPanelRef, isSettingsOpen);
+  useDialogFocusTrap(addCategoryPanelRef, isAddingCategory);
+  useDialogFocusTrap(editCategoryPanelRef, Boolean(editingCategory));
   const [isRecordingShortcut, setIsRecordingShortcut] = useState(false);
   const [isAppActive, setIsAppActive] = useState(true);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
@@ -8341,7 +8364,7 @@ export default function App() {
             }}
           >
             {/* Sleek holographic tooltip showing full instruction guide */}
-            <div className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-[#070b13]/95 border border-cyan-500/30 px-3.5 py-2 rounded-xl text-left z-50 w-max max-w-[360px] transition-all duration-300 ease-out shadow-[0_0_20px_rgba(34,211,238,0.2)] pointer-events-none ${
+            <div className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-surface-3/95 border border-cyan-500/30 px-3.5 py-2 rounded-xl text-left z-50 w-max max-w-[360px] transition-all duration-300 ease-out shadow-[0_0_20px_rgba(34,211,238,0.2)] pointer-events-none ${
               showSearchGuide 
                 ? 'opacity-100 scale-100 translate-y-0' 
                 : 'opacity-0 scale-95 -translate-y-1'
@@ -10591,6 +10614,11 @@ export default function App() {
             onClick={(e) => { e.stopPropagation(); setEditingApp(null); setIsAddingApp(false); setIsResolvingIcon(false); setBrowseDropdownOpen(false); }}
           />
           <motion.div
+            ref={appDrawerPanelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="app-drawer-title"
+            tabIndex={-1}
             initial={{ x: '100%', opacity: 0.9 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: '100%', opacity: 0.9 }}
@@ -10598,14 +10626,14 @@ export default function App() {
             data-no-hide
             onClick={(e) => e.stopPropagation()}
             data-cyberbot-obstacle="right"
-            className="fixed right-0 top-0 bottom-0 z-[60] flex shadow-2xl"
+            className="fixed right-0 top-0 bottom-0 z-[60] flex shadow-2xl outline-none"
           >
             {/* Advanced options column (left of main form) */}
             <motion.div
               initial={false}
               animate={{ width: advancedOptionsOpen ? 300 : 0, opacity: advancedOptionsOpen ? 1 : 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-              className={`h-full overflow-hidden shrink-0 bg-[#070b13]/95 backdrop-blur-2xl ${advancedOptionsOpen ? 'border-l border-cyan-500/15' : ''}`}
+              className={`h-full overflow-hidden shrink-0 bg-surface-3/95 backdrop-blur-2xl ${advancedOptionsOpen ? 'border-l border-cyan-500/15' : ''}`}
             >
               <div className="w-[300px] h-full flex flex-col overflow-hidden">
                 <div className="px-4 py-4 border-b border-cyan-500/20 flex items-center justify-between shrink-0">
@@ -10742,7 +10770,7 @@ export default function App() {
             </motion.div>
 
             {/* Main form panel */}
-            <div className="w-[420px] max-w-[100vw] h-full bg-[#070b13]/95 backdrop-blur-2xl border-l border-cyan-500/20 flex flex-col overflow-hidden">
+            <div className="w-[420px] max-w-[100vw] h-full bg-surface-3/95 backdrop-blur-2xl border-l border-cyan-500/20 flex flex-col overflow-hidden">
               <div className="px-5 py-4 border-b border-cyan-500/20 flex items-center justify-between shrink-0 gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <Tooltip label={advancedOptionsOpen ? t('app_advanced_hide') : t('app_advanced_show')} placement="bottom">
@@ -10760,7 +10788,7 @@ export default function App() {
                         : <ChevronLeft className="w-4 h-4" />}
                     </button>
                   </Tooltip>
-                  <h2 className="text-sm font-cyber font-bold text-white tracking-widest truncate">
+                  <h2 id="app-drawer-title" className="text-sm font-cyber font-bold text-white tracking-widest truncate">
                     {isAddingApp ? t('app_add_title') : t('app_edit_title')}
                   </h2>
                 </div>
@@ -11261,6 +11289,11 @@ export default function App() {
             onClick={(e) => { e.stopPropagation(); setIsSettingsOpen(false); }}
           />
             <motion.div 
+              ref={settingsPanelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="settings-title"
+              tabIndex={-1}
               initial={{ x: '100%', opacity: 0.9 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: '100%', opacity: 0.9 }}
@@ -11268,14 +11301,14 @@ export default function App() {
               data-no-hide
               onClick={(e) => e.stopPropagation()}
               data-cyberbot-obstacle="right"
-              className={`fixed right-0 top-0 bottom-0 w-[840px] max-w-[100vw] z-50 settings-panel bg-[#070b13]/95 backdrop-blur-2xl border-l border-cyan-500/20 overflow-hidden flex flex-col select-none transition-shadow duration-200 ${
+              className={`fixed right-0 top-0 bottom-0 w-[840px] max-w-[100vw] z-50 settings-panel bg-surface-3/95 backdrop-blur-2xl border-l border-cyan-500/20 overflow-hidden flex flex-col select-none outline-none transition-shadow duration-200 ${
                 isPeeking ? 'shadow-[-16px_0_48px_rgba(0,0,0,0.85)]' : 'shadow-2xl'
               }`}
             >
               <div className="px-6 py-4 border-b border-cyan-500/20 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3">
                   <Settings className="w-5 h-5 text-cyan-400" />
-                  <h2 className="text-sm font-brand font-bold text-white tracking-widest text-left">{t('settings_title')}</h2>
+                  <h2 id="settings-title" className="text-sm font-brand font-bold text-white tracking-widest text-left">{t('settings_title')}</h2>
                 </div>
                 <Tooltip label={t('tooltip_close')} placement="bottom">
                   <button 
@@ -13530,15 +13563,20 @@ export default function App() {
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
           >
             <motion.div 
+              ref={addCategoryPanelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="add-category-title"
+              tabIndex={-1}
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
               onClick={(e) => e.stopPropagation()}
               data-cyberbot-obstacle="center"
-              className={`w-full max-w-sm bg-[#0d131f]/95 backdrop-blur-2xl border border-cyan-500/20 rounded-2xl ${MODAL_SHADOW_CYAN} overflow-hidden`}
+              className={`w-full max-w-sm bg-surface-1/95 backdrop-blur-2xl border border-cyan-500/20 rounded-2xl outline-none ${MODAL_SHADOW_CYAN} overflow-hidden`}
             >
               <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between shrink-0 bg-black/20">
-                <h2 className="text-lg font-cyber font-bold text-white flex items-center gap-2">
+                <h2 id="add-category-title" className="text-lg font-cyber font-bold text-white flex items-center gap-2">
                   <FolderPlus className="w-5 h-5 text-cyan-400" />
                   {t('modal_add_category_title')}
                 </h2>
@@ -13616,15 +13654,20 @@ export default function App() {
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
           >
             <motion.div 
+              ref={editCategoryPanelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="edit-category-title"
+              tabIndex={-1}
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
               onClick={(e) => e.stopPropagation()}
               data-cyberbot-obstacle="center"
-              className="w-full max-w-sm bg-[#0d131f]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
+              className="w-full max-w-sm bg-surface-1/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden outline-none"
             >
               <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between shrink-0 bg-black/20">
-                <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                <h2 id="edit-category-title" className="text-lg font-semibold text-white flex items-center gap-2">
                   <PenBox className="w-5 h-5 text-blue-400" />
                   {t('edit_cat_title')}
                 </h2>

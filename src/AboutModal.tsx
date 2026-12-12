@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import Tooltip from './Tooltip';
 import { EscKeyBadge } from './KeyBadge';
+import { useDialogFocusTrap } from './components/useDialogFocusTrap';
 import { TranslationKey } from './locales';
 export { cleanMarkdownChangelog, parseReleaseBlocks } from './releaseNotes';
 
@@ -91,6 +92,8 @@ export default function AboutModal({
   const { giveStar, starState, starLabel } = useGitHubStar(() => window.electronAPI!.starRepository(), t);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastHandledSeqRef = useRef(0);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, true);
   const mainFade = useEdgeFades<HTMLDivElement>();
 
   const suitePool = [
@@ -204,12 +207,17 @@ export default function AboutModal({
       onClick={(e) => { e.stopPropagation(); onClose(); }}
     >
       <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="about-title"
+        tabIndex={-1}
         initial={{ scale: 0.94, opacity: 0, y: 20 }}
         data-cyberbot-obstacle="center"
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.94, opacity: 0, y: 20 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-[440px] bg-gradient-to-b from-[#0d1520] to-[#0a0f18] border border-white/10 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+        className="relative w-full max-w-[440px] bg-gradient-to-b from-surface-4 to-surface-0 border border-white/10 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden outline-none"
       >
         {/* Glass decorativo sutil interno */}
         <div
@@ -251,7 +259,7 @@ export default function AboutModal({
             />
           </div>
 
-          <h1 className="text-[26px] font-brand font-bold tracking-wide text-white mb-1">
+          <h1 id="about-title" className="text-[26px] font-brand font-bold tracking-wide text-white mb-1">
             Cyber<span className="text-cyan-400">Launcher</span>
           </h1>
           <div className="text-xs font-cyber font-semibold text-slate-300 uppercase tracking-wider mb-3 inline-flex items-center justify-center gap-2">

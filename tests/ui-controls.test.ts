@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import React from 'react';
+import React, { act, useRef } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { Window } from 'happy-dom';
 import { CustomSelect } from '../src/components/CustomSelect';
 import { Checkbox } from '../src/components/Checkbox';
 import { UwpImportConfirmModal } from '../src/components/UwpImportConfirmModal';
@@ -15,6 +16,9 @@ import {
   CYBERBOT_BUBBLE_TONES,
 } from '../src/components/companion/cyberBotBubbleTheme';
 import { translations } from '../src/locales';
+import { useDialogFocusTrap } from '../src/components/useDialogFocusTrap';
+import AboutModal from '../src/AboutModal';
+import { MissingShortcutModal } from '../src/components/MissingShortcutModal';
 
 test('CustomSelect renders accessible combobox trigger without native select element', () => {
   const markup = renderToStaticMarkup(
@@ -347,5 +351,174 @@ test('Hover-only launcher actions also reveal on keyboard focus', () => {
 test('Tooltips show on keyboard focus by default', () => {
   const tooltipSource = readFileSync('src/Tooltip.tsx', 'utf8');
   assert.ok(tooltipSource.includes('showOnFocus = true'));
+});
+
+test('Confirm dialogs expose dialog semantics labelled by their heading', () => {
+  const markup = renderToStaticMarkup(
+    React.createElement(AppConfirmModals, {
+      t: (key) => translations.en[key],
+      getCategoryDisplayName: (cat) => cat.name,
+      appToDelete: { id: 1, name: 'Affinity' },
+      dontAskAgainOnAppDelete: false,
+      onChangeDontAskAgainOnAppDelete: () => { },
+      onCancelDeleteApp: () => { },
+      onConfirmDeleteApp: () => { },
+      categoryToDelete: null,
+      onCancelDeleteCategory: () => { },
+      onConfirmDeleteCategory: () => { },
+      confirmResetType: null,
+      onCancelReset: () => { },
+      onConfirmReset: () => { },
+      backupToRestore: null,
+      onCancelRestoreBackup: () => { },
+      onConfirmRestoreBackup: () => { },
+      backupToDelete: null,
+      onCancelDeleteBackup: () => { },
+      onConfirmDeleteBackup: () => { },
+      isFactoryResetOpen: false,
+      factoryResetIncludeApps: true,
+      onChangeFactoryResetIncludeApps: () => { },
+      onCancelFactoryReset: () => { },
+      onConfirmFactoryReset: () => { },
+      powerConfirmAction: null,
+      powerCountdown: 10,
+      powerForceClose: false,
+      onChangePowerForceClose: () => { },
+      onCancelPowerAction: () => { },
+      onExecutePowerAction: () => { },
+    })
+  );
+
+  assert.ok(markup.includes('role="dialog"'));
+  assert.ok(markup.includes('aria-modal="true"'));
+  const labelledBy = markup.match(/aria-labelledby="([^"]+)"/)?.[1];
+  assert.ok(labelledBy, 'dialog must reference its heading');
+  assert.ok(markup.includes(`<h2 id="${labelledBy}"`), 'referenced heading id must exist');
+});
+
+test('About and missing-shortcut dialogs expose dialog semantics', () => {
+  const aboutMarkup = renderToStaticMarkup(
+    React.createElement(AboutModal, {
+      language: 'en',
+      t: (key: string) => translations.en[key as keyof typeof translations.en] ?? key,
+      onUpdateAvailable: () => { },
+      onClose: () => { },
+      isElectron: false,
+    })
+  );
+  assert.ok(aboutMarkup.includes('role="dialog"'));
+  assert.ok(aboutMarkup.includes('aria-labelledby="about-title"'));
+  assert.ok(aboutMarkup.includes('id="about-title"'));
+
+  const missingMarkup = renderToStaticMarkup(
+    React.createElement(MissingShortcutModal, {
+      isOpen: true,
+      appName: 'Affinity',
+      savedPath: 'C:\\Apps\\Affinity.exe',
+      isRelinking: false,
+      t: (key) => translations.en[key],
+      onClose: () => { },
+      onDelete: () => { },
+      onLocate: () => { },
+    })
+  );
+  assert.ok(missingMarkup.includes('role="dialog"'));
+  assert.ok(missingMarkup.includes('aria-labelledby="missing-shortcut-title"'));
+});
+
+test('Launcher drawers and category dialogs use the shared focus trap', () => {
+  const appSource = readFileSync('src/App.tsx', 'utf8');
+  for (const id of ['settings-title', 'app-drawer-title', 'add-category-title', 'edit-category-title', 'system-hud-title', 'storage-hud-title']) {
+    assert.ok(appSource.includes(`aria-labelledby="${id}"`), `${id} labelledby missing`);
+    assert.ok(appSource.includes(`id="${id}"`), `${id} heading id missing`);
+  }
+  assert.ok(appSource.includes('useDialogFocusTrap(settingsPanelRef, isSettingsOpen)'));
+  assert.ok(appSource.includes('useDialogFocusTrap(appDrawerPanelRef, Boolean(editingApp || isAddingApp))'));
+  assert.ok(appSource.includes('useDialogFocusTrap(addCategoryPanelRef, isAddingCategory)'));
+  assert.ok(appSource.includes('useDialogFocusTrap(editCategoryPanelRef, Boolean(editingCategory))'));
+});
+
+test('useDialogFocusTrap focuses the panel, traps Tab, handles Escape, and restores focus', async () => {
+  const win = new Window({ url: 'http://localhost' });
+  const globals = ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Event', 'IS_REACT_ACT_ENVIRONMENT'];
+  const previous = globals.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+  for (const key of globals) {
+    const value = key === 'IS_REACT_ACT_ENVIRONMENT' ? true : (win as any)[key];
+    Object.defineProperty(globalThis, key, { value, writable: true, configurable: true });
+  }
+  const doc = win.document as unknown as Document;
+  const outside = doc.createElement('button');
+  outside.textContent = 'Outside';
+  doc.body.append(outside);
+  outside.focus();
+
+  const host = doc.createElement('div');
+  doc.body.append(host);
+  const { createRoot } = await import('react-dom/client');
+  const root = createRoot(host);
+  let escapes = 0;
+
+  function Harness() {
+    const panelRef = useRef<HTMLDivElement>(null);
+    useDialogFocusTrap(panelRef, true, () => { escapes += 1; });
+    return React.createElement('div', { ref: panelRef, tabIndex: -1, role: 'dialog', 'aria-label': 'Test dialog' },
+      React.createElement('button', { id: 'first' }, 'First'),
+      React.createElement('button', { id: 'second' }, 'Second'));
+  }
+
+  const keydown = (target: Element, init: { key: string; shiftKey?: boolean }) => {
+    const event = new (win as any).KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  try {
+    await act(async () => root.render(React.createElement(Harness)));
+    const panel = host.querySelector('[role="dialog"]') as HTMLElement;
+    const first = host.querySelector('#first') as HTMLElement;
+    const second = host.querySelector('#second') as HTMLElement;
+    assert.ok(panel && first && second);
+    // happy-dom has no layout; report rects so the trap treats controls as visible.
+    for (const control of [first, second]) {
+      (control as any).getClientRects = () => [{}];
+    }
+
+    assert.equal(doc.activeElement, panel, 'panel receives focus on open');
+    second.focus();
+    keydown(second, { key: 'Tab' });
+    assert.equal(doc.activeElement, first, 'Tab on the last control wraps to the first');
+    keydown(first, { key: 'Tab', shiftKey: true });
+    assert.equal(doc.activeElement, second, 'Shift+Tab on the first control wraps to the last');
+    keydown(second, { key: 'Escape' });
+    assert.equal(escapes, 1, 'Escape invokes the close callback');
+
+    await act(async () => root.unmount());
+    assert.equal(doc.activeElement, outside, 'focus returns to the element that had it before open');
+  } finally {
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete (globalThis as any)[key];
+    }
+    win.close();
+  }
+});
+
+test('Semantic surface tokens back the migrated launcher surfaces', () => {
+  const css = readFileSync('src/index.css', 'utf8');
+  assert.ok(css.includes('--color-surface-0: #0a0f18;'));
+  assert.ok(css.includes('--color-surface-1: #0d131f;'));
+  assert.ok(css.includes('--color-surface-2: #0a101d;'));
+  assert.ok(css.includes('--color-surface-3: #080d1a;'));
+  assert.ok(css.includes('background-color: var(--color-surface-0);'));
+
+  const textMenuSource = readFileSync('src/components/TextFieldContextMenu.tsx', 'utf8');
+  assert.ok(textMenuSource.includes('bg-surface-1/95'));
+  assert.equal(textMenuSource.includes('bg-[#0d131f]'), false);
+
+  const selectSource = readFileSync('src/components/CustomSelect.tsx', 'utf8');
+  assert.ok(selectSource.includes('bg-surface-2/95'));
+  assert.ok(selectSource.includes('bg-surface-3/80'));
+  assert.equal(selectSource.includes('bg-[#0a101d]'), false);
+  assert.equal(selectSource.includes('bg-[#080d1a]'), false);
 });
 

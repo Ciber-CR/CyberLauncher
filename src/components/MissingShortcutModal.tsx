@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AlertTriangle, FolderSearch, Store, Trash2, X } from 'lucide-react';
 import Tooltip from '../Tooltip';
 import type { TranslationKey } from '../locales';
+import { useDialogFocusTrap } from './useDialogFocusTrap';
 
 export interface MissingShortcutModalProps {
   isOpen: boolean;
@@ -28,7 +29,11 @@ export const MissingShortcutModal: React.FC<MissingShortcutModalProps> = ({
   onClose,
   onDelete,
   onLocate,
-}) => (
+}) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap(panelRef, isOpen, isRelinking ? undefined : onClose);
+
+  return (
   <AnimatePresence>
     {isOpen && (
       <motion.div
@@ -40,6 +45,8 @@ export const MissingShortcutModal: React.FC<MissingShortcutModalProps> = ({
         onClick={() => { if (!isRelinking) onClose(); }}
       >
         <motion.div
+          ref={panelRef}
+          tabIndex={-1}
           initial={{ scale: 0.96, opacity: 0, y: 12 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.96, opacity: 0, y: 12 }}
@@ -49,7 +56,7 @@ export const MissingShortcutModal: React.FC<MissingShortcutModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           data-no-hide
           data-cyberbot-obstacle="center"
-          className="w-full max-w-md overflow-hidden rounded-2xl border border-amber-500/30 bg-[#070b13]/95 shadow-[0_16px_36px_rgba(0,0,0,0.75),0_0_12px_rgba(245,158,11,0.06)] backdrop-blur-2xl"
+          className="w-full max-w-md overflow-hidden rounded-2xl border border-amber-500/30 bg-surface-3/95 shadow-[0_16px_36px_rgba(0,0,0,0.75),0_0_12px_rgba(245,158,11,0.06)] backdrop-blur-2xl outline-none"
         >
           <div className="flex items-center justify-between border-b border-amber-500/20 bg-amber-500/[0.07] px-5 py-4">
             <h2 id="missing-shortcut-title" className="flex items-center gap-2.5 text-base font-semibold text-amber-300">
@@ -127,4 +134,5 @@ export const MissingShortcutModal: React.FC<MissingShortcutModalProps> = ({
       </motion.div>
     )}
   </AnimatePresence>
-);
+  );
+};

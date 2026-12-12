@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AlertTriangle, Lock, LogOut, Moon, Power, RotateCcw, Trash2, X } from 'lucide-react';
 import type { TranslationKey } from '../locales';
@@ -14,6 +14,7 @@ import {
   MODAL_SHADOW_ROSE,
   MODAL_SHADOW_SKY,
 } from './modalTheme';
+import { useDialogFocusTrap } from './useDialogFocusTrap';
 
 export type PowerConfirmAction = 'shutdown' | 'restart' | 'sleep' | 'lock' | 'signout';
 
@@ -68,7 +69,12 @@ const ConfirmDialogFrame: React.FC<ConfirmDialogFrameProps> = ({
   onCancel,
   onConfirm,
   children,
-}) => (
+}) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useDialogFocusTrap(panelRef, true, onCancel);
+
+  return (
   <motion.div
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
@@ -80,15 +86,20 @@ const ConfirmDialogFrame: React.FC<ConfirmDialogFrameProps> = ({
     className={`fixed inset-0 ${zIndexClass} flex items-center justify-center p-4 ${backdropClass}`}
   >
     <motion.div
+      ref={panelRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      tabIndex={-1}
       initial={{ scale: 0.95, opacity: 0, y: 20 }}
       animate={{ scale: 1, opacity: 1, y: 0 }}
       exit={{ scale: 0.95, opacity: 0, y: 20 }}
       onClick={(e) => e.stopPropagation()}
       data-cyberbot-obstacle="center"
-      className={`w-full ${maxWidthClass} bg-[#0d131f]/95 backdrop-blur-2xl border ${borderClass} rounded-2xl ${shadowClass} overflow-hidden`}
+      className={`w-full ${maxWidthClass} bg-surface-1 backdrop-blur-2xl border ${borderClass} rounded-2xl ${shadowClass} overflow-hidden outline-none`}
     >
       <div className={`px-6 py-4 border-b border-white/10 flex items-center justify-between shrink-0 ${headerBgClass}`}>
-        <h2 className={`text-base font-semibold flex items-center gap-2 ${titleColorClass}`}>
+        <h2 id={titleId} className={`text-base font-semibold flex items-center gap-2 ${titleColorClass}`}>
           {icon}
           {title}
         </h2>
@@ -128,7 +139,8 @@ const ConfirmDialogFrame: React.FC<ConfirmDialogFrameProps> = ({
       </div>
     </motion.div>
   </motion.div>
-);
+  );
+};
 
 const POWER_ACTION_STYLES: Record<
   PowerConfirmAction,
@@ -273,6 +285,9 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
 }) => {
   const powerStyle = powerConfirmAction ? POWER_ACTION_STYLES[powerConfirmAction] : null;
   const customMinutesRef = React.useRef<HTMLInputElement | null>(null);
+  const powerPanelRef = useRef<HTMLDivElement>(null);
+  const powerTitleId = useId();
+  useDialogFocusTrap(powerPanelRef, Boolean(powerConfirmAction), onCancelPowerAction);
   const customMinutes = parseInt(powerScheduleCustomMinutes, 10);
   const customMinutesInvalid = powerScheduleChoice === 'custom'
     && (!Number.isFinite(customMinutes) || customMinutes < 1 || customMinutes > 1440);
@@ -498,6 +513,11 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
             onClick={onCancelPowerAction}
           >
             <motion.div
+              ref={powerPanelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={powerTitleId}
+              tabIndex={-1}
               initial={{ scale: 0.9, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 15 }}
@@ -505,7 +525,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
               onClick={(e) => e.stopPropagation()}
               data-no-hide
               data-cyberbot-obstacle="center"
-              className={`relative w-full max-w-md bg-[#070b13]/95 border rounded-2xl p-6 space-y-5 text-center ${powerStyle.frameClass}`}
+              className={`relative w-full max-w-md bg-surface-3/95 border rounded-2xl p-6 space-y-5 text-center outline-none ${powerStyle.frameClass}`}
             >
               <Tooltip label={t('power_confirm_cancel')} placement="left">
                 <button
@@ -524,7 +544,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
                   {powerStyle.icon}
                 </div>
 
-                <h3 className="text-lg font-cyber font-bold text-white tracking-wider">
+                <h3 id={powerTitleId} className="text-lg font-cyber font-bold text-white tracking-wider">
                   {t(powerStyle.titleKey)}
                 </h3>
 
@@ -539,6 +559,7 @@ export const AppConfirmModals: React.FC<AppConfirmModalsProps> = ({
                     <button
                       key={String(choice)}
                       type="button"
+                      aria-pressed={powerScheduleChoice === choice}
                       onClick={() => onChangePowerScheduleChoice(choice)}
                       className={`px-2 py-2 rounded-xl text-xs font-cyber font-bold transition-all cursor-pointer border ${
                         powerScheduleChoice === choice

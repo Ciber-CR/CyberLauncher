@@ -1116,6 +1116,7 @@
   "native_menu_settings": "Paramètres...",
   "native_menu_floatingCyberBotOpen": "Ouvrir CyberBot flottant",
   "native_menu_floatingCyberBotHide": "Masquer CyberBot flottant",
+  "native_menu_floatingCyberBot": "CyberBot flottant",
   "native_menu_statusVisible": "À l’écran · Visible",
   "native_menu_statusHidden": "Dans la zone de notification · Masqué",
   "native_menu_recentsTitle": "Raccourcis récents",

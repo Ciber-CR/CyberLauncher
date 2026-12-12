@@ -47,3 +47,22 @@ export interface DesktopCyberBotContext extends DesktopCyberBotCatalog {
 export type DesktopCyberBotSurface =
   | { kind: 'avatar'; language: DesktopCyberBotCatalog['language']; expanded: boolean }
   | { kind: 'bubble'; catalog: DesktopCyberBotContext; placement: DesktopCyberBotBubblePlacement };
+
+/**
+ * Persisted visibility of the floating CyberBot across restarts. Only the
+ * requested (avatar shown) state is remembered; the bubble always restarts
+ * folded so a relaunch never steals keyboard focus. Anything unreadable or
+ * malformed counts as closed.
+ */
+export function parseDesktopCyberBotRequestedState(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  try {
+    return (JSON.parse(raw) as { open?: unknown } | null)?.open === true;
+  } catch {
+    return false;
+  }
+}
+
+export function serializeDesktopCyberBotRequestedState(open: boolean): string {
+  return JSON.stringify({ open });
+}

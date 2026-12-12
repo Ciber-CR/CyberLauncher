@@ -26,6 +26,9 @@ interface DesktopCyberBotOptions {
   loadPosition: () => DesktopCyberBotPosition | null;
   savePosition: (position: DesktopCyberBotPosition) => void;
   onLayoutChanged: () => void;
+  /** Visibility remembered from the previous run; new sessions start requested when true. */
+  initialRequested?: boolean;
+  onRequestedChange?: (requested: boolean) => void;
 }
 
 type WindowsDpiMove = (handle: Buffer, x: number, y: number, width: number, height: number, dpi: number) => boolean;
@@ -70,6 +73,7 @@ export function createDesktopCyberBotWindow(options: DesktopCyberBotOptions) {
     launching: boolean;
   }
   let active: Session | null = null;
+  let rememberedRequested = options.initialRequested ?? false;
   let preloadEnabled = false;
   let preloadTimer: NodeJS.Timeout | undefined;
   let launcherVisible = false;
@@ -108,14 +112,22 @@ export function createDesktopCyberBotWindow(options: DesktopCyberBotOptions) {
     options.onLayoutChanged();
   };
 
+  const setRequested = (session: Session, requested: boolean) => {
+    if (session.requested === requested) return;
+    session.requested = requested;
+    rememberedRequested = requested;
+    options.onRequestedChange?.(requested);
+  };
+
   const hide = () => {
     openSearchWhenHidden = false;
     if (!active?.requested) return;
     if (!preloadEnabled) {
+      setRequested(active, false);
       releaseSession();
       return;
     }
-    active.requested = false;
+    setRequested(active, false);
     active.expanded = false;
     active.bubbleVisible = false;
     active.bubbleWindow.setIgnoreMouseEvents(true);
@@ -423,7 +435,7 @@ export function createDesktopCyberBotWindow(options: DesktopCyberBotOptions) {
     const session: Session = {
       avatarWindow, bubbleWindow, display, catalog, avatar, avatarBounds, bubbleBounds: bounds,
       bubbleBody: desktopCyberBotBubbleBody(bounds, placement, bodyHeight), bubbleHeight, placement,
-      avatarReady: false, bubbleReady: false, bubbleVisible: false, requested: false, expanded: false, focusSearch: false, drag: null, launching: false,
+      avatarReady: false, bubbleReady: false, bubbleVisible: false, requested: rememberedRequested, expanded: false, focusSearch: false, drag: null, launching: false,
     };
     active = session;
     loadPopup(session, avatarWindow, 'avatar');
@@ -463,7 +475,7 @@ export function createDesktopCyberBotWindow(options: DesktopCyberBotOptions) {
       session.avatar = avatar;
       updatePlacement(session);
     }
-    session.requested = true;
+    setRequested(session, true);
     if (!session.expanded) {
       session.expanded = true;
       session.avatarWindow.webContents.send('desktop-cyberbot:expanded', true);

@@ -28,7 +28,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   const checkedStyle =
     tone === 'amber'
       ? 'bg-amber-500 border-amber-400 text-[#140d02] shadow-[0_0_10px_rgba(245,158,11,0.4)]'
-      : 'bg-[#06b6d4] border-cyan-400 text-[#051018] shadow-[0_0_10px_rgba(6,182,212,0.45)]';
+      : 'bg-accent-strong border-cyan-400 text-[#051018] shadow-[0_0_10px_rgba(6,182,212,0.45)]';
 
   const uncheckedHover =
     tone === 'amber'

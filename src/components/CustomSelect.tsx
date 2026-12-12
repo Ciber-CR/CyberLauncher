@@ -346,7 +346,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         onKeyDown={handleTriggerKeyDown}
         className={`w-full flex items-center justify-between gap-2 text-left bg-surface-3/80 border ${sizeStyles} transition-[border-color,box-shadow,background-color,opacity] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 disabled:opacity-40 disabled:cursor-not-allowed ${
           isOpen
-            ? 'border-cyan-400/75 bg-[#0b1324] text-white shadow-[0_0_0_2px_rgba(34,211,238,0.16),0_0_16px_rgba(34,211,238,0.16)]'
+            ? 'border-cyan-400/75 bg-surface-5 text-white shadow-[0_0_0_2px_rgba(34,211,238,0.16),0_0_16px_rgba(34,211,238,0.16)]'
             : 'border-white/10 hover:border-cyan-500/40 text-slate-100'
         } ${triggerClassName}`}
       >

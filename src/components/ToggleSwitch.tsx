@@ -35,7 +35,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       onClick={onChange}
       className={`relative inline-flex items-center w-11 h-6 rounded-full shrink-0 cursor-pointer transition-[background-color,box-shadow,opacity] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b101b] disabled:opacity-35 disabled:cursor-not-allowed ${
         checked
-          ? 'bg-[#06b6d4] shadow-[0_0_12px_rgba(6,182,212,0.45)]'
+          ? 'bg-accent-strong shadow-[0_0_12px_rgba(6,182,212,0.45)]'
           : 'bg-[#5e6672] hover:bg-[#6a7380]'
       } ${className}`}
     >

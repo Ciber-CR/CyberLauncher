@@ -83,7 +83,7 @@ export const CyberSpeechBubble: React.FC<CyberSpeechBubbleProps> = ({
             message.onDismiss?.();
             onClose();
           }}
-          className="absolute right-2.5 top-2.5 p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none cursor-pointer"
+          className="absolute right-2.5 top-2.5 p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2 cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>

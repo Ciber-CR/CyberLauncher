@@ -471,6 +471,8 @@
   "cat_utils": "Utilitaires",
   "apps_empty_title": "Aucun raccourci pour le moment",
   "apps_empty_hint": "Ajoutez des raccourcis vers vos programmes, fichiers ou URL pour commencer.",
+  "apps_no_results_hint": "Essayez un autre terme de recherche, ou effacez la recherche pour tout revoir.",
+  "apps_empty_category_hint": "Cette catégorie ne contient encore aucun raccourci. Ajoutez-en un ou choisissez une autre catégorie.",
   "hud_system_title": "RESSOURCES SYSTÈME",
   "hud_system_performance": "PERFORMANCES",
   "hud_system_ram": "Mémoire (RAM)",

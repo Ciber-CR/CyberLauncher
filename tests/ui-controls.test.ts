@@ -621,6 +621,30 @@ test('Text field context menu receives focus and answers arrow keys', async () =
   }
 });
 
+test('Reduced motion is honored globally across CSS, library animation, and the terminal cursor', () => {
+  const globalReset = [
+    '@media (prefers-reduced-motion: reduce)',
+    'animation-duration: 0.01ms !important;',
+    'animation-iteration-count: 1 !important;',
+    'transition-duration: 0.01ms !important;',
+  ];
+
+  const css = readFileSync('src/index.css', 'utf8');
+  for (const fragment of globalReset) assert.ok(css.includes(fragment), `index.css missing ${fragment}`);
+
+  const toastCss = readFileSync('src/components/companion/desktop/toast-window.css', 'utf8');
+  for (const fragment of globalReset) assert.ok(toastCss.includes(fragment), `toast-window.css missing ${fragment}`);
+
+  const mainSource = readFileSync('src/main.tsx', 'utf8');
+  assert.ok(mainSource.includes("from 'motion/react'"));
+  assert.ok(mainSource.includes("from 'framer-motion'"));
+  assert.equal((mainSource.match(/reducedMotion="user"/g) ?? []).length, 2);
+
+  const terminalSource = readFileSync('src/CyberTerminal.tsx', 'utf8');
+  assert.ok(terminalSource.includes("cursorBlink: !window.matchMedia('(prefers-reduced-motion: reduce)').matches"));
+  assert.equal(terminalSource.includes('cursorBlink: true,'), false);
+});
+
 test('Semantic surface tokens back the migrated launcher surfaces', () => {
   const css = readFileSync('src/index.css', 'utf8');
   assert.ok(css.includes('--color-surface-0: #0a0f18;'));
